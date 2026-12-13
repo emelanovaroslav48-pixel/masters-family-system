@@ -55,6 +55,22 @@ function home() {
     <p class="notice">Информация загружается из открытых файлов проекта GitHub. Изменения вносит руководство через репозиторий.</p>`;
 }
 
+function structure() {
+  const find = position => data.members.find(m => m.position === position);
+  const card = (position, rank) => {
+    const person = find(position);
+    return '<div class="org-person ' + (person?.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + ' <span>' + esc(rank) + '</span></b><small>' + esc(person?.nickname || 'Вакантно') + '</small></div>';
+  };
+  const special = ['Медиа-менеджер семьи','Модератор ВК','Модератор Discord','Вербовщик'].map(position => {
+    const person = find(position);
+    return '<div class="org-person ' + (person?.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + '</b><small>' + esc(person?.nickname || 'Вакантно') + '</small></div>';
+  }).join('');
+  return '<section class="org-chart"><div class="org-level">' + card('Главный Мастер','[10]') + '</div><div class="org-connector"></div><div class="org-level">' + card('Глав.Зам.Мастер','[9.5]') + '</div>' +
+    '<div class="org-branches"><section class="org-branch"><h3>Совет Семьи</h3>' + card('Председатель Совета','[9]') + card('Член Совета','[9]') + '<p>Коллегиальный орган управления</p></section>' +
+    '<section class="org-branch"><h3>Старший Состав</h3>' + card('Советник Семьи','[8.5]') + card('Мастер Наставник','[8]') + card('Старший Мастер','[7]') + '</section></div>' +
+    '<section class="org-special"><h3>Специализированные должности</h3><p>Отдельное функциональное направление, не входящее в Старший Состав.</p><div class="org-special-grid">' + special + '</div></section>' +
+    '<p class="org-note">Схема отражает утверждённые должности и ранги. Персональные назначения отображаются по актуальному составу.</p></section>';
+}
 function members() {
   const groups = [
     { key: "Руководящий состав", label: "Руководящий состав" },
@@ -83,10 +99,11 @@ function members() {
     <h1>Руководство семьи</h1>
     <p class="muted">Структура управления и специализированные должности семьи «Мастера».</p>
     <div class="leadership-filters">
+      <button data-group="Структура" class="${activeLeadershipGroup === "Структура" ? "selected" : ""}">Схема структуры</button>
       <button data-group="Все" class="${activeLeadershipGroup === "Все" ? "selected" : ""}">Все</button>
       ${groups.map(g => `<button data-group="${esc(g.key)}" class="${activeLeadershipGroup === g.key ? "selected" : ""}">${esc(g.label)}</button>`).join("")}
     </div>
-    ${sections || '<div class="empty">В этом подразделе пока нет назначений.</div>'}`;
+    ${activeLeadershipGroup === "Структура" ? structure() : (sections || '<div class="empty">В этом подразделе пока нет назначений.</div>')}`;
 }
 
 function decrees() {
