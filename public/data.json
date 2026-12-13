@@ -557,5 +557,15 @@
   "council": {
     "plannedMeetings": [],
     "completedMeetings": []
-  }
+  },
+  "familyMembers": [
+    {
+      "requestId": "120764546",
+      "nickname": "Ярик Мастер",
+      "rank": "[10]",
+      "position": "Главный Мастер",
+      "telegram": "Yarik0252",
+      "status": "Действующий"
+    }
+  ]
 }
