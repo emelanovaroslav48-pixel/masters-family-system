@@ -21,7 +21,7 @@ let activeLeadershipGroup = "Все";
 let activeRosterSection = "Члены семьи";
 let selectedMember = null;
 let activeCouncilSection = "Состав";
-let data = { members: [], decrees: [], history: [] };
+let data = { members: [], decrees: [] };
 let loadError = false;
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -60,7 +60,6 @@ function home() {
       <div class="stats">
         <div><strong>${(data.familyMembers || []).filter(m => (m.status || "Действующий") === "Действующий").length}</strong><span>участников</span></div>
         <div><strong>${data.decrees.length}</strong><span>указов</span></div>
-        <div><strong>${data.history.length}</strong><span>событий</span></div>
       </div>
     </section>
     <section class="social-links">
@@ -180,12 +179,6 @@ function decrees() {
     : '<div class="empty">Архив пока пуст.</div>');
 }
 
-function history() {
-  return '<h1>История назначений</h1>' + (data.history.length
-    ? '<div class="timeline">' + data.history.map(h => `<article><b>${esc(h.title)}</b><p>${esc(h.date || "")}</p><span>${esc(h.details || "")}</span></article>`).join("") + '</div>'
-    : '<div class="empty">История будет отображаться после внесения записей в public/data.json.</div>');
-}
-
 function council() {
   const sections = ["Состав", "Планируемые заседания", "Завершённые заседания"];
   const councilMembers = data.members.filter(m => m.group === "Совет семьи");
@@ -251,7 +244,7 @@ function rules() {
 }
 
 function render() {
-  const pages = { home, members, council, decrees, history, rules, regulations };
+  const pages = { home, members, council, decrees, rules, regulations };
   root.innerHTML = `
     <div class="app">
       <header><div class="logo">М</div><div><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div></header>
