@@ -15,6 +15,7 @@ concurrency:
 jobs:
   poll:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,7 +25,7 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_TELEGRAM_ID: "5240053382"
-        run: python3 scripts/telegram_bot.py
+        run: python3 -u scripts/telegram_bot.py
       - name: Save bot state and approved cards
         run: |
           git config user.name "github-actions[bot]"
