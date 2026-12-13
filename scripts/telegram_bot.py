@@ -144,43 +144,42 @@ def handle_callback(callback):
 def main():
     state = load_json(STATE_PATH, {"offset": 0})
     offset = int(state.get("offset", 0))
-    deadline = time.monotonic() + 210
-    processed = 0
 
-    # This workflow stays available for most of the five-minute schedule interval.
-    # Telegram long polling waits for updates instead of checking only once.
+    # Process one batch per workflow run. Do not make another getUpdates
+    # request until this batch and its new offset have been pushed to GitHub.
+    # The next scheduled run acknowledges these updates using the saved offset.
     api("deleteWebhook", {"drop_pending_updates": "false"})
     print(f"Bot polling started. Current offset: {offset}")
 
-    while time.monotonic() < deadline:
-        try:
-            updates = api("getUpdates", {
-                "offset": offset,
-                "timeout": 45,
-                "allowed_updates": json.dumps(["message", "callback_query"])
-            })
-            if not updates:
-                continue
+    try:
+        updates = api("getUpdates", {
+            "offset": offset,
+            "timeout": 45,
+            "allowed_updates": json.dumps(["message", "callback_query"])
+        })
+        print(f"Received {len(updates)} update(s).")
+        processed = 0
 
-            print(f"Received {len(updates)} update(s).")
-            for update in updates:
-                update_id = update["update_id"]
-                if "message" in update:
-                    handle_message(update["message"], update_id)
-                elif "callback_query" in update:
-                    handle_callback(update["callback_query"])
+        for update in updates:
+            update_id = update["update_id"]
+            if "message" in update:
+                handle_message(update["message"], update_id)
+            elif "callback_query" in update:
+                handle_callback(update["callback_query"])
 
-                offset = update_id + 1
-                save_json(STATE_PATH, {"offset": offset})
-                processed += 1
-                print(f"Processed update {update_id}; next offset: {offset}")
+            offset = update_id + 1
+            processed += 1
+            print(f"Processed update {update_id}; next offset: {offset}")
 
-        except Exception as error:
-            print(f"Polling/processing error: {type(error).__name__}: {error}")
-            time.sleep(5)
+        save_json(STATE_PATH, {"offset": offset})
+        print(f"Polling finished. Processed {processed} update(s). Final offset: {offset}")
 
-    save_json(STATE_PATH, {"offset": offset})
-    print(f"Polling finished. Processed {processed} update(s). Final offset: {offset}")
+    except Exception as error:
+        # Keep the old persisted offset if processing fails. Telegram will
+        # return the unacknowledged updates again on the next workflow run.
+        print(f"Polling/processing error: {type(error).__name__}: {error}")
+        raise
+
 
 if __name__ == "__main__":
     main()
