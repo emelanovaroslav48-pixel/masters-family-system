@@ -39,7 +39,7 @@ function home() {
       <b>Добро пожаловать!</b>
       <p>Официальная электронная система семьи «Мастера».</p>
       <div class="stats">
-        <div><strong>${data.members.length}</strong><span>участников</span></div>
+        <div><strong>${(data.familyMembers || []).filter(m => (m.status || "Действующий") === "Действующий").length}</strong><span>участников</span></div>
         <div><strong>${data.decrees.length}</strong><span>указов</span></div>
         <div><strong>${data.history.length}</strong><span>событий</span></div>
       </div>
