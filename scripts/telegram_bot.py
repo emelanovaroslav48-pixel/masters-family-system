@@ -137,12 +137,14 @@ def handle_callback(callback):
     api("editMessageText", {
         "chat_id": message["chat"]["id"],
         "message_id": message["message_id"],
-        "text": final_text
+        "text": final_text,
+        "reply_markup": json.dumps({"inline_keyboard": []})
     })
 
 def main():
     state = load_json(STATE_PATH, {"offset": 0})
     offset = int(state.get("offset", 0))
+    api("deleteWebhook", {"drop_pending_updates": "false"})
     updates = api("getUpdates", {
         "offset": offset,
         "timeout": 0,
