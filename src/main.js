@@ -80,7 +80,7 @@ function memberProfile(member) {
     <section class="profile-card">
       <div class="profile-avatar">${esc((member.nickname || "?").slice(0,1))}</div>
       <h1>${esc(member.nickname)}</h1>
-      <p class="profile-position">${esc(member.position)} ${esc(member.rank || "")}</p>
+      <p class="profile-position">${esc(profile.displayPosition || member.position)} ${esc(member.rank || "")}</p>
       <div class="profile-section"><h2>Основная информация</h2>
         <div class="profile-row"><span>Статус</span><b>${esc(profile.status || "Не указан")}</b></div>
         <div class="profile-row"><span>Telegram</span><b>${esc(profile.telegram || "Не указан")}</b></div>
