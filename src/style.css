@@ -116,3 +116,7 @@
 .council-agenda li{padding:2px 0}
 .council-record p strong{color:#527d8b;font-weight:700}
 .council-record-decision p{color:#385d6b;font-size:12px;line-height:1.6;white-space:pre-wrap}
+
+
+/* Заявка на личную карточку участника */
+.apply-button{display:block;margin:14px 0;padding:14px 18px;border-radius:13px;background:linear-gradient(110deg,#8fe0f0,#3aa5c9);color:#123d50;text-align:center;text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 5px 16px #3aa5c922}.apply-button:active{transform:scale(.99)}
