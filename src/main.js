@@ -100,13 +100,18 @@ function council() {
 
 function regulations() {
   const docs = data.regulations || [];
-  return '<h1>Положения семьи</h1><p class="muted">Официальные документы и действующие редакции.</p>' +
-    (docs.length ? docs.map((d, i) => `
-      <section class="regulation-card">
-        <div class="regulation-head"><div class="reg-icon">§</div><div class="regulation-meta"><b>${esc(d.title)}</b><p>${esc(d.reference || "")}</p><span class="doc-status">${esc(d.status || "Документ")}</span></div></div>
-        <p class="regulation-summary">${esc(d.summary || "")}</p>
-        ${d.fullText ? `<details class="regulation-details" open><summary>Полный текст документа (нажмите, чтобы свернуть)</summary><div class="regulation-fulltext">${esc(d.fullText)}</div></details>` : ""}
-      </section>`).join("") : '<div class="empty">Документы пока не добавлены.</div>');
+  return '<h1>Положения семьи</h1><p class="muted">Выберите документ, чтобы открыть его полный текст.</p>' +
+    (docs.length ? docs.map(d => `
+      <details class="regulation-card">
+        <summary class="regulation-select">
+          <div class="regulation-head"><div class="reg-icon">§</div><div class="regulation-meta"><b>${esc(d.title)}</b><p>${esc(d.reference || "")}</p><span class="doc-status">${esc(d.status || "Документ")}</span></div></div>
+          <span class="regulation-toggle">Открыть положение</span>
+        </summary>
+        <div class="regulation-content">
+          <p class="regulation-summary">${esc(d.summary || "")}</p>
+          ${d.fullText ? `<div class="regulation-fulltext">${esc(d.fullText)}</div>` : '<div class="empty">Полный текст этого положения пока не добавлен.</div>'}
+        </div>
+      </details>`).join("") : '<div class="empty">Документы пока не добавлены.</div>');
 }
 
 function rules() {
