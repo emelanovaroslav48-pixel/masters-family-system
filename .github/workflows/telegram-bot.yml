@@ -6,7 +6,7 @@ on:
       - ".github/workflows/telegram-bot.yml"
       - "scripts/telegram_bot.py"
   schedule:
-    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
+    - cron: "0 6,12,18 * * *"
   workflow_dispatch:
 
 permissions:
