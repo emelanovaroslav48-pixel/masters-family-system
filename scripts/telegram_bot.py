@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -23,12 +24,30 @@ PROMPT = (
 
 def api(method, payload=None):
     body = urllib.parse.urlencode(payload or {}).encode()
-    req = urllib.request.Request(f"{API}/{method}", data=body)
-    with urllib.request.urlopen(req, timeout=60) as response:
-        result = json.loads(response.read().decode())
-    if not result.get("ok"):
-        raise RuntimeError(f"Telegram API error: {result}")
-    return result.get("result")
+    safe_to_retry = method in {"deleteWebhook", "getUpdates"}
+    attempts = 5 if safe_to_retry else 1
+
+    for attempt in range(1, attempts + 1):
+        req = urllib.request.Request(f"{API}/{method}", data=body)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as response:
+                result = json.loads(response.read().decode())
+            if not result.get("ok"):
+                raise RuntimeError(f"Telegram API error: {result}")
+            return result.get("result")
+        except urllib.error.HTTPError as error:
+            retryable = error.code == 429 or error.code >= 500
+            if not retryable or attempt == attempts:
+                raise
+            delay = min(2 ** attempt, 30)
+            print(f"Telegram {method} returned HTTP {error.code}; retrying in {delay}s ({attempt}/{attempts}).")
+            time.sleep(delay)
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if not safe_to_retry or attempt == attempts:
+                raise
+            delay = min(2 ** attempt, 30)
+            print(f"Telegram {method} connection failed: {error}; retrying in {delay}s ({attempt}/{attempts}).")
+            time.sleep(delay)
 
 def send(chat_id, text, markup=None):
     payload = {"chat_id": chat_id, "text": text}
