@@ -43,10 +43,26 @@ function home() {
 }
 
 function members() {
-  if (!data.members.length) return '<h1>Состав семьи</h1><div class="empty">Список участников пока не заполнен. Руководство сможет добавить его в файле <code>public/data.json</code> в GitHub.</div>';
-  return '<h1>Состав семьи</h1><div class="cards">' + data.members.map(m => `
-    <article class="item"><div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div>
-    <div><b>${esc(m.nickname)}</b><p>${esc(m.position || "Участник")} · ${esc(m.rank || "Ранг не указан")}</p></div></article>`).join("") + '</div>';
+  if (!data.members.length) return '<h1>Состав семьи</h1><div class="empty">Список участников пока не заполнен.</div>';
+  const groups = [
+    "Руководящий состав",
+    "Совет семьи",
+    "Старший состав",
+    "Члены семьи со Специализированными Должностями"
+  ];
+  return '<h1>Состав семьи</h1>' + groups.map(group => {
+    const people = data.members.filter(m => m.group === group);
+    if (!people.length) return "";
+    return `<section class="member-group"><h2>${esc(group)}</h2><div class="cards">` +
+      people.map(m => `
+        <article class="item member-card ${m.vacant ? "vacant" : ""}">
+          <div class="avatar">${m.vacant ? "—" : esc((m.nickname || "?").slice(0,1))}</div>
+          <div class="member-info"><b>${esc(m.position)}</b>
+            <p>${esc(m.nickname)} ${m.rank ? "· " + esc(m.rank) : ""}</p>
+          </div>
+          ${m.vacant ? '<span class="vacancy">Вакантно</span>' : ""}
+        </article>`).join("") + '</div></section>';
+  }).join("");
 }
 
 function decrees() {
