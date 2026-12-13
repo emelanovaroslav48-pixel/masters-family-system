@@ -574,6 +574,39 @@
       "position": "Нет",
       "telegram": "Нет",
       "status": "Действующий"
+    },
+    {
+      "requestId": "manual-phantom-master",
+      "nickname": "Фантом Мастер",
+      "rank": "[9.5]",
+      "position": "Глав.Зам.Мастер",
+      "telegram": "@A1488dolf228",
+      "status": "Действующий",
+      "appointmentDate": "17.12.2025",
+      "positionHistory": [],
+      "promotionsTransfers": "Зам.Глав.Мастер [9], Мастер Наставник [8], Старший Мастер [7]"
+    },
+    {
+      "requestId": "manual-nik-master",
+      "nickname": "Ник Мастер",
+      "rank": "[9]",
+      "position": "Председатель Совета",
+      "telegram": "@Purplent",
+      "status": "Действующий",
+      "appointmentDate": "22.10.2026",
+      "positionHistory": [],
+      "promotionsTransfers": "Старший Мастер [7], Мастер Наставник [8], Зам.Глав.Мастер [9], Глав.Зам.Мастер [9.5], Советник Семьи [9], Председатель Совета [9]"
+    },
+    {
+      "requestId": "manual-vitalik-master",
+      "nickname": "Виталик Мастер",
+      "rank": "[8]",
+      "position": "Мастер Наставник",
+      "telegram": "@hospop",
+      "status": "Действующий",
+      "appointmentDate": "27.09.2026",
+      "positionHistory": [],
+      "promotionsTransfers": "Старший Мастер [7]"
     }
   ]
 }
