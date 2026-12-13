@@ -39,11 +39,11 @@ PROMOTION_PROMPT = (
 def api(method, payload=None):
     body = urllib.parse.urlencode(payload or {}).encode()
     safe_to_retry = method in {"deleteWebhook", "getUpdates"}
-    attempts = 5 if safe_to_retry else 1
+    attempts = 3 if safe_to_retry else 1
     for attempt in range(1, attempts + 1):
         req = urllib.request.Request(f"{API}/{method}", data=body)
         try:
-            with urllib.request.urlopen(req, timeout=60) as response:
+            with urllib.request.urlopen(req, timeout=25) as response:
                 result = json.loads(response.read().decode())
             if not result.get("ok"):
                 raise RuntimeError(f"Telegram API error: {result}")
@@ -330,7 +330,7 @@ def main():
     try:
         updates = api("getUpdates", {
             "offset": offset,
-            "timeout": 45,
+            "timeout": 20,
             "allowed_updates": json.dumps(["message", "callback_query"])
         })
         print(f"Received {len(updates)} update(s).")
