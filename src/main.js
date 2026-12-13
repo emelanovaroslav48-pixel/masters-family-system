@@ -51,6 +51,19 @@ function home() {
         <div><strong>${data.decrees.length}</strong><span>указов</span></div>
       </div>
     </section>
+    <section class="honor-board">
+      <div class="honor-heading"><span class="honor-crown">♛</span><div><small>ЗДЕСЬ — ЛУЧШИЕ ИЗ ЛУЧШИХ</small><h2>Доска почёта</h2><p>Семьи Мастера</p></div></div>
+      <div class="honor-list">${(data.boardOfHonor || []).map(person => `
+        <article class="honor-card">
+          <div class="honor-avatar">${esc((person.nickname || "М").slice(0,1))}</div>
+          <div class="honor-copy"><h3>★ ${esc(person.nickname)}</h3>
+            <div class="honor-former">РАНЬШЕ: ${esc(person.formerNames || "Не указано")}</div>
+            <p>${esc(person.description)}</p>
+            ${person.awards?.length ? `<div class="honor-awards"><b>Награды семьи</b>${person.awards.map(a => `<span>🏆 ${esc(a)}</span>`).join("")}</div>` : ""}
+          </div>
+          <aside class="honor-date"><span>♧ ВНЕСЁН В ДОСКУ</span><b>${esc(person.date || "Дата не указана")}</b><p>${esc(person.reason || "Дата утрачена, но вклад — бессмертен")}</p></aside>
+        </article>`).join("")}</div>
+    </section>
     <section class="hero">
       <small>ЕДИНАЯ ЦИФРОВАЯ СРЕДА</small>
       <h1>Семья<br><span>Мастера</span></h1>
