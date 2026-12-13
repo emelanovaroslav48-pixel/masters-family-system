@@ -52,17 +52,25 @@ function home() {
       </div>
     </section>
     <section class="honor-board">
-      <div class="honor-heading"><span class="honor-crown">♛</span><div><small>ЗДЕСЬ — ЛУЧШИЕ ИЗ ЛУЧШИХ</small><h2>Доска почёта</h2><p>Семьи Мастера</p></div></div>
+      <div class="honor-board-head">
+        <div class="honor-board-icon">★</div>
+        <div><b>Доска почёта</b><small>Лучшие из лучших · 8 участников</small></div>
+        <span class="honor-board-mark">М</span>
+      </div>
       <div class="honor-list">${(data.boardOfHonor || []).map(person => `
-        <article class="honor-card">
-          <div class="honor-avatar">${esc((person.nickname || "М").slice(0,1))}</div>
-          <div class="honor-copy"><h3>★ ${esc(person.nickname)}</h3>
+        <details class="honor-entry">
+          <summary class="honor-entry-summary">
+            <span class="honor-avatar">${esc((person.nickname || "М").slice(0,1))}</span>
+            <span class="honor-entry-title"><b>${esc(person.nickname)}</b><small>${esc(person.date || "Дата внесения утрачена")}</small></span>
+            <span class="honor-entry-chevron">⌄</span>
+          </summary>
+          <div class="honor-entry-content">
             <div class="honor-former">РАНЬШЕ: ${esc(person.formerNames || "Не указано")}</div>
             <p>${esc(person.description)}</p>
             ${person.awards?.length ? `<div class="honor-awards"><b>Награды семьи</b>${person.awards.map(a => `<span>🏆 ${esc(a)}</span>`).join("")}</div>` : ""}
+            <div class="honor-entry-date"><b>Внесён в доску:</b> ${esc(person.date || "Дата утрачена")}${person.reason ? `<span>${esc(person.reason)}</span>` : ""}</div>
           </div>
-          <aside class="honor-date"><span>♧ ВНЕСЁН В ДОСКУ</span><b>${esc(person.date || "Дата не указана")}</b><p>${esc(person.reason || "Дата утрачена, но вклад — бессмертен")}</p></aside>
-        </article>`).join("")}</div>
+        </details>`).join("")}</div>
     </section>
     <section class="hero">
       <small>ЕДИНАЯ ЦИФРОВАЯ СРЕДА</small>
