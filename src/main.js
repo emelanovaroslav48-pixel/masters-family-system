@@ -1,0 +1,8 @@
+import "./style.css";
+const root=document.querySelector("#root");
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const tabs=[["home","Главная"],["members","Состав"],["decrees","Указы"],["history","История"],["council","Совет"]];
+let active="home";
+function render(){const content={home:'<section class="hero"><small>ЕДИНАЯ ЦИФРОВАЯ СРЕДА</small><h1>Семья<br><span>Мастера</span></h1><p>Порядок в составе. История каждого решения. Единство семьи.</p><div class="seal">М</div></section><section class="welcome"><b>Добро пожаловать!</b><p>Официальная электронная система управления семьёй.</p></section>',members:'<h1>Состав семьи</h1><p class="muted">После подключения базы здесь появятся участники, ранги и должности.</p>',decrees:'<h1>Указы</h1><p class="muted">Здесь будет официальный архив указов семьи.</p>',history:'<h1>История назначений</h1><p class="muted">Здесь будет сохраняться история изменений состава и рангов.</p>',council:'<h1>Совет Семьи</h1><p class="muted">Раздел Совета Семьи.</p>'}[active];root.innerHTML='<div class="app"><header><div class="logo">М</div><div><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div></header><main>'+content+'</main><nav>'+tabs.map(t=>'<button data-tab="'+t[0]+'" class="'+(active===t[0]?'selected':'')+'"><span>'+({home:"⌂",members:"♙",decrees:"▤",history:"◷",council:"⚖"}[t[0]])+'</span>'+t[1]+'</button>').join("")+'</nav></div>';root.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{active=b.dataset.tab;render()})}
+render();
+fetch("/api/health").then(r=>r.json()).then(d=>{if(!d.databaseConfigured)console.info("Supabase еще не настроен")}).catch(()=>{});
