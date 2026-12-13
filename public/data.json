@@ -553,5 +553,9 @@
       }
     ]
   },
-  "siteRevision": "2026-12-13-sok-visible"
+  "siteRevision": "2026-12-13-sok-visible",
+  "council": {
+    "plannedMeetings": [],
+    "completedMeetings": []
+  }
 }
