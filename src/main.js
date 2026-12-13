@@ -81,7 +81,11 @@ function memberProfile(member) {
       <div class="profile-avatar">${esc((member.nickname || "?").slice(0,1))}</div>
       <h1>${esc(member.nickname)}</h1>
       <p class="profile-position">${esc(member.position)} ${esc(member.rank || "")}</p>
-      <div class="profile-section"><h2>Основная информация</h2><div class="profile-row"><span>Дата назначения</span><b>${esc(profile.appointmentDate || "Не указана")}</b></div></div>
+      <div class="profile-section"><h2>Основная информация</h2>
+        <div class="profile-row"><span>Статус</span><b>${esc(profile.status || "Не указан")}</b></div>
+        <div class="profile-row"><span>Telegram</span><b>${esc(profile.telegram || "Не указан")}</b></div>
+        <div class="profile-row"><span>Дата назначения</span><b>${esc(profile.appointmentDate || "Не указана")}</b></div>
+      </div>
       <div class="profile-section"><h2>История должностей</h2>${(profile.positionHistory || []).length ? `<ul>${profile.positionHistory.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>Не указана</p>"}</div>
       <div class="profile-section"><h2>Повышения и переводы</h2><p>${esc(profile.promotionsTransfers || "Не указаны")}</p></div>
     </section>`;
