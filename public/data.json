@@ -5,7 +5,14 @@
       "position": "Лидер семьи · Главный Мастер",
       "rank": "[10]",
       "nickname": "Ярик Мастер",
-      "vacant": false
+      "vacant": false,
+      "profile": {
+        "appointmentDate": "12.07.2024",
+        "positionHistory": [
+          "Главный Мастер [10]"
+        ],
+        "promotionsTransfers": "Отсутствует"
+      }
     },
     {
       "group": "Руководящий состав",
