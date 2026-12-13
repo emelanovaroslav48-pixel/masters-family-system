@@ -185,7 +185,7 @@ function render() {
 }
 
 render();
-fetch(base + "data.json")
+fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
   .then(json => { data = { ...data, ...json }; render(); })
   .catch(() => { loadError = true; render(); });
