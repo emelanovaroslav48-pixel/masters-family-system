@@ -87,20 +87,23 @@ function council() {
 }
 
 function rules() {
-  const documents = data.regulations || [];
-  return `<h1>Правила и положения семьи</h1>
-    <p class="muted">Официальные документы, определяющие устройство и деятельность семьи «Мастера».</p>
-    ${documents.length
-      ? '<div class="cards">' + documents.map(doc => `
-        <article class="item regulation">
-          <div class="reg-icon">§</div>
-          <div><b>${esc(doc.title)}</b>
-          <p>${esc(doc.reference || "Документ семьи")}</p>
-          <p class="detail">${esc(doc.summary || "")}</p>
-          <span class="doc-status">${esc(doc.status || "Документ")}</span></div>
-        </article>`).join("") + '</div>'
-      : '<div class="empty">Документы пока не добавлены.</div>'}
-    <p class="notice">Полные тексты положений будут опубликованы после внесения и проверки утверждённых редакций.</p>`;
+  const r = data.familyRules;
+  if (!r) return '<h1>Правила семьи</h1><div class="empty">Текст правил пока не загружен.</div>';
+  const list = (items) => items.map((item, i) => `<article class="rule-item"><span class="rule-number">${i+1}.</span><p>${esc(item)}</p></article>`).join("");
+  const chapters = (r.chapters || []).map(ch => `
+    <section class="rule-chapter">
+      <h2>${esc(ch.title)}</h2>
+      ${ch.rules.map(([num,body]) => `<article class="rule-item"><span class="rule-number">${esc(num)}</span><p>${esc(body)}</p></article>`).join("")}
+    </section>`).join("");
+  return `
+    <h1>Правила семьи «Мастера»</h1>
+    <section class="rule-panel"><h2>Содержание</h2><ol>${r.contents.map(x => `<li>${esc(x)}</li>`).join("")}</ol></section>
+    <section class="rule-chapter"><h2>Общее положение семьи</h2>${list(r.general)}</section>
+    <section class="rule-chapter"><h2>Виды наказаний в семье «Мастера»</h2>
+      ${r.penalties.map(([name,desc]) => `<article class="penalty-item"><b>${esc(name)}</b><p>${esc(desc)}</p></article>`).join("")}
+    </section>
+    ${chapters}
+    <p class="notice">Правила отображены в редакции, предоставленной руководством семьи.</p>`;
 }
 
 function render() {
