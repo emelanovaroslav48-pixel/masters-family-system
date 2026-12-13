@@ -56,7 +56,15 @@ def send(chat_id, text, markup=None):
     return api("sendMessage", payload)
 
 def answer_callback(callback_id, text):
-    api("answerCallbackQuery", {"callback_query_id": callback_id, "text": text})
+    try:
+        api("answerCallbackQuery", {"callback_query_id": callback_id, "text": text})
+    except urllib.error.HTTPError as error:
+        # Telegram may reject an old callback query (HTTP 400). The action
+        # itself can still be processed; an expired toast must not block saving.
+        if error.code == 400:
+            print(f"Callback query could not be acknowledged (possibly expired): {error}")
+            return
+        raise
 
 def parse_fields(text):
     fields = {}
