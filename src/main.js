@@ -8,13 +8,13 @@ tg?.expand();
 const base = import.meta.env.BASE_URL;
 const tabs = [
   ["home", "Главная", "⌂"],
-  ["members", "Состав", "♙"],
+  ["members", "Руководство", "♙"],
   ["decrees", "Указы", "▤"],
   ["history", "История", "◷"],
-  ["council", "Совет", "⚖"],
   ["rules", "Правила", "§"]
 ];
 let active = "home";
+let activeLeadershipGroup = "Все";
 let data = { members: [], decrees: [], history: [] };
 let loadError = false;
 
@@ -43,17 +43,20 @@ function home() {
 }
 
 function members() {
-  if (!data.members.length) return '<h1>Состав семьи</h1><div class="empty">Список участников пока не заполнен.</div>';
   const groups = [
-    "Руководящий состав",
-    "Совет семьи",
-    "Старший состав",
-    "Члены семьи со Специализированными Должностями"
+    { key: "Руководящий состав", label: "Руководящий состав" },
+    { key: "Совет семьи", label: "Совет Семьи" },
+    { key: "Старший состав", label: "Старший Состав" },
+    { key: "Члены семьи со Специализированными Должностями", label: "Специализированные должности" }
   ];
-  return '<h1>Состав семьи</h1>' + groups.map(group => {
-    const people = data.members.filter(m => m.group === group);
+  const filtered = activeLeadershipGroup === "Все"
+    ? data.members
+    : data.members.filter(m => m.group === activeLeadershipGroup);
+  const sections = groups.map(group => {
+    if (activeLeadershipGroup !== "Все" && activeLeadershipGroup !== group.key) return "";
+    const people = data.members.filter(m => m.group === group.key);
     if (!people.length) return "";
-    return `<section class="member-group"><h2>${esc(group)}</h2><div class="cards">` +
+    return `<section class="member-group"><h2>${esc(group.label)}</h2><div class="cards">` +
       people.map(m => `
         <article class="item member-card ${m.vacant ? "vacant" : ""}">
           <div class="avatar">${m.vacant ? "—" : esc((m.nickname || "?").slice(0,1))}</div>
@@ -63,6 +66,14 @@ function members() {
           ${m.vacant ? '<span class="vacancy">Вакантно</span>' : ""}
         </article>`).join("") + '</div></section>';
   }).join("");
+  return `
+    <h1>Руководство семьи</h1>
+    <p class="muted">Структура управления и специализированные должности семьи «Мастера».</p>
+    <div class="leadership-filters">
+      <button data-group="Все" class="${activeLeadershipGroup === "Все" ? "selected" : ""}">Все</button>
+      ${groups.map(g => `<button data-group="${esc(g.key)}" class="${activeLeadershipGroup === g.key ? "selected" : ""}">${esc(g.label)}</button>`).join("")}
+    </div>
+    ${sections || '<div class="empty">В этом подразделе пока нет назначений.</div>'}`;
 }
 
 function decrees() {
@@ -107,7 +118,7 @@ function rules() {
 }
 
 function render() {
-  const pages = { home, members, decrees, history, council, rules };
+  const pages = { home, members, decrees, history, rules };
   root.innerHTML = `
     <div class="app">
       <header><div class="logo">М</div><div><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div></header>
@@ -115,6 +126,10 @@ function render() {
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
+  root.querySelectorAll("[data-group]").forEach(button => button.addEventListener("click", () => {
+    activeLeadershipGroup = button.dataset.group;
+    render();
+  }));
   root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
     active = button.dataset.tab;
     render();
