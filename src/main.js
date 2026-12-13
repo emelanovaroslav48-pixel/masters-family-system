@@ -16,6 +16,7 @@ const tabs = [
 ];
 let active = "home";
 let activeLeadershipGroup = "Все";
+let selectedMember = null;
 let data = { members: [], decrees: [], history: [] };
 let loadError = false;
 
@@ -73,7 +74,25 @@ function structure() {
     '<section class="org-special"><h3>Специализированные должности</h3><p>Отдельное функциональное направление, не входящее в Старший Состав.</p><div class="org-special-grid">' + special + '</div></section>' +
     '<p class="org-note">Схема отражает утверждённые должности и ранги. Персональные назначения отображаются по актуальному составу.</p></section>';
 }
+function memberProfile(member) {
+  const profile = member.profile || {};
+  return `<button class="back-button" data-back-members>← К списку руководства</button>
+    <section class="profile-card">
+      <div class="profile-avatar">${esc((member.nickname || "?").slice(0,1))}</div>
+      <h1>${esc(member.nickname)}</h1>
+      <p class="profile-position">${esc(member.position)} ${esc(member.rank || "")}</p>
+      <div class="profile-section"><h2>Основная информация</h2><div class="profile-row"><span>Дата назначения</span><b>${esc(profile.appointmentDate || "Не указана")}</b></div></div>
+      <div class="profile-section"><h2>История должностей</h2>${(profile.positionHistory || []).length ? `<ul>${profile.positionHistory.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>Не указана</p>"}</div>
+      <div class="profile-section"><h2>Повышения и переводы</h2><p>${esc(profile.promotionsTransfers || "Не указаны")}</p></div>
+    </section>`;
+}
+
 function members() {
+  if (selectedMember !== null) {
+    const member = data.members[selectedMember];
+    if (member && !member.vacant) return memberProfile(member);
+    selectedMember = null;
+  }
   const groups = [
     { key: "Руководящий состав", label: "Руководящий состав" },
     { key: "Совет семьи", label: "Совет Семьи" },
@@ -89,7 +108,7 @@ function members() {
     if (!people.length) return "";
     return `<section class="member-group"><h2>${esc(group.label)}</h2><div class="cards">` +
       people.map(m => `
-        <article class="item member-card ${m.vacant ? "vacant" : ""}">
+        <article class="item member-card ${m.vacant ? "vacant" : ""}" ${m.vacant ? "" : `data-profile="${data.members.indexOf(m)}"`}>
           <div class="avatar">${m.vacant ? "—" : esc((m.nickname || "?").slice(0,1))}</div>
           <div class="member-info"><b>${esc(m.position)} ${m.rank ? esc(m.rank) : ""}</b>
             <p>${esc(m.nickname)}</p>
@@ -174,6 +193,8 @@ function render() {
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
+  root.querySelector("[data-back-members]")?.addEventListener("click", () => { selectedMember = null; render(); });
+  root.querySelectorAll("[data-profile]").forEach(card => card.addEventListener("click", () => { selectedMember = Number(card.dataset.profile); render(); }));
   root.querySelectorAll("[data-group]").forEach(button => button.addEventListener("click", () => {
     activeLeadershipGroup = button.dataset.group;
     render();
