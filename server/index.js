@@ -1,0 +1,13 @@
+import "dotenv/config";
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createClient } from "@supabase/supabase-js";
+const app=express();const port=Number(process.env.PORT||3000);const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
+const dbReady=Boolean(process.env.SUPABASE_URL&&process.env.SUPABASE_SERVICE_ROLE_KEY);
+const db=dbReady?createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}}):null;
+app.use(express.json());app.use(express.static(path.join(root,"dist")));
+app.get("/api/health",(_req,res)=>res.json({ok:true,databaseConfigured:dbReady}));
+app.get("/api/bootstrap",async(_req,res)=>{if(!db)return res.status(503).json({error:"Supabase не подключён"});try{const [members,decrees,history]=await Promise.all([db.from("members").select("id,nickname,position,rank_label,status").eq("status","active").order("sort_order"),db.from("decrees").select("id,number,title,issued_at").eq("status","published").order("number",{ascending:false}),db.from("appointment_history").select("id,title,details,created_at").order("created_at",{ascending:false}).limit(30)]);for(const q of [members,decrees,history])if(q.error)throw q.error;res.json({members:members.data,decrees:decrees.data,history:history.data})}catch(e){console.error(e);res.status(500).json({error:"Ошибка загрузки данных"})}});
+app.post("/telegram/webhook",async(req,res)=>{const msg=req.body?.message;if(!msg?.chat?.id||!process.env.BOT_TOKEN)return res.sendStatus(200);const text=msg.text||"";if(text.startsWith("/start")){const keyboard=process.env.APP_URL?{inline_keyboard:[[{text:"Открыть систему",web_app:{url:process.env.APP_URL}}]]}:undefined;await fetch("https://api.telegram.org/bot"+process.env.BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:msg.chat.id,text:"Добро пожаловать в систему семьи Мастера!",reply_markup:keyboard})})}return res.sendStatus(200)});
+app.get("*",(_req,res)=>res.sendFile(path.join(root,"dist","index.html")));app.listen(port,()=>console.log("Masters Family System on "+port));
