@@ -24,7 +24,7 @@ PROMPT = (
 def api(method, payload=None):
     body = urllib.parse.urlencode(payload or {}).encode()
     req = urllib.request.Request(f"{API}/{method}", data=body)
-    with urllib.request.urlopen(req, timeout=30) as response:
+    with urllib.request.urlopen(req, timeout=60) as response:
         result = json.loads(response.read().decode())
     if not result.get("ok"):
         raise RuntimeError(f"Telegram API error: {result}")
