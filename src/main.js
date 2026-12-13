@@ -61,8 +61,8 @@ function members() {
       people.map(m => `
         <article class="item member-card ${m.vacant ? "vacant" : ""}">
           <div class="avatar">${m.vacant ? "—" : esc((m.nickname || "?").slice(0,1))}</div>
-          <div class="member-info"><b>${esc(m.position)}</b>
-            <p>${esc(m.nickname)} ${m.rank ? "· " + esc(m.rank) : ""}</p>
+          <div class="member-info"><b>${esc(m.position)} ${m.rank ? esc(m.rank) : ""}</b>
+            <p>${esc(m.nickname)}</p>
           </div>
           ${m.vacant ? '<span class="vacancy">Вакантно</span>' : ""}
         </article>`).join("") + '</div></section>';
