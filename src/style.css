@@ -24,3 +24,11 @@
 .regulation-details{margin-top:13px;border-top:1px solid #edf3f5;padding-top:12px}
 .regulation-details summary{cursor:pointer;color:#2587a8;font-size:12px;font-weight:800;padding:4px 0}
 .regulation-fulltext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7;color:#496b79;margin-top:12px}
+
+.regulation-select{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.regulation-select::-webkit-details-marker{display:none}
+.regulation-select::marker{content:""}
+.regulation-toggle{flex:none;color:#2587a8;font-size:11px;font-weight:800}
+.regulation-card[open] .regulation-toggle{font-size:0}
+.regulation-card[open] .regulation-toggle::after{content:"Свернуть";font-size:11px}
+.regulation-content{border-top:1px solid #edf3f5;margin-top:14px;padding-top:10px}
