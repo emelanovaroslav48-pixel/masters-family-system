@@ -19,7 +19,14 @@
       "position": "Глав.Зам.Мастер",
       "rank": "[9.5]",
       "nickname": "Фантом Мастер",
-      "vacant": false
+      "vacant": false,
+      "profile": {
+        "status": "Действующий",
+        "telegram": "@A1488dolf228",
+        "appointmentDate": "17.12.2025",
+        "positionHistory": [],
+        "promotionsTransfers": "Зам.Глав.Мастер [9], Мастер Наставник [8], Старший Мастер [7]"
+      }
     },
     {
       "group": "Совет семьи",
