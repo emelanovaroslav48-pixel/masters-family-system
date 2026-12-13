@@ -1,5 +1,125 @@
 {
-  "members": [],
+  "members": [
+    {
+      "group": "Руководящий состав",
+      "position": "Лидер семьи · Главный Мастер",
+      "rank": "[10]",
+      "nickname": "Ярик Мастер",
+      "vacant": false
+    },
+    {
+      "group": "Руководящий состав",
+      "position": "Глав.Зам.Мастер",
+      "rank": "[9.5]",
+      "nickname": "Фантом Мастер",
+      "vacant": false
+    },
+    {
+      "group": "Совет семьи",
+      "position": "Председатель Совета",
+      "rank": "[9]",
+      "nickname": "Ник Мастер",
+      "vacant": false
+    },
+    {
+      "group": "Совет семьи",
+      "position": "Член Совета",
+      "rank": "[9]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Совет семьи",
+      "position": "Член Совета",
+      "rank": "[9]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Совет семьи",
+      "position": "Член Совета",
+      "rank": "[9]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Старший состав",
+      "position": "Советник Семьи",
+      "rank": "[8.5]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Старший состав",
+      "position": "Мастер Наставник",
+      "rank": "[8]",
+      "nickname": "Виталик Мастер",
+      "vacant": false
+    },
+    {
+      "group": "Старший состав",
+      "position": "Мастер Наставник",
+      "rank": "[8]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Старший состав",
+      "position": "Мастер Наставник",
+      "rank": "[8]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Старший состав",
+      "position": "Старший Мастер",
+      "rank": "[7]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Старший состав",
+      "position": "Старший Мастер",
+      "rank": "[7]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Старший состав",
+      "position": "Старший Мастер",
+      "rank": "[7]",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Члены семьи со Специализированными Должностями",
+      "position": "Медиа-менеджер семьи",
+      "rank": "",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Члены семьи со Специализированными Должностями",
+      "position": "Модератор ВК",
+      "rank": "",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Члены семьи со Специализированными Должностями",
+      "position": "Модератор Discord",
+      "rank": "",
+      "nickname": "Вакантно",
+      "vacant": true
+    },
+    {
+      "group": "Члены семьи со Специализированными Должностями",
+      "position": "Вербовщик",
+      "rank": "",
+      "nickname": "Вакантно",
+      "vacant": true
+    }
+  ],
   "decrees": [
     {
       "number": 137,
