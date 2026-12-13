@@ -33,5 +33,15 @@ jobs:
           git add bot-state.json public/data.json
           if ! git diff --cached --quiet; then
             git commit -m "Process Telegram applications"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying after fetching latest main."
+              sleep 2
+            done
+            echo "Could not push bot data after 3 attempts."
+            exit 1
           fi
