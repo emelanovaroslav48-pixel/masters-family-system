@@ -56,13 +56,15 @@ function home() {
 }
 
 function structure() {
-  const find = position => data.members.find(m => m.position === position);
+  const findAll = position => data.members.filter(m => m.position.includes(position));
   const card = (position, rank) => {
-    const person = find(position);
-    return '<div class="org-person ' + (person?.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + ' <span>' + esc(rank) + '</span></b><small>' + esc(person?.nickname || 'Вакантно') + '</small></div>';
+    const people = findAll(position);
+    return (people.length ? people : [{nickname:'Вакантно',vacant:true,rank}]).map(person =>
+      '<div class="org-person ' + (person.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + ' <span>' + esc(person.rank || rank) + '</span></b><small>' + esc(person.nickname || 'Вакантно') + '</small></div>'
+    ).join('');
   };
   const special = ['Медиа-менеджер семьи','Модератор ВК','Модератор Discord','Вербовщик'].map(position => {
-    const person = find(position);
+    const person = findAll(position)[0];
     return '<div class="org-person ' + (person?.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + '</b><small>' + esc(person?.nickname || 'Вакантно') + '</small></div>';
   }).join('');
   return '<section class="org-chart"><div class="org-level">' + card('Главный Мастер','[10]') + '</div><div class="org-connector"></div><div class="org-level">' + card('Глав.Зам.Мастер','[9.5]') + '</div>' +
