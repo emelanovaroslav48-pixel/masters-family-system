@@ -105,7 +105,7 @@ function regulations() {
       <section class="regulation-card">
         <div class="regulation-head"><div class="reg-icon">§</div><div class="regulation-meta"><b>${esc(d.title)}</b><p>${esc(d.reference || "")}</p><span class="doc-status">${esc(d.status || "Документ")}</span></div></div>
         <p class="regulation-summary">${esc(d.summary || "")}</p>
-        ${d.fullText ? `<details class="regulation-details" ${i === 0 ? "open" : ""}><summary>Открыть полный текст</summary><div class="regulation-fulltext">${esc(d.fullText)}</div></details>` : ""}
+        ${d.fullText ? `<details class="regulation-details" open><summary>Полный текст документа (нажмите, чтобы свернуть)</summary><div class="regulation-fulltext">${esc(d.fullText)}</div></details>` : ""}
       </section>`).join("") : '<div class="empty">Документы пока не добавлены.</div>');
 }
 
