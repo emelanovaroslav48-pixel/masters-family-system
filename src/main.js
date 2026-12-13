@@ -147,10 +147,16 @@ function history() {
 }
 
 function council() {
-  const sections = ["Состав", "Заседания", "Повестка", "Решения", "Документы", "История"];
+  const sections = ["Состав", "Планируемые заседания", "Завершённые заседания"];
   const councilMembers = data.members.filter(m => m.group === "Совет семьи");
   const appointed = councilMembers.filter(m => !m.vacant);
   const vacant = councilMembers.filter(m => m.vacant);
+  const planned = data.council?.plannedMeetings || [];
+  const completed = data.council?.completedMeetings || [];
+  const agendaList = items => {
+    if (Array.isArray(items)) return '<ol class="council-agenda">' + items.map(item => '<li>' + esc(typeof item === "string" ? item : item.title || item.text || "") + '</li>').join("") + '</ol>';
+    return '<p>' + esc(items || "Не указана") + '</p>';
+  };
   let content = "";
   if (activeCouncilSection === "Состав") {
     content = `<section class="council-intro"><b>Совет Семьи</b><p>Коллегиальный орган управления семьи «Мастера». Создан указом № 136 от 08.09.2026.</p></section>
@@ -158,23 +164,12 @@ function council() {
       <div class="cards">${appointed.map(m => `<article class="item council-member"><div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div><div class="member-info"><b>${esc(m.position)} ${esc(m.rank || "")}</b><p>${esc(m.nickname)}</p><p>${esc(m.profile?.status || "Статус не указан")}${m.profile?.telegram ? " · " + esc(m.profile.telegram) : ""}</p></div></article>`).join("")}</div>
       ${vacant.length ? `<h2 class="council-heading">Вакантные места</h2><div class="cards">${vacant.map(m => `<article class="item vacant"><div class="avatar">—</div><div class="member-info"><b>${esc(m.position)} ${esc(m.rank || "")}</b><p>Вакантно</p></div><span class="vacancy">Вакантно</span></article>`).join("")}</div>` : ""}
       ${!appointed.length && !vacant.length ? '<div class="empty">Состав Совета пока не внесён.</div>' : ""}`;
-  } else if (activeCouncilSection === "Заседания") {
-    const meetings = data.council?.meetings || [];
-    content = '<h2 class="council-heading">Заседания Совета</h2>' + (meetings.length ? meetings.map(m => `<article class="council-record"><div class="council-record-top"><b>${esc(m.title || "Заседание Совета")}</b><span>${esc(m.status || "Статус не указан")}</span></div><p>Дата: ${esc(m.date || "Не указана")}</p><p>Участники: ${esc(m.participants || "Не указаны")}</p><p>${esc(m.summary || "")}</p></article>`).join("") : '<div class="empty">Заседания пока не опубликованы.</div>');
-  } else if (activeCouncilSection === "Повестка") {
-    const agenda = data.council?.agenda || [];
-    content = '<h2 class="council-heading">Повестка Совета</h2>' + (agenda.length ? '<div class="cards">' + agenda.map(a => `<article class="council-record"><b>${esc(a.title || a)}</b><p>${esc(a.date || "Дата рассмотрения не указана")}</p><p>${esc(a.details || "")}</p></article>`).join("") + '</div>' : '<div class="empty">Вопросы для рассмотрения пока не опубликованы.</div>');
-  } else if (activeCouncilSection === "Решения") {
-    const decisions = data.council?.decisions || [];
-    content = '<h2 class="council-heading">Решения Совета</h2>' + (decisions.length ? decisions.map(d => `<article class="council-record"><div class="council-record-top"><b>Решение Совета № ${esc(d.number ?? "—")}</b><span>${esc(d.status || "Принято")}</span></div><p>${esc(d.title || "")}</p><p>Дата: ${esc(d.date || "Не указана")}</p><p>${esc(d.text || d.summary || "")}</p></article>`).join("") : '<div class="empty">Принятые решения будут размещаться здесь с номером, датой и содержанием.</div>');
-  } else if (activeCouncilSection === "Документы") {
-    const docs = (data.regulations || []).filter(d => /совет семьи/i.test(d.title || ""));
-    content = '<h2 class="council-heading">Документы Совета</h2>' + (docs.length ? docs.map(d => `<details class="regulation-card"><summary class="regulation-select"><div class="regulation-head"><div class="reg-icon">§</div><div class="regulation-meta"><b>${esc(d.title)}</b><p>${esc(d.reference || "")}</p></div></div><span class="regulation-toggle">Открыть</span></summary><div class="regulation-content"><div class="regulation-fulltext">${esc(d.fullText || d.summary || "Текст не добавлен.")}</div></div></details>`).join("") : '<div class="empty">Документы Совета пока не добавлены.</div>');
+  } else if (activeCouncilSection === "Планируемые заседания") {
+    content = '<h2 class="council-heading">Предстоящие заседания</h2>' + (planned.length ? planned.map((m, i) => `<article class="council-record"><div class="council-record-top"><b>${esc(m.title || "Заседание Совета № " + (i + 1))}</b><span>Запланировано</span></div><p><strong>Дата и время:</strong> ${esc(m.date || "Не указаны")}</p><p><strong>Участники:</strong> ${esc(m.participants || "Не указаны")}</p><div class="council-record-agenda"><b>Повестка</b>${agendaList(m.agenda)}</div></article>`).join("") : '<div class="empty">Планируемых заседаний пока нет.</div>');
   } else {
-    const historyItems = data.council?.history || [];
-    content = '<h2 class="council-heading">История Совета</h2>' + (historyItems.length ? '<div class="timeline">' + historyItems.map(h => `<article><b>${esc(h.title)}</b><p>${esc(h.date || "")}</p><span>${esc(h.details || "")}</span></article>`).join("") + '</div>' : '<div class="empty">История деятельности Совета будет отображаться здесь. Создание Совета — 08.09.2026 (указ № 136).</div>');
+    content = '<h2 class="council-heading">Архив завершённых заседаний</h2>' + (completed.length ? completed.map((m, i) => `<article class="council-record"><div class="council-record-top"><b>${esc(m.title || "Заседание Совета № " + (i + 1))}</b><span>${esc(m.status || "Завершено")}</span></div><div class="council-record-agenda"><b>Повестка</b>${agendaList(m.agenda)}</div><p><strong>Статус:</strong> ${esc(m.status || "Не указан")}</p><p><strong>Дата рассмотрения:</strong> ${esc(m.reviewDate || m.date || "Не указана")}</p><div class="council-record-decision"><b>Решение</b><p>${esc(m.decision || "Решение не внесено")}</p></div></article>`).join("") : '<div class="empty">Завершённых заседаний пока нет. После проведения заседания его итоги появятся здесь.</div>');
   }
-  return `<h1>Совет Семьи</h1><p class="muted">Состав, заседания и деятельность коллегиального органа управления.</p>
+  return `<h1>Совет Семьи</h1><p class="muted">Состав Совета, предстоящие заседания и архив рассмотренных вопросов.</p>
     <div class="council-tabs">${sections.map(name => `<button data-council-section="${name}" class="${activeCouncilSection === name ? "selected" : ""}">${name}</button>`).join("")}</div>
     <section class="council-content">${content}</section>`;
 }
