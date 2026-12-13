@@ -40,6 +40,18 @@ function home() {
         <div><strong>${data.history.length}</strong><span>событий</span></div>
       </div>
     </section>
+    <section class="social-links">
+      <b>Мы в социальных сетях</b>
+      <p>Следите за новостями и жизнью семьи «Мастера».</p>
+      <div class="social-actions">
+        <a class="social-link vk-link" href="https://vk.ru/invite/BH9QT4X" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon">ВК</span><span><strong>Группа ВКонтакте</strong><small>Присоединиться к сообществу</small></span><span class="social-arrow">↗</span>
+        </a>
+        <a class="social-link youtube-link" href="https://youtube.com/channel/UCuJBh4ZLMheNEvWDvL_LPqA?si=lEjUpCp1OqPGh7cS" target="_blank" rel="noopener noreferrer">
+          <span class="social-icon">▶</span><span><strong>YouTube-канал</strong><small>Смотреть наши видео</small></span><span class="social-arrow">↗</span>
+        </a>
+      </div>
+    </section>
     <p class="notice">Информация загружается из открытых файлов проекта GitHub. Изменения вносит руководство через репозиторий.</p>`;
 }
 
