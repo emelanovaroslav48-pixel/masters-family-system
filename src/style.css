@@ -215,3 +215,13 @@
 .honor-entry-date b{color:#367f96}
 .honor-entry-date span{display:block;margin-top:3px}
 @media(max-width:360px){.honor-board{padding:12px}.honor-entry-content{padding-left:12px}}
+
+/* Сворачиваемая оболочка доски почёта */
+.honor-board{padding:0}
+.honor-board-toggle{display:block}
+.honor-board-head{cursor:pointer;list-style:none;padding:13px 15px;border:0}
+.honor-board-head::-webkit-details-marker{display:none}
+.honor-board-head::marker{content:""}
+.honor-board-mark{font-size:20px;transition:transform .18s}
+.honor-board-toggle[open] .honor-board-mark{transform:rotate(180deg)}
+.honor-list{padding:0 13px 13px}
