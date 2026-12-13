@@ -8,7 +8,7 @@ tg?.expand();
 const base = import.meta.env.BASE_URL;
 const tabs = [
   ["home", "Главная", "⌂"],
-  ["members", "Руководство", "♙"],
+  ["members", "Состав", "♙"],
   ["council", "Совет", "⚖"],
   ["decrees", "Указы", "▤"],
   ["history", "История", "◷"],
@@ -17,6 +17,7 @@ const tabs = [
 ];
 let active = "home";
 let activeLeadershipGroup = "Все";
+let activeRosterSection = "Члены семьи";
 let selectedMember = null;
 let activeCouncilSection = "Состав";
 let data = { members: [], decrees: [], history: [] };
@@ -99,15 +100,25 @@ function members() {
     if (member && !member.vacant) return memberProfile(member);
     selectedMember = null;
   }
+
   const groups = [
     { key: "Руководящий состав", label: "Руководящий состав" },
     { key: "Совет семьи", label: "Совет Семьи" },
     { key: "Старший состав", label: "Старший Состав" },
     { key: "Члены семьи со Специализированными Должностями", label: "Специализированные должности" }
   ];
-  const filtered = activeLeadershipGroup === "Все"
-    ? data.members
-    : data.members.filter(m => m.group === activeLeadershipGroup);
+
+  const familyMembers = data.familyMembers || [];
+  const familyContent = familyMembers.length
+    ? '<div class="cards">' + familyMembers.map((m, i) => `
+        <article class="item member-card">
+          <div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div>
+          <div class="member-info"><b>${esc(m.nickname || "Участник")}</b>
+            <p>${esc(m.status || "Член семьи")}</p>
+          </div>
+        </article>`).join("") + '</div>'
+    : '<div class="empty"><b>Раздел участников семьи</b><p>Здесь будут отображаться карточки всех членов семьи «Мастера». Участники смогут подать заявку на создание карточки, а руководство проверит данные перед публикацией.</p></div>';
+
   const sections = groups.map(group => {
     if (activeLeadershipGroup !== "Все" && activeLeadershipGroup !== group.key) return "";
     const people = data.members.filter(m => m.group === group.key);
@@ -122,15 +133,23 @@ function members() {
           ${m.vacant ? '<span class="vacancy">Вакантно</span>' : ""}
         </article>`).join("") + '</div></section>';
   }).join("");
-  return `
-    <h1>Руководство семьи</h1>
-    <p class="muted">Структура управления и специализированные должности семьи «Мастера».</p>
+
+  const leadershipContent = `
+    <p class="muted">Руководящие органы, должности и организационная структура семьи «Мастера».</p>
     <div class="leadership-filters">
       <button data-group="Структура" class="${activeLeadershipGroup === "Структура" ? "selected" : ""}">Схема структуры</button>
       <button data-group="Все" class="${activeLeadershipGroup === "Все" ? "selected" : ""}">Все</button>
       ${groups.map(g => `<button data-group="${esc(g.key)}" class="${activeLeadershipGroup === g.key ? "selected" : ""}">${esc(g.label)}</button>`).join("")}
     </div>
     ${activeLeadershipGroup === "Структура" ? structure() : (sections || '<div class="empty">В этом подразделе пока нет назначений.</div>')}`;
+
+  return `
+    <h1>Состав семьи</h1>
+    <div class="council-tabs roster-tabs">
+      <button data-roster-section="Члены семьи" class="${activeRosterSection === "Члены семьи" ? "selected" : ""}">Члены семьи</button>
+      <button data-roster-section="Руководство" class="${activeRosterSection === "Руководство" ? "selected" : ""}">Руководство</button>
+    </div>
+    ${activeRosterSection === "Члены семьи" ? familyContent : leadershipContent}`;
 }
 
 function decrees() {
@@ -221,6 +240,11 @@ function render() {
     </div>`;
   root.querySelector("[data-back-members]")?.addEventListener("click", () => { selectedMember = null; render(); });
   root.querySelectorAll("[data-profile]").forEach(card => card.addEventListener("click", () => { selectedMember = Number(card.dataset.profile); render(); }));
+  root.querySelectorAll("[data-roster-section]").forEach(button => button.addEventListener("click", () => {
+    activeRosterSection = button.dataset.rosterSection;
+    selectedMember = null;
+    render();
+  }));
   root.querySelectorAll("[data-council-section]").forEach(button => button.addEventListener("click", () => { activeCouncilSection = button.dataset.councilSection; render(); }));
   root.querySelectorAll("[data-group]").forEach(button => button.addEventListener("click", () => {
     activeLeadershipGroup = button.dataset.group;
