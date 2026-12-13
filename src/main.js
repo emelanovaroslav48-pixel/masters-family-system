@@ -16,7 +16,7 @@ const tabs = [
 ];
 let active = "home";
 let homeSection = "overview";
-const familyVehicles = ["Volvo FH16 460","Cargobob нефтевоз","BMW M5 g90","Peterbilt 579","Viatti Atlantic","MB 6x6","Trans-AM 20000","Seymoor Creeps School Bus","Scania Chimera","Фура Зверя Tier 2"];
+const familyVehicles = ["Volvo FH16 460","Cargobob нефтевоз","BMW M5 g90","Peterbilt 579","Bugatti Atlantic","MB 6x6","Trans-AM 20000","Seymoor Creeps School Bus","Scania Chimera","Фура Зверя Tier 2"];
 let activeLeadershipGroup = "Все";
 let activeRosterSection = "Члены семьи";
 let selectedMember = null;
@@ -33,7 +33,7 @@ function home() {
     <button class="back-button" data-home-back>← На главную</button>
     <section class="estate-hero fleet-hero"><span>МАСТЕРА · АВТОПАРК</span><h1>Наш<br><em>автопарк</em></h1><p>Техника и транспорт семьи «Мастера».</p><div class="estate-symbol">✦</div></section>
     <div class="estate-count"><strong>${familyVehicles.length}</strong><span>единиц транспорта</span></div>
-    <div class="vehicle-grid">${familyVehicles.map((name,i)=>`<article class="vehicle-card"><div class="vehicle-icon">${i===1?"🚁":i===4?"🛥️":i===7?"🚌":"🚘"}</div><div><small>ТРАНСПОРТ · ${String(i+1).padStart(2,"0")}</small><b>${esc(name)}</b></div></article>`).join("")}</div>`;
+    <div class="vehicle-grid">${familyVehicles.map((name,i)=>`<article class="vehicle-card"><div class="vehicle-icon">${i===1?"🚁":i===7?"🚌":"🚘"}</div><div><small>ТРАНСПОРТ · ${String(i+1).padStart(2,"0")}</small><b>${esc(name)}</b></div></article>`).join("")}</div>`;
   if (homeSection === "house") return `
     <button class="back-button" data-home-back>← На главную</button>
     <section class="estate-hero house-hero"><span>МАСТЕРА · НЕДВИЖИМОСТЬ</span><h1>Наш<br><em>дом</em></h1><p>Семейная недвижимость и место встреч.</p><div class="estate-symbol">⌂</div></section>
@@ -49,11 +49,6 @@ function home() {
       <p>Порядок в составе. История каждого решения. Единство семьи.</p>
       <div class="seal">М</div>
     </section>
-    <section class="estate-shortcuts">
-      <button class="estate-shortcut fleet-shortcut" data-home-section="fleet"><span class="shortcut-icon">✦</span><span><small>ТРАНСПОРТ</small><b>Наш автопарк</b><em>10 единиц техники</em></span><i>↗</i></button>
-      <button class="estate-shortcut house-shortcut" data-home-section="house"><span class="shortcut-icon">⌂</span><span><small>НЕДВИЖИМОСТЬ</small><b>Наш дом</b><em>Семейный дом № 1864</em></span><i>↗</i></button>
-      <button class="estate-shortcut apartment-shortcut" data-home-section="apartment"><span class="shortcut-icon">▦</span><span><small>НЕДВИЖИМОСТЬ</small><b>Наша квартира</b><em>№ 69 · ЖК «Аксиома»</em></span><i>↗</i></button>
-    </section>
     <section class="welcome">
       <b>Добро пожаловать!</b>
       <p>Официальная электронная система семьи «Мастера».</p>
@@ -61,6 +56,11 @@ function home() {
         <div><strong>${(data.familyMembers || []).filter(m => (m.status || "Действующий") === "Действующий").length}</strong><span>участников</span></div>
         <div><strong>${data.decrees.length}</strong><span>указов</span></div>
       </div>
+    </section>
+    <section class="estate-shortcuts">
+      <button class="estate-shortcut fleet-shortcut" data-home-section="fleet"><span class="shortcut-icon">✦</span><span><small>ТРАНСПОРТ</small><b>Наш автопарк</b><em>10 единиц техники</em></span><i>↗</i></button>
+      <button class="estate-shortcut house-shortcut" data-home-section="house"><span class="shortcut-icon">⌂</span><span><small>НЕДВИЖИМОСТЬ</small><b>Наш дом</b><em>Семейный дом № 1864</em></span><i>↗</i></button>
+      <button class="estate-shortcut apartment-shortcut" data-home-section="apartment"><span class="shortcut-icon">▦</span><span><small>НЕДВИЖИМОСТЬ</small><b>Наша квартира</b><em>№ 69 · ЖК «Аксиома»</em></span><i>↗</i></button>
     </section>
     <section class="social-links">
       <b>Мы в социальных сетях</b>
