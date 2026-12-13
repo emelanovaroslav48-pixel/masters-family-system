@@ -1,0 +1,1 @@
+{"name":"masters-family-system","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","start":"node server/index.js"},"dependencies":{"@supabase/supabase-js":"^2.49.1","dotenv":"^16.4.7","express":"^4.21.2"},"devDependencies":{"vite":"^6.1.0"},"engines":{"node":">=20"}}
