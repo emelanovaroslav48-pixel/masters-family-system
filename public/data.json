@@ -77,7 +77,15 @@
       "position": "Мастер Наставник",
       "rank": "[8]",
       "nickname": "Виталик Мастер",
-      "vacant": false
+      "vacant": false,
+      "profile": {
+        "status": "Действующий",
+        "telegram": "@hospop",
+        "appointmentDate": "27.09.2026",
+        "positionHistory": [],
+        "promotionsTransfers": "Старший Мастер [7]",
+        "displayPosition": "Мастер Наставник"
+      }
     },
     {
       "group": "Старший состав",
