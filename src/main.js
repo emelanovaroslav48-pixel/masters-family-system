@@ -11,7 +11,8 @@ const tabs = [
   ["members", "Руководство", "♙"],
   ["decrees", "Указы", "▤"],
   ["history", "История", "◷"],
-  ["rules", "Правила", "§"]
+  ["rules", "Правила", "§"],
+  ["regulations", "Положения", "▧"]
 ];
 let active = "home";
 let activeLeadershipGroup = "Все";
@@ -97,6 +98,17 @@ function council() {
     <div class="empty">Актуальный персональный состав Совета появится после его подтверждения руководством.</div>`;
 }
 
+function regulations() {
+  const docs = data.regulations || [];
+  return '<h1>Положения семьи</h1><p class="muted">Официальные документы и действующие редакции.</p>' +
+    (docs.length ? docs.map((d, i) => `
+      <section class="regulation-card">
+        <div class="regulation-head"><div class="reg-icon">§</div><div class="regulation-meta"><b>${esc(d.title)}</b><p>${esc(d.reference || "")}</p><span class="doc-status">${esc(d.status || "Документ")}</span></div></div>
+        <p class="regulation-summary">${esc(d.summary || "")}</p>
+        ${d.fullText ? `<details class="regulation-details" ${i === 0 ? "open" : ""}><summary>Открыть полный текст</summary><div class="regulation-fulltext">${esc(d.fullText)}</div></details>` : ""}
+      </section>`).join("") : '<div class="empty">Документы пока не добавлены.</div>');
+}
+
 function rules() {
   const r = data.familyRules;
   if (!r) return '<h1>Правила семьи</h1><div class="empty">Текст правил пока не загружен.</div>';
@@ -118,7 +130,7 @@ function rules() {
 }
 
 function render() {
-  const pages = { home, members, decrees, history, rules };
+  const pages = { home, members, decrees, history, rules, regulations };
   root.innerHTML = `
     <div class="app">
       <header><div class="logo">М</div><div><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div></header>
