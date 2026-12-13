@@ -52,12 +52,13 @@ function home() {
       </div>
     </section>
     <section class="honor-board">
-      <div class="honor-board-head">
-        <div class="honor-board-icon">★</div>
-        <div><b>Доска почёта</b><small>Лучшие из лучших · 8 участников</small></div>
-        <span class="honor-board-mark">М</span>
-      </div>
-      <div class="honor-list">${(data.boardOfHonor || []).map(person => `
+      <details class="honor-board-toggle">
+        <summary class="honor-board-head">
+          <div class="honor-board-icon">★</div>
+          <div><b>Доска почёта</b><small>Лучшие из лучших · 8 участников</small></div>
+          <span class="honor-board-mark">⌄</span>
+        </summary>
+        <div class="honor-list">${(data.boardOfHonor || []).map(person => `
         <details class="honor-entry">
           <summary class="honor-entry-summary">
             <span class="honor-avatar">${esc((person.nickname || "М").slice(0,1))}</span>
@@ -71,6 +72,7 @@ function home() {
             <div class="honor-entry-date"><b>Внесён в доску:</b> ${esc(person.date || "Дата утрачена")}${person.reason ? `<span>${esc(person.reason)}</span>` : ""}</div>
           </div>
         </details>`).join("")}</div>
+      </details>
     </section>
     <section class="hero">
       <small>ЕДИНАЯ ЦИФРОВАЯ СРЕДА</small>
