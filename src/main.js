@@ -109,15 +109,17 @@ function members() {
   ];
 
   const familyMembers = data.familyMembers || [];
-  const familyContent = familyMembers.length
-    ? '<div class="cards">' + familyMembers.map((m, i) => `
+  const familyContent = (familyMembers.length
+    ? '<div class="cards">' + familyMembers.map(m => `
         <article class="item member-card">
           <div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div>
           <div class="member-info"><b>${esc(m.nickname || "Участник")}</b>
-            <p>${esc(m.status || "Член семьи")}</p>
+            <p>${esc([m.position, m.rank].filter(x => x && x !== "Нет" && x !== "Не указан").join(" · ") || "Член семьи")}</p>
+            <p>${esc(m.status || "Действующий")}${m.telegram && m.telegram !== "Не указан" ? " · " + esc(m.telegram) : ""}</p>
           </div>
         </article>`).join("") + '</div>'
-    : '<div class="empty"><b>Раздел участников семьи</b><p>Здесь будут отображаться карточки всех членов семьи «Мастера». Участники смогут подать заявку на создание карточки, а руководство проверит данные перед публикацией.</p></div>';
+    : '<div class="empty"><b>Пока нет опубликованных карточек</b><p>Подай заявку через Telegram. После проверки руководством одобренная карточка появится здесь.</p></div>') +
+    '<a class="apply-button" href="https://t.me/masterfam_bot?start=apply" target="_blank" rel="noopener noreferrer">Подать заявку на личную карточку ↗</a>';
 
   const sections = groups.map(group => {
     if (activeLeadershipGroup !== "Все" && activeLeadershipGroup !== group.key) return "";
