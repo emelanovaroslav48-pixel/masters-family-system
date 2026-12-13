@@ -11,7 +11,8 @@ const tabs = [
   ["members", "Состав", "♙"],
   ["decrees", "Указы", "▤"],
   ["history", "История", "◷"],
-  ["council", "Совет", "⚖"]
+  ["council", "Совет", "⚖"],
+  ["rules", "Правила", "§"]
 ];
 let active = "home";
 let data = { members: [], decrees: [], history: [] };
@@ -69,8 +70,25 @@ function council() {
     <div class="empty">Актуальный персональный состав Совета появится после его подтверждения руководством.</div>`;
 }
 
+function rules() {
+  const documents = data.regulations || [];
+  return `<h1>Правила и положения семьи</h1>
+    <p class="muted">Официальные документы, определяющие устройство и деятельность семьи «Мастера».</p>
+    ${documents.length
+      ? '<div class="cards">' + documents.map(doc => `
+        <article class="item regulation">
+          <div class="reg-icon">§</div>
+          <div><b>${esc(doc.title)}</b>
+          <p>${esc(doc.reference || "Документ семьи")}</p>
+          <p class="detail">${esc(doc.summary || "")}</p>
+          <span class="doc-status">${esc(doc.status || "Документ")}</span></div>
+        </article>`).join("") + '</div>'
+      : '<div class="empty">Документы пока не добавлены.</div>'}
+    <p class="notice">Полные тексты положений будут опубликованы после внесения и проверки утверждённых редакций.</p>`;
+}
+
 function render() {
-  const pages = { home, members, decrees, history, council };
+  const pages = { home, members, decrees, history, council, rules };
   root.innerHTML = `
     <div class="app">
       <header><div class="logo">М</div><div><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div></header>
