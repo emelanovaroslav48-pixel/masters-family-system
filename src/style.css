@@ -70,3 +70,20 @@
 .org-special-grid .org-person small{font-size:10px}
 .org-note{font-size:10px;line-height:1.5;color:#829da7;text-align:center;margin:12px 4px}
 @media(max-width:360px){.org-branches{gap:6px}.org-branch{padding:8px 6px}}
+
+
+/* Персональные карточки руководства */
+.member-card[data-profile] { cursor: pointer; transition: transform .18s ease, border-color .18s ease; }
+.member-card[data-profile]:active { transform: scale(.985); }
+.back-button { border: 1px solid var(--line, #dce5eb); background: var(--surface, #fff); color: inherit; border-radius: 12px; padding: 11px 15px; margin: 0 0 16px; font: inherit; cursor: pointer; }
+.profile-card { background: var(--surface, #fff); border: 1px solid var(--line, #dce5eb); border-radius: 20px; padding: 22px; box-shadow: 0 8px 24px rgba(20,50,70,.06); }
+.profile-avatar { width: 76px; height: 76px; display: grid; place-items: center; margin: 0 auto 12px; border-radius: 50%; background: linear-gradient(135deg,#8fe0f0,#3aa5c9); color: #123d50; font-size: 32px; font-weight: 800; }
+.profile-card > h1, .profile-position { text-align: center; }
+.profile-position { color: var(--muted, #71808b); margin: -8px 0 22px; }
+.profile-section { border-top: 1px solid var(--line, #e4eaee); padding-top: 16px; margin-top: 16px; }
+.profile-section h2 { font-size: 16px; margin: 0 0 12px; }
+.profile-row { display: flex; justify-content: space-between; gap: 12px; }
+.profile-row span { color: var(--muted, #71808b); }
+.profile-section ul { margin: 0; padding-left: 20px; }
+.profile-section li { margin: 6px 0; }
+.profile-section p { margin: 0; }
