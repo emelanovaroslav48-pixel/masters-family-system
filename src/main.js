@@ -47,7 +47,8 @@ function home() {
       <b>Добро пожаловать!</b>
       <p>Официальная электронная система семьи «Мастера».</p>
       <div class="stats">
-        <div><strong>${(data.familyMembers || []).filter(m => (m.status || "Действующий") === "Действующий").length}</strong><span>участников</span></div>
+        <div><strong>${(data.familyMembers || []).length}</strong><span>зарегистрировано на сайте</span></div>
+        <div><strong>336</strong><span>всего членов семьи</span></div>
         <div><strong>${data.decrees.length}</strong><span>указов</span></div>
       </div>
     </section>
@@ -160,7 +161,7 @@ function members() {
           </div>
         </article>`).join("") + '</div>'
     : '<div class="empty"><b>Пока нет опубликованных карточек</b><p>Подай заявку через Telegram. После проверки руководством одобренная карточка появится здесь.</p></div>') +
-    '<a class="apply-button" href="https://t.me/masterfam_bot?start=apply" target="_blank" rel="noopener noreferrer">Подать заявку на личную карточку ↗</a>';
+    '<a class="apply-button" href="https://t.me/Yarik0252" target="_blank" rel="noopener noreferrer">Подать заявку на личную карточку ↗</a>';
 
   const sections = groups.map(group => {
     if (activeLeadershipGroup !== "Все" && activeLeadershipGroup !== group.key) return "";
