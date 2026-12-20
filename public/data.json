@@ -76,16 +76,8 @@
       "group": "Старший состав",
       "position": "Мастер Наставник",
       "rank": "[8]",
-      "nickname": "Виталик Мастер",
-      "vacant": false,
-      "profile": {
-        "status": "Действующий",
-        "telegram": "@hospop",
-        "appointmentDate": "27.09.2026",
-        "positionHistory": [],
-        "promotionsTransfers": "Старший Мастер [7]",
-        "displayPosition": "Мастер Наставник"
-      }
+      "nickname": "Вакантно",
+      "vacant": true
     },
     {
       "group": "Старший состав",
@@ -569,13 +561,17 @@
     {
       "requestId": "manual-vitalik-master",
       "nickname": "Виталик Мастер",
-      "rank": "[8]",
-      "position": "Мастер Наставник",
+      "rank": "[6]",
+      "position": "Член семьи",
       "telegram": "@hospop",
       "status": "Действующий",
-      "appointmentDate": "27.09.2026",
-      "positionHistory": [],
-      "promotionsTransfers": "Старший Мастер [7]"
+      "appointmentDate": "20.12.2026",
+      "positionHistory": [
+        "Старший Мастер [7]",
+        "Мастер Наставник [8]",
+        "Член семьи [6]"
+      ],
+      "promotionsTransfers": "Назначен Старшим Мастером [7], затем Мастером Наставником [8]. 20.12.2026 снят с должности Мастера Наставника и переведён в состав членов семьи с рангом [6] согласно указу № 143."
     }
   ],
   "boardOfHonor": [
