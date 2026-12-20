@@ -48,7 +48,7 @@ function home() {
       <p>Официальная электронная система семьи «Мастера».</p>
       <div class="stats">
         <div><strong>${(data.familyMembers || []).length}</strong><span>зарегистрировано на сайте</span></div>
-        <div><strong>336</strong><span>всего членов семьи</span></div>
+        <div><strong>337</strong><span>всего членов семьи</span></div>
         <div><strong>${data.decrees.length}</strong><span>указов</span></div>
       </div>
     </section>
