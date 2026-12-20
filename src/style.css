@@ -225,3 +225,7 @@
 .honor-board-mark{font-size:20px;transition:transform .18s}
 .honor-board-toggle[open] .honor-board-mark{transform:rotate(180deg)}
 .honor-list{padding:0 13px 13px}
+
+/* Three clear homepage counters */
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats span{display:block;line-height:1.35;min-height:27px}
