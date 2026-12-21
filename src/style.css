@@ -521,3 +521,30 @@ html[data-theme="winter"] .account-card h2{color:#edf7ef}
 html[data-theme="winter"] .account-card>p{color:#b4cbd0}
 html[data-theme="winter"] .account-kicker{color:#a7d2d7}
 @media(max-width:520px){.header-actions{gap:6px}.menu-button{width:40px;height:40px}.site-menu-backdrop{padding-top:68px}.account-card{padding:16px}}
+
+/* Кадровая система и повышение рангов */
+.rank-tabs{margin-top:14px}
+.rank-content{margin:12px 0 20px}
+.rank-info{padding:16px;border:1px solid #d5edf2;border-radius:16px;background:linear-gradient(130deg,#eefbfc,#fff);margin-bottom:14px}
+.rank-info b{display:block;color:#285d72;font-size:14px}
+.rank-info p{margin:7px 0 0;color:#6d909c;font-size:12px;line-height:1.6}
+.rank-form{padding:16px;border:1px solid #e1eef2;border-radius:16px;background:#fff}
+.rank-form input:disabled{background:#f5fafb;color:#547988;opacity:1}
+.rank-form select{width:100%;padding:12px;border:1px solid #dce8ed;border-radius:11px;background:#fff;color:#28566a;font:inherit}
+.rank-request-card{padding:15px;margin:10px 0;border:1px solid #deedf1;border-radius:16px;background:#fff;box-shadow:0 5px 16px #2b7e9408}
+.rank-request-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rank-request-top>b{font-size:14px;color:#28566a}
+.rank-transition{display:flex;align-items:center;justify-content:center;gap:16px;margin:15px 0;padding:13px;border-radius:12px;background:#f0fafc;color:#2587a8}
+.rank-transition strong{font-size:21px}
+.rank-transition span{font-size:20px;color:#86b9c7}
+.rank-request-card>p{font-size:12px;line-height:1.6;color:#547988;white-space:pre-wrap}
+.rank-request-card>small{font-size:10px;color:#829da7}
+.rank-admin-note{margin-top:12px;padding:10px;border-radius:10px;background:#f4fafb}
+.rank-admin-note>b{font-size:11px;color:#367f96}
+.rank-admin-note p{font-size:11px;color:#547988;margin:5px 0 0;white-space:pre-wrap}
+.rank-admin-queue{margin-top:24px;padding-top:18px;border-top:1px solid #e3eef1}
+.rank-admin-queue h2{font-size:17px;color:#285d72}
+.rank-admin-queue .admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rank-admin-queue .admin-actions button{flex:1;min-width:120px}
+.rank-admin-queue label{display:block;margin-top:12px;font-size:11px;color:#547988}
+.rank-admin-queue textarea{width:100%;margin-top:6px;padding:10px;border:1px solid #dce8ed;border-radius:10px;font:inherit;resize:vertical}
