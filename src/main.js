@@ -365,9 +365,11 @@ async function refreshApprovedMembers() {
   data.members = (data.members||[]).map(member=>{
     const current=approved.find(p=>String(p.nickname||"").toLowerCase()===String(member.nickname||"").toLowerCase());
     if(!current)return member;
-    if(current.position==="Член семьи")return member;
-    return {...member,position:current.position,rank:current.rank||member.rank,group:current.group||member.group};
-  });
+    const event=personnelEvents.find(e=>e.target_user_id===current.authUserId);
+    if(event?.event_type==="Освобождение от должности")return null;
+    const positionChanged=event&&(event.event_type==="Назначение"||event.event_type==="Перевод");
+    return {...member,position:positionChanged?current.position:member.position,rank:current.rank||member.rank,group:positionChanged?(current.group||member.group):member.group};
+  }).filter(Boolean);
 }
 async function refreshRankRequests() {
   if (!adminUser) { rankRequests = []; return; }
