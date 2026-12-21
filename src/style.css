@@ -653,3 +653,28 @@ html[data-theme="winter"] .council-protocol-paper{background:#1b424e;color:#e1ef
  .council-protocol-paper,.council-protocol-paper *{visibility:visible!important}
  .council-protocol-paper{position:absolute;inset:0;width:100%;max-height:none;overflow:visible;border:0;background:#fff!important;color:#000!important}
 }
+
+
+/* Личные дела и дисциплинарный реестр семьи */
+.profile-card .profile-section h3{margin:14px 0 7px;font-size:14px}
+.profile-card .profile-section ul{padding-left:20px;line-height:1.65}
+.discipline-warning-counter{padding:13px 15px;border-radius:12px;background:var(--soft,#edf7fa);margin:10px 0 14px}
+.discipline-warning-counter p{margin:6px 0 0;font-size:12px;color:var(--muted,#667b84)}
+.discipline-warning-counter .warning-text{color:#a65a25;font-weight:700}
+.discipline-record{border:1px solid var(--line,#dbe4e8);border-radius:13px;padding:14px;margin:10px 0;background:var(--surface,#fff)}
+.discipline-record p{margin:7px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.discipline-record-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.discipline-status{font-size:11px;font-weight:800;border-radius:20px;padding:5px 9px;background:#edf0f2;color:#56636a}
+.discipline-status.active{background:#fff0df;color:#a35b18}
+.discipline-issue-panel{margin-top:16px;border:1px solid var(--line,#dbe4e8);border-radius:13px;padding:13px;background:var(--surface,#fff)}
+.discipline-issue-panel>summary{cursor:pointer;font-weight:800;color:var(--accent,#2797bb)}
+.discipline-issue-panel form{margin-top:12px}
+.discipline-rank-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.discipline-appeal-form,.discipline-remove-form,.discipline-review{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#dbe4e8)}
+.discipline-appeal-state{font-weight:700;color:var(--accent,#2797bb)}
+.discipline-admin{display:grid;gap:10px}
+.discipline-admin h2{margin:16px 0 4px}
+html[data-theme="winter"] .discipline-warning-counter{background:#234c58}
+html[data-theme="winter"] .discipline-record,html[data-theme="winter"] .discipline-issue-panel{background:#1b424e;border-color:#527b84}
+html[data-theme="winter"] .discipline-status.active{background:#654a2e;color:#ffe1bb}
+@media(max-width:520px){.discipline-rank-fields{grid-template-columns:1fr}.discipline-record{padding:11px}}
