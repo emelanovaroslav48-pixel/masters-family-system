@@ -539,7 +539,6 @@ function render() {
     render();
   }));
   root.querySelectorAll("[data-council-section]").forEach(button => button.addEventListener("click", () => { activeCouncilSection = button.dataset.councilSection; render(); }));
-  if(active==="council"&&adminUser) refreshCouncilData().then(()=>{if(active==="council")render();});
   root.querySelector("#council-create-form")?.addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,v=Object.fromEntries(new FormData(f).entries()),ids=Array.from(f.querySelector("[name=participants]").selectedOptions).map(x=>x.value),agenda=String(v.agenda).split("\n").map((title,i)=>({id:String(i),title:title.trim()})).filter(x=>x.title);if(!agenda.length)return; if(Date.parse(v.scheduled_at)-Date.now()<86400000&&!isFamilyAdmin){councilNotice="Уведомление о заседании обычно направляется минимум за 24 часа.";render();return;}const r=await supabase.from("council_meetings").insert({title:v.title,scheduled_at:new Date(v.scheduled_at).toISOString(),agenda,participant_ids:ids,called_by:adminUser.id,status:"planned"}).select().single();if(r.error)councilNotice=r.error.message;else{for(const id of ids){await supabase.from("council_attendance").insert({meeting_id:r.data.id,user_id:id,status:"invited"});await sendNotification(id,"Созвано заседание Совета",v.title+" · "+new Date(v.scheduled_at).toLocaleString("ru-RU"),"info","council");}councilNotice="Заседание создано, участники уведомлены.";}await refreshCouncilData();render();});
   root.querySelectorAll("[data-council-start],[data-council-cancel]").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.councilStart||b.dataset.councilCancel;let status=b.dataset.councilStart?"in_progress":"cancelled";if(b.dataset.councilStart){const present=councilAttendance.filter(x=>x.meeting_id===id&&x.status==="accepted"&&councilIds().includes(x.user_id)).length,needed=Math.floor(councilIds().length/2)+1;if(present<needed){councilNotice="Заседание неправомочно: подтвердили участие "+present+" из "+councilIds().length+" членов Совета. Требуется более половины.";render();return;}}const r=await supabase.from("council_meetings").update({status}).eq("id",id);councilNotice=r.error?.message||"Статус заседания обновлён.";await refreshCouncilData();render();}));
   root.querySelectorAll("[data-council-presence]").forEach(b=>b.addEventListener("click",async()=>{const r=await supabase.from("council_attendance").upsert({meeting_id:b.dataset.councilPresence,user_id:adminUser.id,status:"accepted",responded_at:new Date().toISOString()},{onConflict:"meeting_id,user_id"});councilNotice=r.error?.message||"Участие подтверждено.";await refreshCouncilData();render();}));
@@ -731,8 +730,9 @@ function render() {
     if (adminUser) await loadMemberAccount();
     render();
   }));
-  root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
+  root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", async () => {
     active = button.dataset.tab;
+    if (active === "council" && adminUser) await refreshCouncilData();
     render();
   }));
 }
