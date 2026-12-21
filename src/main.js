@@ -16,7 +16,6 @@ const tabs = [
   ["documents", "Документы", "§"]
 ];
 let active = "home";
-let activeDocumentSection = "Правила";
 let siteTheme = (() => { try { return localStorage.getItem("masters-site-theme") === "winter" ? "winter" : "classic"; } catch { return "classic"; } })();
 let homeSection = "overview";
 const familyVehicles = ["Volvo FH16 460","Cargobob нефтевоз","BMW M5 g90","Peterbilt 579","Bugatti Atlantic","MB 6x6","Trans-AM 20000","Seymoor Creeps School Bus","Scania Chimera","Фура Зверя Tier 2"];
@@ -130,7 +129,7 @@ function structure() {
   const card = (position, rank) => {
     const people = findAll(position);
     return (people.length ? people : [{nickname:'Вакантно',vacant:true,rank}]).map(person =>
-      '<div class="org-person ' + (person.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + ' <span>' + esc(person.rank || rank) + '</span></b><small>' + esc(person.nickname || 'Вакантно') + '</small></div>'
+      '<div class="org-person ' + (person.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + ' <span>' + esc(rankDisplay(person.rank || rank)) + '</span></b><small>' + esc(person.nickname || 'Вакантно') + '</small></div>'
     ).join('');
   };
   const special = ['Медиа-менеджер семьи','Модератор ВК','Модератор Discord','Вербовщик'].map(position => {
@@ -149,7 +148,7 @@ function memberProfile(member) {
     <section class="profile-card">
       <div class="profile-avatar">${esc((member.nickname || "?").slice(0,1))}</div>
       <h1>${esc(member.nickname)}</h1>
-      <p class="profile-position">${esc(profile.displayPosition || member.position)} ${esc(member.rank || "")}</p>
+      <p class="profile-position">${esc(profile.displayPosition || member.position)} ${member.rank ? esc(rankDisplay(member.rank)) : ""}</p>
       <div class="profile-section"><h2>Основная информация</h2>
         <div class="profile-row"><span>Статус</span><b>${esc(profile.status || "Не указан")}</b></div>
         <div class="profile-row"><span>Telegram</span><b>${esc(profile.telegram || "Не указан")}</b></div>
@@ -196,7 +195,7 @@ function members() {
         <article class="item member-card" data-family-profile="${familyMembers.indexOf(m)}">
           <div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div>
           <div class="member-info"><b>${esc(m.nickname || "Участник")}</b>
-            <p>${esc([m.position, m.rank].filter(x => x && x !== "Нет" && x !== "Не указан").join(" · ") || "Член семьи")}</p>
+            <p>${esc([m.position, m.rank && m.rank !== "Нет" && m.rank !== "Не указан" ? rankDisplay(m.rank) : ""].filter(Boolean).join(" · ") || "Член семьи")}</p>
             <p>${esc(m.status || "Действующий")}${m.telegram && m.telegram !== "Не указан" ? " · " + esc(m.telegram) : ""}</p>
           </div>
         </article>`).join("") + '</div>'
@@ -210,7 +209,7 @@ function members() {
       people.map(m => `
         <article class="item member-card ${m.vacant ? "vacant" : ""}" ${m.vacant ? "" : `data-profile="${data.members.indexOf(m)}"`}>
           <div class="avatar">${m.vacant ? "—" : esc((m.nickname || "?").slice(0,1))}</div>
-          <div class="member-info"><b>${esc(m.position)} ${m.rank ? esc(m.rank) : ""}</b>
+          <div class="member-info"><b>${esc(m.position)} ${m.rank ? esc(rankDisplay(m.rank)) : ""}</b>
             <p>${esc(m.nickname)}</p>
           </div>
           ${m.vacant ? '<span class="vacancy">Вакантно</span>' : ""}
@@ -246,7 +245,7 @@ function adminPanel() {
   const rankQueue = rankRequests.filter(r => r.status === "На рассмотрении");
   const adminRankQueue = '<section class="rank-admin-queue"><h2>Заявки на повышение</h2>' + (rankQueue.length ? rankQueue.map(r => '<article class="rank-request-card"><div class="rank-request-top"><b>' + esc(r.nickname) + '</b><span class="application-status">На рассмотрении</span></div><div class="rank-transition"><strong>' + esc(rankDisplay(r.current_rank)) + '</strong><span>→</span><strong>' + esc(rankDisplay(r.requested_rank)) + '</strong></div><p>' + esc(r.reason) + '</p>' + (r.criteria?.tasks?.length ? '<ul>' + r.criteria.tasks.map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : '') + (r.criteria?.alternative ? '<p>Альтернатива: ' + esc(r.criteria.alternative) + '</p>' : '') + (r.criteria?.evidence ? '<p>Подтверждение: ' + esc(r.criteria.evidence) + '</p>' : '') + '<label>Комментарий<textarea data-rank-note="' + r.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-rank-review="' + r.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-rank-review="' + r.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Заявок на повышение нет.</div>') + '<button class="secondary-button" type="button" data-refresh-ranks>Обновить заявки</button></section>';
   let adminContent = "";
-  if (activeAdminSection === "Заявки на регистрацию") adminContent = '<div class="admin-applications">' + (adminApplications.filter(app => app.status === "На рассмотрении").length ? adminApplications.filter(app => app.status === "На рассмотрении").map(app => '<article class="admin-application"><div class="admin-application-top"><b>' + esc(app.nickname) + '</b><span class="application-status">' + esc(app.status) + '</span></div><p>Заявленный ранг: ' + esc(app.game_rank) + '</p><p>' + esc(app.message || "") + '</p><small>' + new Date(app.created_at).toLocaleString("ru-RU") + '</small><label>Комментарий<textarea data-decision-note="' + app.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-review="' + app.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-review="' + app.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Новых заявок на регистрацию нет.</div>') + '</div><button class="secondary-button" type="button" data-refresh-applications>Обновить список</button>';
+  if (activeAdminSection === "Заявки на регистрацию") adminContent = '<div class="admin-applications">' + (adminApplications.filter(app => app.status === "На рассмотрении").length ? adminApplications.filter(app => app.status === "На рассмотрении").map(app => '<article class="admin-application"><div class="admin-application-top"><b>' + esc(app.nickname) + '</b><span class="application-status">' + esc(app.status) + '</span></div><p>Заявленный ранг: ' + esc(rankDisplay(app.game_rank)) + '</p><p>' + esc(app.message || "") + '</p><small>' + new Date(app.created_at).toLocaleString("ru-RU") + '</small><label>Комментарий<textarea data-decision-note="' + app.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-review="' + app.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-review="' + app.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Новых заявок на регистрацию нет.</div>') + '</div><button class="secondary-button" type="button" data-refresh-applications>Обновить список</button>';
   else if (activeAdminSection === "Заявки на повышение") adminContent = adminRankQueue;
   else adminContent = adminManualForm;
   return '<section class="admin-panel"><div class="admin-panel-head"><div><small>ЗАКРЫТЫЙ РАЗДЕЛ</small><h2>Инструменты руководства</h2><p>' + esc(adminUser.email || "") + '</p><p class="form-notice">' + esc(adminNotice || rankNotice) + '</p></div><button class="secondary-button" type="button" data-admin-signout>Выйти</button></div><div class="council-tabs admin-tools-tabs">' + adminTabs.map(name => '<button type="button" data-admin-section="' + name + '" class="' + (activeAdminSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div>' + adminContent + '</section>';
@@ -369,10 +368,9 @@ function rules() {
 
 
 function documentsPage() {
-  const sections = ["Правила", "Положения"];
-  return '<h1>Документы семьи</h1><p class="muted">Правила и внутренние положения семьи «Мастера» в одном разделе.</p>' +
-    '<div class="council-tabs document-tabs">' + sections.map(name => '<button data-document-section="' + name + '" class="' + (activeDocumentSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div>' +
-    (activeDocumentSection === "Правила" ? rules() : regulations());
+  return '<h1>Документы семьи</h1><p class="muted">Все правила и внутренние положения семьи «Мастера» собраны на одной странице.</p>' +
+    '<section class="documents-section"><h2>Правила семьи</h2>' + rules() + '</section>' +
+    '<section class="documents-section"><h2>Положения семьи</h2>' + regulations() + '</section>';
 }
 
 function rankDisplay(value) {
@@ -451,7 +449,7 @@ function profilePage() {
   const p = accountProfile || {};
   const latest = myApplications[0];
   return '<h1>Мой профиль</h1><section class="account-card profile-account"><div class="profile-avatar">' + esc((p.nickname || adminUser.email || '?').slice(0,1).toUpperCase()) + '</div><h2>' + esc(p.nickname || 'Новый участник') + '</h2><p class="profile-email">' + esc(adminUser.email || '') + '</p>' +
-    '<div class="profile-row"><span>Игровой ранг</span><b>' + esc(p.game_rank || 'Не указан') + '</b></div><div class="profile-row"><span>Заявка</span><b>' + esc(latest ? latest.status : 'Не подавалась') + '</b></div>' +
+    '<div class="profile-row"><span>Игровой ранг</span><b>' + esc(p.game_rank ? rankDisplay(p.game_rank) : 'Не указан') + '</b></div><div class="profile-row"><span>Заявка</span><b>' + esc(latest ? latest.status : 'Не подавалась') + '</b></div>' +
     (latest && latest.decision_note ? '<p class="form-notice">' + esc(latest.decision_note) + '</p>' : '') +
     '<button class="secondary-button" type="button" data-edit-profile>Изменить данные</button><button class="secondary-button" type="button" data-account-signout>Выйти из аккаунта</button></section><p class="muted">Должность и статус участника отображаются после решения руководства.</p>';
 }
@@ -488,7 +486,6 @@ function render() {
     render();
   }));
   root.querySelectorAll("[data-council-section]").forEach(button => button.addEventListener("click", () => { activeCouncilSection = button.dataset.councilSection; render(); }));
-  root.querySelectorAll("[data-document-section]").forEach(button => button.addEventListener("click", () => { activeDocumentSection = button.dataset.documentSection; render(); }));
   root.querySelectorAll("[data-group]").forEach(button => button.addEventListener("click", () => {
     activeLeadershipGroup = button.dataset.group;
     render();
