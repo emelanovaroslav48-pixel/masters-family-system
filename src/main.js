@@ -651,6 +651,16 @@ function render() {
     if(result.data&&action.target_user_id)await sendNotification(action.target_user_id,"Взыскание снято",action.sanction_type+" · "+reason,"success","profile");
     await refreshDisciplineData();render();
   }));
+  root.querySelectorAll("[data-discipline-execute]").forEach(form=>form.addEventListener("submit",async event=>{
+    event.preventDefault();if(!canReviewDiscipline())return;
+    const reason=String(new FormData(form).get("reason")||"").trim();
+    if(reason.length<5){disciplineNotice="Укажи основание исполнения взыскания.";render();return;}
+    const action=disciplinaryActions.find(x=>x.id===form.dataset.disciplineExecute);if(!action)return;
+    const result=await supabase.from("family_disciplinary_actions").update({status:"Исполнено",removed_by:adminUser.id,removed_by_nickname:accountProfile?.nickname||"Руководство",removed_at:new Date().toISOString(),removal_reason:reason}).eq("id",action.id).eq("status","Действует").select("id").maybeSingle();
+    disciplineNotice=result.error?"Не удалось отметить исполнение: "+result.error.message:!result.data?"Взыскание уже изменено или недоступно.":"Исполнение взыскания зафиксировано в личном деле.";
+    if(result.data&&action.target_user_id)await sendNotification(action.target_user_id,"Взыскание исполнено",action.sanction_type+" · "+reason,"success","profile");
+    await refreshDisciplineData();render();
+  }));
   root.querySelectorAll("[data-discipline-appeal]").forEach(form=>form.addEventListener("submit",async event=>{
     event.preventDefault();if(!adminUser)return;
     const message=String(new FormData(form).get("message")||"").trim();if(message.length<10){disciplineNotice="Опиши причины обжалования подробнее (не менее 10 символов).";render();return;}
