@@ -29,7 +29,7 @@ let adminPanelOpen = false;
 let menuOpen = false;
 let adminUser = null;
 let isFamilyAdmin = false;
-let memberProfile = null;
+let accountProfile = null;
 let myApplications = [];
 let memberAuthNotice = "";
 let memberProfileNotice = "";
@@ -246,7 +246,7 @@ async function loadMemberAccount() {
     supabase.from("applications").select("id,status,decision_note,created_at").eq("user_id", adminUser.id).order("created_at", { ascending: false }),
     supabase.from("family_admins").select("user_id").eq("user_id", adminUser.id).maybeSingle()
   ]);
-  memberProfile = profileResult.data || { user_id: adminUser.id, nickname: "", telegram: "", game_rank: "" };
+  accountProfile = profileResult.data || { user_id: adminUser.id, nickname: "", telegram: "", game_rank: "" };
   myApplications = applicationResult.data || [];
   isFamilyAdmin = !!adminResult.data;
 }
@@ -340,7 +340,7 @@ function accountAuth() {
 }
 function registration() {
   if (!adminUser) return '<h1>Регистрация</h1><p class="muted">Создай личный аккаунт или войди, если уже зарегистрирован.</p>' + accountAuth();
-  const p = memberProfile || {};
+  const p = accountProfile || {};
   return '<h1>Регистрация в семье</h1><p class="muted">Заполни личную карточку, затем отправь заявку на вступление.</p>' +
     '<section class="account-card"><div class="account-kicker">ТВОЙ АККАУНТ</div><p>' + esc(adminUser.email || '') + '</p><form id="member-profile-form" class="family-form">' +
     '<label>Игровой никнейм<input name="nickname" required maxlength="40" value="' + esc(p.nickname || '') + '" placeholder="Например, Ярик Мастер"></label>' +
@@ -405,10 +405,10 @@ function render() {
   });
   root.querySelector("#member-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email.trim(), password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); memberAuthNotice = result.error ? "Не удалось создать аккаунт. Проверь email и пароль." : "Аккаунт создан. Подтверди почту по ссылке из письма, затем войди."; render(); });
   root.querySelector("#member-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email.trim(), password: values.password }); if (result.error) { memberAuthNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await loadMemberAccount(); render(); });
-  root.querySelector("#member-profile-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const payload = { user_id: adminUser.id, nickname: values.nickname.trim(), telegram: values.telegram.trim(), game_rank: values.game_rank.trim(), updated_at: new Date().toISOString() }; const result = await supabase.from("member_profiles").upsert(payload, { onConflict: "user_id" }); memberProfileNotice = result.error ? "Не удалось сохранить профиль. Попробуй ещё раз." : "Данные профиля сохранены."; if (!result.error) memberProfile = payload; render(); });
-  root.querySelector("#member-application-form")?.addEventListener("submit", async event => { event.preventDefault(); if (!memberProfile?.nickname || !memberProfile?.telegram || !memberProfile?.game_rank) { applicationNotice = "Сначала заполни и сохрани личный профиль."; render(); return; } const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const button = event.currentTarget.querySelector("button[type=submit]"); button.disabled = true; button.textContent = "Отправляем…"; const result = await supabase.from("applications").insert({ user_id: adminUser.id, nickname: memberProfile.nickname, game_rank: memberProfile.game_rank, telegram: memberProfile.telegram, message: values.message.trim() }); applicationNotice = result.error ? "Не удалось отправить заявку. Возможно, заявка уже подана." : "Заявка отправлена! Руководство рассмотрит её."; if (!result.error) await loadMemberAccount(); render(); });
+  root.querySelector("#member-profile-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const payload = { user_id: adminUser.id, nickname: values.nickname.trim(), telegram: values.telegram.trim(), game_rank: values.game_rank.trim(), updated_at: new Date().toISOString() }; const result = await supabase.from("member_profiles").upsert(payload, { onConflict: "user_id" }); memberProfileNotice = result.error ? "Не удалось сохранить профиль. Попробуй ещё раз." : "Данные профиля сохранены."; if (!result.error) accountProfile = payload; render(); });
+  root.querySelector("#member-application-form")?.addEventListener("submit", async event => { event.preventDefault(); if (!accountProfile?.nickname || !accountProfile?.telegram || !accountProfile?.game_rank) { applicationNotice = "Сначала заполни и сохрани личный профиль."; render(); return; } const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const button = event.currentTarget.querySelector("button[type=submit]"); button.disabled = true; button.textContent = "Отправляем…"; const result = await supabase.from("applications").insert({ user_id: adminUser.id, nickname: accountProfile.nickname, game_rank: accountProfile.game_rank, telegram: accountProfile.telegram, message: values.message.trim() }); applicationNotice = result.error ? "Не удалось отправить заявку. Возможно, заявка уже подана." : "Заявка отправлена! Руководство рассмотрит её."; if (!result.error) await loadMemberAccount(); render(); });
   root.querySelector("[data-edit-profile]")?.addEventListener("click", () => { active = "registration"; render(); });
-  root.querySelector("[data-account-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; isFamilyAdmin = false; memberProfile = null; myApplications = []; active = "profile"; render(); });
+  root.querySelector("[data-account-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; isFamilyAdmin = false; accountProfile = null; myApplications = []; active = "profile"; render(); });
   root.querySelector("[data-admin-toggle]")?.addEventListener("click", () => { adminPanelOpen = !adminPanelOpen; render(); });
   root.querySelector("#admin-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email, password: values.password }); if (result.error) { adminNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await refreshAdminApplications(); });
   root.querySelector("#admin-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email, password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); adminNotice = result.error ? "Не удалось создать аккаунт: " + result.error.message : "Аккаунт создан. Подтверди почту, затем сообщи мне email для выдачи доступа."; render(); });
