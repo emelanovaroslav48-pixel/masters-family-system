@@ -406,10 +406,24 @@ function rules() {
 }
 
 
+function promotionRulesDocument() {
+  const stages = [
+    { from: 1, to: 2, tasks: ["Вступить в Telegram-канал семьи", "Прочитать правила семьи"] },
+    { from: 2, to: 3, tasks: ["Поучаствовать в событии 1 раз", "Занять 1–3 место в событии", "Положить в семейный бюджет 200 000", "Нарисовать 5 граффити"], alternative: "Положить в семейный бюджет 5 000 000" },
+    { from: 3, to: 4, tasks: ["Создать розыгрыш", "Предложить событие и провести его", "Положить в семейный бюджет 400 000", "Нарисовать 10 граффити"], alternative: "Положить в семейный бюджет 10 000 000", bonus: "Сменить никнейм на формат Имя_Master (быстрое повышение до [4])" },
+    { from: 4, to: 5, tasks: ["Создать 1 розыгрыш", "Предложить 2 события и провести их", "Положить в семейный бюджет 600 000", "Нарисовать 20 граффити"], alternative: "Положить в семейный бюджет 15 000 000" },
+    { from: 5, to: 6, tasks: ["Создать 2 розыгрыша", "Предложить 3 события и провести их", "Положить в семейный бюджет 1 000 000", "Нарисовать 25 граффити", "Поставить никнейм в формате Имя_Master"] }
+  ];
+  return '<div class="promotion-document">' +
+    '<p class="muted">Требования для самостоятельного повышения. Ранг [1] выдаётся при вступлении. Повышение на [7] и выше осуществляется исключительно по решению руководства.</p>' +
+    stages.map(stage => '<article class="promotion-document-stage"><h3>' + esc(rankDisplay("[" + stage.from + "]")) + ' → ' + esc(rankDisplay("[" + stage.to + "]")) + '</h3><b>Обязательные требования</b><ol>' + stage.tasks.map(task => '<li>' + esc(task) + '</li>').join("") + '</ol>' + (stage.alternative ? '<p><b>Альтернативный вариант:</b> ' + esc(stage.alternative) + '</p>' : '') + (stage.bonus ? '<p><b>Бонусный вариант:</b> ' + esc(stage.bonus) + '</p>' : '') + '</article>').join("") +
+    '<div class="promotion-document-stage leadership-only"><h3>С [6] на [7] и выше</h3><p>Только по исключительному решению руководства семьи «Мастера».</p></div></div>';
+}
 function documentsPage() {
-  return '<h1>Документы семьи</h1><p class="muted">Все правила и внутренние положения семьи «Мастера» собраны на одной странице.</p>' +
-    '<section class="documents-section"><h2>Правила семьи</h2>' + rules() + '</section>' +
-    '<section class="documents-section"><h2>Положения семьи</h2>' + regulations() + '</section>';
+  return '<h1>Документы семьи</h1><p class="muted">Все правила, положения и кадровые требования семьи «Мастера» собраны на одной странице.</p>' +
+    '<section class="documents-section"><details class="document-accordion"><summary class="document-accordion-title"><span>Правила семьи</span><span class="document-accordion-toggle">Раскрыть</span></summary><div class="document-accordion-content">' + rules() + '</div></details></section>' +
+    '<section class="documents-section"><details class="document-accordion"><summary class="document-accordion-title"><span>Положения семьи</span><span class="document-accordion-toggle">Раскрыть положения</span></summary><div class="document-accordion-content">' + regulations() + '</div></details></section>' +
+    '<section class="documents-section"><details class="document-accordion"><summary class="document-accordion-title"><span>Система повышения</span><span class="document-accordion-toggle">Раскрыть требования</span></summary><div class="document-accordion-content">' + promotionRulesDocument() + '</div></details></section>';
 }
 
 function rankDisplay(value) {
