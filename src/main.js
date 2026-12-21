@@ -45,6 +45,9 @@ let selectedRankTarget = 2;
 let activeAdminSection = "Заявки на регистрацию";
 let notifications = [];
 let adminActionLogs = [];
+let disciplinaryActions = [];
+let disciplineAppeals = [];
+let disciplineNotice = "";
 let notificationNotice = "";
 let data = { members: [], decrees: [] };
 let loadError = false;
@@ -149,21 +152,32 @@ function structure() {
     '<section class="org-special"><h3>Специализированные должности</h3><p>Отдельное функциональное направление, не входящее в Старший Состав.</p><div class="org-special-grid">' + special + '</div></section>' +
     '<p class="org-note">Схема отражает утверждённые должности и ранги. Персональные назначения отображаются по актуальному составу.</p></section>';
 }
-function memberProfile(member) {
-  const profile = member.profile || {};
-  return `<button class="back-button" data-back-members>← К списку руководства</button>
-    <section class="profile-card">
-      <div class="profile-avatar">${esc((member.nickname || "?").slice(0,1))}</div>
-      <h1>${esc(member.nickname)}</h1>
-      <p class="profile-position">${esc(profile.displayPosition || member.position)} ${member.rank ? esc(rankDisplay(member.rank)) : ""}</p>
-      <div class="profile-section"><h2>Основная информация</h2>
-        <div class="profile-row"><span>Статус</span><b>${esc(profile.status || "Не указан")}</b></div>
-        <div class="profile-row"><span>Telegram</span><b>${esc(profile.telegram || "Не указан")}</b></div>
-        <div class="profile-row"><span>Дата назначения</span><b>${esc(profile.appointmentDate || "Не указана")}</b></div>
-      </div>
-      <div class="profile-section"><h2>История должностей</h2>${(profile.positionHistory || []).length ? `<ul>${profile.positionHistory.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>Не указана</p>"}</div>
-      <div class="profile-section"><h2>Повышения и переводы</h2><p>${esc(profile.promotionsTransfers || "Не указаны")}</p></div>
-    </section>`;
+function disciplineRank(){const n=Number(String(accountProfile?.game_rank||"").replace(/[^0-9.]/g,""));return Number.isFinite(n)?n:0;}
+function canIssueDiscipline(){return !!adminUser&&(isFamilyAdmin||disciplineRank()>=7);}
+function canReviewDiscipline(){return !!adminUser&&(isFamilyAdmin||disciplineRank()>=9);}
+async function refreshDisciplineData(){
+ if(!adminUser){disciplinaryActions=[];disciplineAppeals=[];return;}
+ const [a,p]=await Promise.all([supabase.from("family_disciplinary_actions").select("*").order("issued_at",{ascending:false}),supabase.from("family_discipline_appeals").select("*").order("created_at",{ascending:false})]);
+ if(a.error)disciplineNotice="Не удалось загрузить взыскания: "+a.error.message;else disciplinaryActions=a.data||[];
+ if(p.error)disciplineNotice="Не удалось загрузить жалобы: "+p.error.message;else disciplineAppeals=p.data||[];
+}
+function disciplineDate(v){return v?new Date(v).toLocaleString("ru-RU"):"Не указано";}
+function memberProfile(member){
+ const profile=member.profile||{},nickname=String(member.nickname||"");
+ const linked=(data.familyMembers||[]).find(x=>String(x.nickname||"").toLowerCase()===nickname.toLowerCase());
+ const userId=member.userId||member.authUserId||linked?.authUserId||(accountProfile?.nickname?.toLowerCase()===nickname.toLowerCase()?adminUser?.id:null);
+ const actions=disciplinaryActions.filter(a=>(userId&&a.target_user_id===userId)||(!a.target_user_id&&String(a.target_nickname||"").toLowerCase()===nickname.toLowerCase()));
+ const warnings=actions.filter(a=>a.sanction_type==="Предупреждение"&&a.status==="Действует").sort((a,b)=>new Date(b.issued_at)-new Date(a.issued_at));
+ const deadline=warnings.length>=3?new Date(warnings[0].issued_at).getTime()+86400000:null;
+ const own=!!(adminUser&&userId===adminUser.id);
+ const decrees=(data.decrees||[]).filter(d=>String((d.title||"")+" "+(d.summary||"")).toLowerCase().includes(nickname.toLowerCase()));
+ const history=(profile.positionHistory||[]).length?"<ul>"+profile.positionHistory.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"<p>История должностей пока не заполнена.</p>";
+ const records=actions.length?actions.map(a=>{
+  const appeals=disciplineAppeals.filter(x=>x.sanction_id===a.id),pending=appeals.find(x=>x.status==="На рассмотрении"),mine=appeals.find(x=>x.user_id===adminUser?.id);
+  return '<article class="discipline-record"><div class="discipline-record-head"><b>'+esc(a.sanction_type)+'</b><span class="discipline-status '+(a.status==="Действует"?"active":"")+'">'+esc(a.status)+'</span></div><p><b>Дата:</b> '+esc(disciplineDate(a.issued_at))+' · <b>Выдал:</b> '+esc(a.issued_by_nickname||"Руководство")+'</p>'+(a.rule_reference?'<p><b>Основание:</b> '+esc(a.rule_reference)+'</p>':'')+'<p>'+esc(a.reason)+'</p>'+(a.amount!==null&&a.amount!==undefined?'<p><b>Штраф:</b> '+Number(a.amount).toLocaleString("ru-RU")+' вирт.</p>':'')+(a.from_rank||a.to_rank?'<p><b>Ранг:</b> '+esc(a.from_rank||"—")+' → '+esc(a.to_rank||"—")+'</p>':'')+(a.expires_at?'<p><b>Срок до:</b> '+esc(disciplineDate(a.expires_at))+'</p>':'')+(a.details?'<p><b>Дополнительно:</b> '+esc(a.details)+'</p>':'')+(a.removal_reason?'<p><b>Отметка:</b> '+esc(a.removal_reason)+'</p>':'')+(pending?'<p class="discipline-appeal-state">Жалоба ожидает рассмотрения</p>':mine?'<p class="discipline-appeal-state">Жалоба: '+esc(mine.status)+'</p>':'')+(own&&a.status==="Действует"&&!pending?'<form class="discipline-appeal-form" data-discipline-appeal="'+a.id+'"><label>Оспорить взыскание<textarea name="message" minlength="10" maxlength="1500" required placeholder="Опиши причины несогласия"></textarea></label><button type="submit" class="secondary-button">Подать жалобу</button></form>':'')+(canReviewDiscipline()&&pending?'<div class="discipline-review"><p><b>Жалоба:</b> '+esc(pending.message)+'</p><label>Комментарий<input data-appeal-note="'+pending.id+'" maxlength="500"></label><div class="admin-actions"><button type="button" data-appeal-review="'+pending.id+'" data-status="Удовлетворена">Удовлетворить</button><button type="button" data-appeal-review="'+pending.id+'" data-status="Отклонена">Отклонить</button></div></div>':'')+(canReviewDiscipline()&&a.status==="Действует"?'<form class="discipline-remove-form" data-discipline-remove="'+a.id+'"><label>Основание снятия / исполнения<input name="reason" minlength="5" maxlength="500" required></label><button type="submit" class="secondary-button">Снять взыскание</button></form>':'')+'</article>';
+ }).join(""):'<div class="empty">Взысканий в личном деле нет.</div>';
+ const issue=canIssueDiscipline()?'<details class="discipline-issue-panel"><summary>＋ Зарегистрировать взыскание</summary><form class="family-form" data-discipline-issue data-target-user-id="'+esc(userId||"")+'" data-target-nickname="'+esc(nickname)+'"><label>Вид взыскания<select name="sanction_type" required><option value="">Выбери меру</option><option>Мут</option><option>Бан</option><option>Предупреждение</option><option>Понижение</option><option>Штраф</option><option>Изгнание из семьи</option><option>ЧС старшего состава</option><option>ЧС семьи</option><option>ЧС кредитной системы</option><option>ЧС без амнистии</option></select></label><label>Пункт Правил семьи<input name="rule_reference" maxlength="80" placeholder="Например, п. 5.1 ПС"></label><label>Основание и описание нарушения<textarea name="reason" minlength="5" maxlength="1500" required rows="3"></textarea></label><label>Дополнительные условия<input name="details" maxlength="1500" placeholder="Срок, условия и т.п."></label><label>Сумма штрафа (вирты)<input name="amount" type="number" min="0" step="1"></label><div class="discipline-rank-fields"><label>Прежний ранг<input name="from_rank" placeholder="[8]"></label><label>Новый ранг<input name="to_rank" placeholder="[6]"></label></div><label>Срок действия<input name="expires_at" type="datetime-local"></label><button type="submit" class="apply-button">Зарегистрировать взыскание</button><p class="muted">Выдача взысканий: 7+ ранг. Снятие: 9+ ранг.</p></form></details>':'<p class="muted">Регистрация взысканий доступна уполномоченным членам семьи с рангом 7+.</p>';
+ return '<button class="back-button" data-back-members>← К списку состава</button><section class="profile-card"><div class="profile-avatar">'+esc(nickname.slice(0,1)||"?")+'</div><h1>'+esc(nickname)+'</h1><p class="profile-position">'+esc(profile.displayPosition||member.position||"Член семьи")+' '+(member.rank?esc(rankDisplay(member.rank)):"")+'</p><div class="profile-section"><h2>Основная информация</h2><div class="profile-row"><span>Статус</span><b>'+esc(profile.status||"Действующий")+'</b></div><div class="profile-row"><span>Telegram</span><b>'+esc(profile.telegram||"Не указан")+'</b></div><div class="profile-row"><span>Дата назначения</span><b>'+esc(profile.appointmentDate||"Не указана")+'</b></div><div class="profile-row"><span>Игровой ранг</span><b>'+esc(member.rank||"Не указан")+'</b></div></div><div class="profile-section"><h2>Кадровая история</h2><h3>История должностей</h3>'+history+'<h3>Повышения и переводы</h3><p>'+esc(profile.promotionsTransfers||"Записи отсутствуют")+'</p><h3>Связанные указы</h3>'+(decrees.length?"<ul>"+decrees.map(d=>"<li>Указ №"+esc(d.number)+" от "+esc(d.date)+": "+esc(d.title)+"</li>").join("")+"</ul>":"<p>Связанных опубликованных указов не найдено.</p>")+'</div><div class="profile-section"><h2>Дисциплинарная история</h2><div class="discipline-warning-counter"><b>Активные предупреждения: '+warnings.length+'/3</b>'+(warnings.length>=3?'<p class="warning-text">'+(deadline>Date.now()?'Срок на снятие минимум одного предупреждения — до '+esc(new Date(deadline).toLocaleString("ru-RU"))+'.':'24 часа истекли. Требуется рассмотрение вопроса о понижении на 1–2 ранга.')+'</p>':'<p>При достижении 3/3 действует срок 24 часа на снятие минимум одного предупреждения.</p>')+'</div>'+records+'</div>'+issue+(disciplineNotice?'<p class="form-notice">'+esc(disciplineNotice)+'</p>':'')+'</section>';
 }
 
 function members() {
@@ -173,6 +187,7 @@ function members() {
       nickname: person.nickname,
       position: person.position || "Член семьи",
       rank: person.rank || "",
+      userId: person.authUserId || null,
       profile: {
         status: person.status,
         telegram: person.telegram,
@@ -185,7 +200,7 @@ function members() {
   }
   if (selectedMember !== null) {
     const member = data.members[selectedMember];
-    if (member && !member.vacant) return memberProfile(member);
+    if (member && !member.vacant) return memberProfile({...member,userId:(data.familyMembers||[]).find(x=>String(x.nickname||"").toLowerCase()===String(member.nickname||"").toLowerCase())?.authUserId||null});
     selectedMember = null;
   }
 
@@ -272,6 +287,7 @@ async function loadMemberAccount() {
   isFamilyAdmin = !!adminResult.data;
   await refreshRankRequests();
   await refreshNotifications();
+  await refreshDisciplineData();
 }
 async function refreshApprovedMembers() {
   const result = await supabase.from("applications").select("id,user_id,nickname,game_rank,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
