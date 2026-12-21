@@ -616,3 +616,23 @@ html[data-theme="winter"] .document-accordion-content{border-color:#527b84}
 html[data-theme="winter"] .promotion-document-stage{background:#285461;border-color:#527b84}
 html[data-theme="winter"] .promotion-document-stage h3{color:#b7e5e9}
 html[data-theme="winter"] .promotion-document-stage>b,html[data-theme="winter"] .promotion-document-stage ol,html[data-theme="winter"] .promotion-document-stage p{color:#d0e3e1}
+
+
+/* Council workspace */
+.council-form,.council-record form{display:grid;gap:12px;padding:18px;margin:16px 0;border:1px solid var(--line,#dbe4e8);border-radius:16px;background:var(--panel,#fff)}
+.council-form label,.council-record label{display:grid;gap:6px;font-weight:600}
+.council-form input,.council-form textarea,.council-form select,.council-record input,.council-record textarea,.council-record select{width:100%;padding:11px 12px;border:1px solid var(--line,#ccd9df);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit}
+.council-form select[multiple]{min-height:110px}
+.council-record{padding:18px;margin:14px 0;border:1px solid var(--line,#dbe4e8);border-radius:16px;background:var(--panel,#fff)}
+.council-record button,.council-form button,.council-question button{padding:10px 14px;border:0;border-radius:10px;background:var(--accent,#2797bb);color:#fff;font-weight:700;margin:4px 5px 4px 0}
+.council-record button.secondary{background:#7b8990}
+.council-question{padding:14px;margin:12px 0;border-radius:12px;background:var(--surface,#f4f8fa)}
+.council-question h4{margin:0 0 8px}
+.council-question details{padding:12px;margin-top:12px;border:1px solid var(--line,#dbe4e8);border-radius:12px}
+.council-question details summary{cursor:pointer;font-weight:700}
+.council-question small{display:block;color:var(--muted,#667);margin-top:8px;line-height:1.5}
+.council-question form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.council-question form select{padding:9px;border-radius:9px;border:1px solid var(--line,#ccd9df);background:var(--panel,#fff);color:inherit}
+.council-question form input{flex:1;min-width:160px;padding:9px;border-radius:9px;border:1px solid var(--line,#ccd9df)}
+.council-intro{padding:18px;border-radius:16px;background:var(--surface,#f1f8fb);margin:14px 0}
+@media(max-width:600px){.council-record,.council-form{padding:13px}.council-question form{display:grid}.council-question form select,.council-question form button{width:100%}}
