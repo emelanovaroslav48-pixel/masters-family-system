@@ -15,6 +15,7 @@ const tabs = [
   ["regulations", "Положения", "▧"]
 ];
 let active = "home";
+let siteTheme = (() => { try { return localStorage.getItem("masters-site-theme") === "winter" ? "winter" : "classic"; } catch { return "classic"; } })();
 let homeSection = "overview";
 const familyVehicles = ["Volvo FH16 460","Cargobob нефтевоз","BMW M5 g90","Peterbilt 579","Bugatti Atlantic","MB 6x6","Trans-AM 20000","Seymoor Creeps School Bus","Scania Chimera","Фура Зверя Tier 2"];
 let activeLeadershipGroup = "Все";
@@ -293,11 +294,19 @@ function render() {
   const pages = { home, members, council, decrees, rules, regulations };
   root.innerHTML = `
     <div class="app">
-      <header><div class="logo">М</div><div><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div></header>
+      <div class="snowfall" aria-hidden="true"></div>
+      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button></header>
       <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
+  root.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    siteTheme = siteTheme === "winter" ? "classic" : "winter";
+    try { localStorage.setItem("masters-site-theme", siteTheme); } catch {}
+    document.documentElement.dataset.theme = siteTheme;
+    render();
+  });
+  document.documentElement.dataset.theme = siteTheme;
   root.querySelector("[data-back-members]")?.addEventListener("click", () => { selectedMember = null; selectedFamilyMember = null; render(); });
   root.querySelectorAll("[data-family-profile]").forEach(card => card.addEventListener("click", () => { selectedFamilyMember = Number(card.dataset.familyProfile); render(); }));
   root.querySelectorAll("[data-profile]").forEach(card => card.addEventListener("click", () => { selectedMember = Number(card.dataset.profile); render(); }));
