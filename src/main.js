@@ -611,8 +611,8 @@ function render() {
     if (Number.isFinite(current) && next === current) { rankNotice = "У участника уже установлен этот ранг."; render(); return; }
     const button = form.querySelector('button[type="submit"]');
     if (button) { button.disabled = true; button.textContent = "Сохраняем решение…"; }
-    const profileUpdate = await supabase.from("member_profiles").update({ game_rank: requestedRank, updated_at: new Date().toISOString() }).eq("user_id", userId);
-    if (profileUpdate.error) { rankNotice = "Не удалось обновить профиль: " + profileUpdate.error.message; render(); return; }
+    const profileUpdate = await supabase.from("member_profiles").update({ game_rank: requestedRank, updated_at: new Date().toISOString() }).eq("user_id", userId).select("user_id,game_rank").maybeSingle();
+    if (profileUpdate.error || !profileUpdate.data) { rankNotice = "Не удалось изменить ранг в профиле. Проверь права руководства и наличие профиля участника." + (profileUpdate.error ? " " + profileUpdate.error.message : " Запись не была обновлена."); render(); return; }
     const appUpdate = await supabase.from("applications").update({ game_rank: requestedRank }).eq("user_id", userId).eq("status", "Одобрена");
     if (appUpdate.error) { rankNotice = "Не удалось обновить карточку участника: " + appUpdate.error.message; render(); return; }
     const historyInsert = await supabase.from("rank_requests").insert({ user_id: userId, nickname, current_rank: currentRank, requested_rank: requestedRank, reason, status: "Одобрена", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id, criteria: { leadership_decision: true } });
