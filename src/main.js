@@ -259,9 +259,14 @@ function members() {
 function applicationForm() {
   return '<section class="application-panel"><div class="application-panel-head"><div><small>СЕМЬЯ «МАСТЕРА»</small><h2>Заявка на вступление</h2></div><button type="button" class="panel-close" data-close-application>×</button></div><p>Заполни форму. Заявка поступит руководству семьи на рассмотрение.</p><form id="family-application-form" class="family-form"><label>Игровой никнейм<input name="nickname" minlength="2" maxlength="40" required placeholder="Например, Ярик Мастер"></label><label>Текущий ранг<input name="game_rank" maxlength="30" required placeholder="Например, 6"></label><label>Telegram<input name="telegram" maxlength="80" required placeholder="@username"></label><label>Дополнительная информация<textarea name="message" maxlength="1000" rows="3" placeholder="Необязательно"></textarea></label><button class="apply-button" type="submit">Отправить заявку</button><p class="form-notice">' + esc(applicationNotice) + '</p></form></section>';
 }
+function disciplineAdminPanel(){
+ const active=disciplinaryActions.filter(a=>a.status==="Действует");
+ const pending=disciplineAppeals.filter(a=>a.status==="На рассмотрении");
+ return '<section class="discipline-admin"><h2>Действующие взыскания</h2>'+(active.length?active.map(a=>'<article class="discipline-record"><div class="discipline-record-head"><b>'+esc(a.target_nickname)+' · '+esc(a.sanction_type)+'</b><span class="discipline-status active">Действует</span></div><p>'+esc(a.rule_reference||"Без ссылки на пункт")+' · '+esc(disciplineDate(a.issued_at))+'</p><p>'+esc(a.reason)+'</p><form class="discipline-remove-form" data-discipline-remove="'+a.id+'"><label>Основание снятия / исполнения<input name="reason" minlength="5" maxlength="500" required></label><button type="submit" class="secondary-button">Снять взыскание</button></form></article>').join(""):'<div class="empty">Действующих взысканий нет.</div>')+'<h2>Жалобы на взыскания</h2>'+(pending.length?pending.map(a=>{const s=disciplinaryActions.find(x=>x.id===a.sanction_id);return '<article class="discipline-record"><b>'+esc(s?.target_nickname||"Участник")+' · '+esc(s?.sanction_type||"Взыскание")+'</b><p>'+esc(a.message)+'</p><label>Комментарий<input data-appeal-note="'+a.id+'" maxlength="500"></label><div class="admin-actions"><button type="button" data-appeal-review="'+a.id+'" data-status="Удовлетворена">Удовлетворить</button><button type="button" data-appeal-review="'+a.id+'" data-status="Отклонена">Отклонить</button></div></article>';}).join(""):'<div class="empty">Жалоб на рассмотрении нет.</div>')+'</section>';
+}
 function adminPanel() {
   if (!adminUser) return '<section class="admin-panel"><button class="admin-panel-toggle" type="button" data-admin-toggle><span>⚙ Панель руководства</span><span>' + (adminPanelOpen ? "−" : "+") + '</span></button>' + (adminPanelOpen ? '<div class="admin-auth"><h2>Вход для руководства</h2><p>Доступ предоставляется только заранее назначенным администраторам.</p><form id="admin-login-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="apply-button" type="submit">Войти</button></form><details class="admin-signup"><summary>Первичная регистрация аккаунта руководителя</summary><p>Создай аккаунт на свою почту. После подтверждения адреса сообщи мне email — я добавлю его в список администраторов.</p><form id="admin-signup-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="secondary-button" type="submit">Создать аккаунт</button></form></details><p class="form-notice">' + esc(adminNotice) + '</p></div>' : "") + '</section>';
-  const adminTabs = ["Заявки на регистрацию", "Заявки на повышение", "Изменение ранга", "Журнал действий"];
+  const adminTabs = ["Заявки на регистрацию", "Заявки на повышение", "Изменение ранга", "Взыскания", "Журнал действий"];
   const adminMembers = (data.familyMembers || []).filter(person => person.authUserId);
   const adminManualForm = '<section class="rank-admin-queue"><h2>Изменение ранга участника</h2><p class="muted">Выбери участника и установи ему новый ранг.</p><form id="manual-rank-form" class="family-form"><label>Участник<select name="user_id" required><option value="">Выбери участника</option>' + adminMembers.map(person => '<option value="' + esc(person.authUserId) + '" data-nickname="' + esc(person.nickname) + '" data-rank="' + esc(person.rank || "") + '">' + esc(person.nickname) + ' — ' + esc(rankDisplay(person.rank || "")) + '</option>').join("") + '</select></label><label>Новый ранг<select name="requested_rank" required><option value="">Выбери ранг</option>' + ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]","[9.5]","[10]"].map(rank => '<option value="' + rank + '">' + esc(rankDisplay(rank)) + '</option>').join("") + '</select></label><label>Основание<textarea name="reason" minlength="10" maxlength="1000" required rows="3"></textarea></label><button class="apply-button" type="submit">Сохранить новый ранг</button></form></section>';
   const rankQueue = rankRequests.filter(r => r.status === "На рассмотрении");
@@ -270,6 +275,7 @@ function adminPanel() {
   if (activeAdminSection === "Заявки на регистрацию") adminContent = '<div class="admin-applications">' + (adminApplications.filter(app => app.status === "На рассмотрении").length ? adminApplications.filter(app => app.status === "На рассмотрении").map(app => '<article class="admin-application"><div class="admin-application-top"><b>' + esc(app.nickname) + '</b><span class="application-status">' + esc(app.status) + '</span></div><p>Заявленный ранг: ' + esc(rankDisplay(app.game_rank)) + '</p><p>' + esc(app.message || "") + '</p><small>' + new Date(app.created_at).toLocaleString("ru-RU") + '</small><label>Комментарий<textarea data-decision-note="' + app.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-review="' + app.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-review="' + app.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Новых заявок на регистрацию нет.</div>') + '</div><button class="secondary-button" type="button" data-refresh-applications>Обновить список</button>';
   else if (activeAdminSection === "Заявки на повышение") adminContent = adminRankQueue;
   else if (activeAdminSection === "Изменение ранга") adminContent = adminManualForm;
+  else if (activeAdminSection === "Взыскания") adminContent = disciplineAdminPanel();
   else adminContent = '<section class="admin-audit"><div class="notifications-toolbar"><b>Последние действия руководства</b><button type="button" class="secondary-button" data-refresh-audit>Обновить журнал</button></div>' + (adminActionLogs.length ? adminActionLogs.map(log => '<article class="audit-card"><div class="audit-card-top"><b>' + esc(log.action) + '</b><small>' + new Date(log.created_at).toLocaleString("ru-RU") + '</small></div><p><strong>Кто:</strong> ' + esc(log.actor_email || "Руководство") + '</p><p><strong>Участник:</strong> ' + esc(log.target_nickname || "—") + '</p>' + (log.details?.reason ? '<p><strong>Основание:</strong> ' + esc(log.details.reason) + '</p>' : '') + (log.details?.from_rank || log.details?.to_rank ? '<p><strong>Изменение:</strong> ' + esc(log.details.from_rank || "—") + ' → ' + esc(log.details.to_rank || "—") + '</p>' : '') + '</article>').join("") : '<div class="empty">Записей пока нет.</div>') + '</section>';
   return '<section class="admin-panel"><div class="admin-panel-head"><div><small>ЗАКРЫТЫЙ РАЗДЕЛ</small><h2>Инструменты руководства</h2><p>' + esc(adminUser.email || "") + '</p><p class="form-notice">' + esc(adminNotice || rankNotice) + '</p></div></div><div class="council-tabs admin-tools-tabs">' + adminTabs.map(name => '<button type="button" data-admin-section="' + name + '" class="' + (activeAdminSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div>' + adminContent + '</section>';
 }
@@ -622,6 +628,53 @@ function render() {
   root.querySelector("[data-back-members]")?.addEventListener("click", () => { selectedMember = null; selectedFamilyMember = null; render(); });
   root.querySelectorAll("[data-family-profile]").forEach(card => card.addEventListener("click", () => { selectedFamilyMember = Number(card.dataset.familyProfile); render(); }));
   root.querySelectorAll("[data-profile]").forEach(card => card.addEventListener("click", () => { selectedMember = Number(card.dataset.profile); render(); }));
+  root.querySelectorAll("[data-discipline-issue]").forEach(form=>form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!canIssueDiscipline()||!adminUser)return;
+    const values=Object.fromEntries(new FormData(form).entries());
+    const reason=String(values.reason||"").trim(),targetNickname=form.dataset.targetNickname||"";
+    if(!targetNickname||reason.length<5){disciplineNotice="Укажи участника и основание взыскания.";render();return;}
+    const amount=values.amount===""?null:Number(values.amount);
+    const expires=values.expires_at?new Date(values.expires_at).toISOString():null;
+    const payload={target_user_id:form.dataset.targetUserId||null,target_nickname:targetNickname,sanction_type:values.sanction_type,rule_reference:String(values.rule_reference||"").trim(),reason,details:String(values.details||"").trim(),amount,from_rank:String(values.from_rank||"").trim(),to_rank:String(values.to_rank||"").trim(),expires_at:expires,status:"Действует",issued_by:adminUser.id,issued_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
+    const result=await supabase.from("family_disciplinary_actions").insert(payload).select().single();
+    if(result.error)disciplineNotice="Не удалось зарегистрировать взыскание: "+result.error.message;
+    else{disciplineNotice="Взыскание зарегистрировано и добавлено в личное дело.";if(payload.target_user_id)await sendNotification(payload.target_user_id,"Взыскание внесено в личное дело",payload.sanction_type+" · "+payload.reason,"warning","profile");}
+    await refreshDisciplineData();render();
+  }));
+  root.querySelectorAll("[data-discipline-remove]").forEach(form=>form.addEventListener("submit",async event=>{
+    event.preventDefault();if(!canReviewDiscipline())return;
+    const reason=String(new FormData(form).get("reason")||"").trim();if(reason.length<5){disciplineNotice="Укажи основание снятия взыскания.";render();return;}
+    const action=disciplinaryActions.find(x=>x.id===form.dataset.disciplineRemove);if(!action)return;
+    const result=await supabase.from("family_disciplinary_actions").update({status:"Снято",removed_by:adminUser.id,removed_by_nickname:accountProfile?.nickname||"Руководство",removed_at:new Date().toISOString(),removal_reason:reason}).eq("id",action.id).eq("status","Действует").select("id").maybeSingle();
+    disciplineNotice=result.error?"Не удалось снять взыскание: "+result.error.message:!result.data?"Взыскание уже изменено или недоступно.":"Взыскание снято; запись сохранена в истории.";
+    if(result.data&&action.target_user_id)await sendNotification(action.target_user_id,"Взыскание снято",action.sanction_type+" · "+reason,"success","profile");
+    await refreshDisciplineData();render();
+  }));
+  root.querySelectorAll("[data-discipline-appeal]").forEach(form=>form.addEventListener("submit",async event=>{
+    event.preventDefault();if(!adminUser)return;
+    const message=String(new FormData(form).get("message")||"").trim();if(message.length<10){disciplineNotice="Опиши причины обжалования подробнее (не менее 10 символов).";render();return;}
+    const result=await supabase.from("family_discipline_appeals").insert({sanction_id:form.dataset.disciplineAppeal,user_id:adminUser.id,message}).select("id").maybeSingle();
+    disciplineNotice=result.error?(result.error.code==="23505"?"По этому взысканию уже есть жалоба на рассмотрении.":"Не удалось подать жалобу: "+result.error.message):"Жалоба направлена на рассмотрение уполномоченному руководству.";
+    await refreshDisciplineData();render();
+  }));
+  root.querySelectorAll("[data-appeal-review]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!canReviewDiscipline())return;
+    const appeal=disciplineAppeals.find(x=>x.id===button.dataset.appealReview);if(!appeal)return;
+    const note=String(root.querySelector('[data-appeal-note="'+appeal.id+'"]')?.value||"").trim(),status=button.dataset.status;
+    if(status==="Удовлетворена"){
+      const sanction=disciplinaryActions.find(x=>x.id===appeal.sanction_id);
+      if(sanction?.status==="Действует"){
+        const removed=await supabase.from("family_disciplinary_actions").update({status:"Снято",removed_by:adminUser.id,removed_by_nickname:accountProfile?.nickname||"Руководство",removed_at:new Date().toISOString(),removal_reason:"Жалоба удовлетворена. "+note}).eq("id",sanction.id).eq("status","Действует").select("id").maybeSingle();
+        if(removed.error||!removed.data){disciplineNotice="Не удалось снять взыскание по жалобе: "+(removed.error?.message||"запись уже изменена");render();return;}
+      }
+    }
+    const result=await supabase.from("family_discipline_appeals").update({status,review_note:note,reviewed_by:adminUser.id,reviewed_at:new Date().toISOString()}).eq("id",appeal.id).eq("status","На рассмотрении").select("id").maybeSingle();
+    disciplineNotice=result.error?"Не удалось сохранить решение по жалобе: "+result.error.message:!result.data?"Жалоба уже рассмотрена или недоступна.":"Решение по жалобе сохранено.";
+    if(result.data)await sendNotification(appeal.user_id,status==="Удовлетворена"?"Жалоба удовлетворена":"Жалоба отклонена",note||"Руководство рассмотрело твоё обращение.",status==="Удовлетворена"?"success":"warning","profile");
+    await refreshDisciplineData();render();
+  }));
+
   root.querySelectorAll("[data-roster-section]").forEach(button => button.addEventListener("click", () => {
     activeRosterSection = button.dataset.rosterSection;
     selectedMember = null;
