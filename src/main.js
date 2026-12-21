@@ -317,7 +317,7 @@ function council() {
   if (activeCouncilSection === "Состав") {
     content = `<section class="council-intro"><b>Совет Семьи</b><p>Коллегиальный орган управления семьи «Мастера». Создан указом № 136 от 08.09.2026.</p></section>
       <h2 class="council-heading">Председатель и члены Совета</h2>
-      <div class="cards">${appointed.map(m => `<article class="item council-member"><div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div><div class="member-info"><b>${esc(m.position)} ${esc(m.rank || "")}</b><p>${esc(m.nickname)}</p><p>${esc(m.profile?.status || "Статус не указан")}${m.profile?.telegram ? " · " + esc(m.profile.telegram) : ""}</p></div></article>`).join("")}</div>
+      <div class="cards">${appointed.map(m => `<article class="item council-member"><div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div><div class="member-info"><b>${esc(m.position)} ${m.rank ? esc(rankDisplay(m.rank)) : ""}</b><p>${esc(m.nickname)}</p><p>${esc(m.profile?.status || "Статус не указан")}${m.profile?.telegram ? " · " + esc(m.profile.telegram) : ""}</p></div></article>`).join("")}</div>
       ${vacant.length ? `<h2 class="council-heading">Вакантные места</h2><div class="cards">${vacant.map(m => `<article class="item vacant"><div class="avatar">—</div><div class="member-info"><b>${esc(m.position)} ${esc(m.rank || "")}</b><p>Вакантно</p></div><span class="vacancy">Вакантно</span></article>`).join("")}</div>` : ""}
       ${!appointed.length && !vacant.length ? '<div class="empty">Состав Совета пока не внесён.</div>' : ""}`;
   } else if (activeCouncilSection === "Планируемые заседания") {
@@ -332,7 +332,7 @@ function council() {
 
 function regulations() {
   const docs = data.regulations || [];
-  return '<h1>Положения семьи</h1><p class="muted">Выберите документ, чтобы открыть его полный текст.</p>' +
+  return '<p class="muted">Выберите документ, чтобы открыть его полный текст.</p>' +
     (docs.length ? docs.map(d => `
       <details class="regulation-card">
         <summary class="regulation-select">
@@ -348,7 +348,7 @@ function regulations() {
 
 function rules() {
   const r = data.familyRules;
-  if (!r) return '<h1>Правила семьи</h1><div class="empty">Текст правил пока не загружен.</div>';
+  if (!r) return '<div class="empty">Текст правил пока не загружен.</div>';
   const list = (items) => items.map((item, i) => `<article class="rule-item"><span class="rule-number">${i+1}.</span><p>${esc(item)}</p></article>`).join("");
   const chapters = (r.chapters || []).map(ch => `
     <section class="rule-chapter">
@@ -356,7 +356,7 @@ function rules() {
       ${ch.rules.map(([num,body]) => `<article class="rule-item"><span class="rule-number">${esc(num)}</span><p>${esc(body)}</p></article>`).join("")}
     </section>`).join("");
   return `
-    <h1>Правила семьи «Мастера»</h1>
+    <div class="rule-document-content">
     <section class="rule-panel"><h2>Содержание</h2><ol>${r.contents.map(x => `<li>${esc(x)}</li>`).join("")}</ol></section>
     <section class="rule-chapter"><h2>Общее положение семьи</h2>${list(r.general)}</section>
     <section class="rule-chapter"><h2>Виды наказаний в семье «Мастера»</h2>
