@@ -298,7 +298,8 @@ function render() {
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
-  root.querySelector("[data-back-members]")?.addEventListener("click", () => { selectedMember = null; selectedFamilyMember = null; render(); });\n  root.querySelectorAll("[data-family-profile]").forEach(card => card.addEventListener("click", () => { selectedFamilyMember = Number(card.dataset.familyProfile); render(); }));
+  root.querySelector("[data-back-members]")?.addEventListener("click", () => { selectedMember = null; selectedFamilyMember = null; render(); });
+  root.querySelectorAll("[data-family-profile]").forEach(card => card.addEventListener("click", () => { selectedFamilyMember = Number(card.dataset.familyProfile); render(); }));
   root.querySelectorAll("[data-profile]").forEach(card => card.addEventListener("click", () => { selectedMember = Number(card.dataset.profile); render(); }));
   root.querySelectorAll("[data-roster-section]").forEach(button => button.addEventListener("click", () => {
     activeRosterSection = button.dataset.rosterSection;
