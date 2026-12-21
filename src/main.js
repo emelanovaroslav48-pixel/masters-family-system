@@ -356,7 +356,6 @@ function rules() {
       ${ch.rules.map(([num,body]) => `<article class="rule-item"><span class="rule-number">${esc(num)}</span><p>${esc(body)}</p></article>`).join("")}
     </section>`).join("");
   return `
-    <div class="rule-document-content">
     <section class="rule-panel"><h2>Содержание</h2><ol>${r.contents.map(x => `<li>${esc(x)}</li>`).join("")}</ol></section>
     <section class="rule-chapter"><h2>Общее положение семьи</h2>${list(r.general)}</section>
     <section class="rule-chapter"><h2>Виды наказаний в семье «Мастера»</h2>
