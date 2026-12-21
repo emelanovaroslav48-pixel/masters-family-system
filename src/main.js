@@ -366,7 +366,8 @@ function rankSystem() {
   const pending = mine.find(r => r.status === "На рассмотрении");
   const isMember = isFamilyAdmin || myApplications.some(app => app.status === "Одобрена");
   const history = rankRequests.filter(r => r.status === "Одобрена");
-  const rankOptions = ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]","[9.5]","[10]"];
+  const currentRankNumber = Number(String(accountProfile?.game_rank || "").replace(/[^0-9.]/g, ""));
+  const rankOptions = ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]","[9.5]","[10]"].filter(rank => !Number.isFinite(currentRankNumber) || Number(rank.replace(/[^0-9.]/g, "")) > currentRankNumber);
   const requestCard = r => '<article class="rank-request-card"><div class="rank-request-top"><b>' + esc(r.nickname) + '</b><span class="application-status">' + esc(r.status) + '</span></div><div class="rank-transition"><strong>' + esc(r.current_rank) + '</strong><span>→</span><strong>' + esc(r.requested_rank) + '</strong></div><p>' + esc(r.reason) + '</p><small>Подано: ' + new Date(r.created_at).toLocaleString("ru-RU") + '</small>' + (r.admin_note ? '<div class="rank-admin-note"><b>Комментарий руководства</b><p>' + esc(r.admin_note) + '</p></div>' : "") + '</article>';
   let content = "";
   if (activeRankSection === "Подать заявку") {
@@ -518,7 +519,9 @@ function render() {
     const requestedRank = String(values.requested_rank || "").trim();
     const reason = String(values.reason || "").trim();
     if (!requestedRank || reason.length < 10) { rankNotice = "Выбери желаемый ранг и напиши обоснование не короче 10 символов."; render(); return; }
-    if (requestedRank === accountProfile.game_rank) { rankNotice = "Желаемый ранг должен отличаться от текущего."; render(); return; }
+    const currentValue = Number(String(accountProfile.game_rank || "").replace(/[^0-9.]/g, ""));
+    const requestedValue = Number(requestedRank.replace(/[^0-9.]/g, ""));
+    if (requestedRank === accountProfile.game_rank || (Number.isFinite(currentValue) && Number.isFinite(requestedValue) && requestedValue <= currentValue)) { rankNotice = "Можно запросить только более высокий ранг."; render(); return; }
     const button = event.currentTarget.querySelector("button[type=submit]");
     if (button) { button.disabled = true; button.textContent = "Отправляем…"; }
     const result = await supabase.from("rank_requests").insert({ user_id: adminUser.id, nickname: accountProfile.nickname, current_rank: accountProfile.game_rank, requested_rank: requestedRank, reason });
