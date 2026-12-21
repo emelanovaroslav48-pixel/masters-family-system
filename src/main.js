@@ -39,6 +39,7 @@ let activeCouncilSection = "Состав";
 let rankRequests = [];
 let rankNotice = "";
 let activeRankSection = "Подать заявку";
+let activeAdminSection = "Заявки на регистрацию";
 let data = { members: [], decrees: [] };
 let loadError = false;
 
@@ -129,7 +130,7 @@ function structure() {
   const card = (position, rank) => {
     const people = findAll(position);
     return (people.length ? people : [{nickname:'Вакантно',vacant:true,rank}]).map(person =>
-      '<div class="org-person ' + (person.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + ' <span>' + esc(rankDisplay(person.rank || rank)) + '</span></b><small>' + esc(person.nickname || 'Вакантно') + '</small></div>'
+      '<div class="org-person ' + (person.vacant ? 'org-vacant' : '') + '"><b>' + esc(position) + ' <span>' + esc((position === 'Председатель Совета' || position === 'Член Совета') ? '[9]' : rankDisplay(person.rank || rank)) + '</span></b><small>' + esc(person.nickname || 'Вакантно') + '</small></div>'
     ).join('');
   };
   const special = ['Медиа-менеджер семьи','Модератор ВК','Модератор Discord','Вербовщик'].map(position => {
@@ -378,7 +379,7 @@ function rankDisplay(value) {
   const names = {
     1: "Печенюшки", 2: "Обычный чел", 3: "Падаван", 4: "Страж",
     5: "Подмастерье", 6: "Младший Мастер", 7: "Старший Мастер",
-    8: "Мастер Наставник", 8.5: "Советник Семьи", 9: "Ранг Совета",
+    8: "Мастер Наставник", 8.5: "Советник Семьи", 9: "Совет [9]",
     9.5: "Главный Заместитель", 10: "Главный Мастер"
   };
   if (!Number.isFinite(number) || !names[number]) return raw || "Ранг не указан";
@@ -420,7 +421,7 @@ function rankSystem() {
   }
   const pendingRequests = rankRequests.filter(r => r.status === "На рассмотрении");
 
-  return '<h1>Кадровая система</h1><p class="muted">Повышение рангов по утверждённым требованиям семьи «Мастера».</p><div class="council-tabs rank-tabs">' + sections.map(name => '<button data-rank-section="' + name + '" class="' + (activeRankSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div><p class="form-notice">' + esc(rankNotice) + '</p><section class="rank-content">' + content + '</section>' + adminQueue;
+  return '<h1>Кадровая система</h1><p class="muted">Повышение рангов по утверждённым требованиям семьи «Мастера».</p><div class="council-tabs rank-tabs">' + sections.map(name => '<button data-rank-section="' + name + '" class="' + (activeRankSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div><p class="form-notice">' + esc(rankNotice) + '</p><section class="rank-content">' + content + '</section>' + '';
 }
 
 function accountAuth() {
