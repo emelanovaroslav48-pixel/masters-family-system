@@ -344,3 +344,15 @@ html[data-theme="winter"] .welcome,html[data-theme="winter"] .hero,html[data-the
 html[data-theme="winter"] .welcome:before,html[data-theme="winter"] .hero:before,html[data-theme="winter"] .new-year-banner:before,html[data-theme="winter"] .honor-board:before,html[data-theme="winter"] .estate-property:before,html[data-theme="winter"] .social-links:before,html[data-theme="winter"] .rule-panel:before,html[data-theme="winter"] .rule-chapter:before,html[data-theme="winter"] .regulation-card:before,html[data-theme="winter"] .item:before,html[data-theme="winter"] .estate-shortcut:before{content:"";position:absolute;top:-3px;left:13px;width:62px;height:10px;border-radius:0 0 60% 45%;background:linear-gradient(180deg,#fff 0%,#f7fcff 75%,#dcecf0 100%);box-shadow:0 2px 3px #a9c7d033;pointer-events:none;z-index:2}
 @media(max-width:420px){header{gap:7px}.theme-switch{padding:8px 9px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){html[data-theme="winter"] .snowfall:before,html[data-theme="winter"] .snowfall:after{animation:none}}
+
+
+/* Возврат к привычному фирменному оформлению */
+html[data-theme="classic"] body{background:linear-gradient(180deg,#eaf8fc,#f7fbfc)}
+html[data-theme="classic"] header:after{display:none}
+html[data-theme="classic"] .logo{background:linear-gradient(145deg,#8fe0f0,#3aa5c9);box-shadow:none}
+html[data-theme="classic"] .hero{background:linear-gradient(125deg,#dff7fb,#b8eaf3 55%,#8fd7e7);border:0;box-shadow:none;color:#17364a}
+html[data-theme="classic"] .hero small{color:#3b8fa8}
+html[data-theme="classic"] .hero h1 span{color:#2587a8}
+html[data-theme="classic"] .hero p{color:#42788b}
+html[data-theme="classic"] .seal{color:#ffffff80}
+html[data-theme="classic"] .new-year-banner{display:none}
