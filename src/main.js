@@ -36,6 +36,7 @@ let adminApplications = [];
 let applicationNotice = "";
 let adminNotice = "";
 let activeCouncilSection = "Состав";
+let expandedCouncilProtocolId = null;
 let councilMeetings=[]; let councilVotes=[]; let councilGuestRequests=[]; let councilGuestApprovals=[]; let councilAttendance=[]; let councilCandidates=[]; let councilNotice="";
 let rankRequests = [];
 let rankNotice = "";
@@ -359,6 +360,70 @@ function councilDecisionLabel(value){
  const labels={approve:"Согласен",reject:"Отказал",approved:"Утверждено",rejected:"Отклонено",pending:"Ожидает утверждения",not_required:"Не требуется",suspended:"Приостановлено",cancelled:"Отменено"};
  return labels[String(value||"").toLowerCase()]||String(value||"Не указано");
 }
+function councilBuildMinutes(meeting, finalDecision) {
+ const attendees=councilAttendance.filter(x=>x.meeting_id===meeting.id);
+ const councilMemberIds=new Set(councilIds());
+ const presentCouncil=attendees.filter(x=>x.status==="accepted"&&councilMemberIds.has(x.user_id));
+ const activeSeats=data.members.filter(x=>x.group==="Совет семьи"&&!x.vacant).length;
+ const quorum=activeSeats>0&&presentCouncil.length>Math.floor(activeSeats/2);
+ const personName=id=>{
+  if(!id)return "Не указано";
+  if(id===adminUser?.id&&accountProfile?.nickname)return accountProfile.nickname;
+  return councilCandidates.find(x=>x.user_id===id)?.nickname||"Участник (профиль не найден)";
+ };
+ const lines=[
+  "СЕМЬЯ «МАСТЕРА»",
+  "ПРОТОКОЛ ЗАСЕДАНИЯ СОВЕТА СЕМЬИ",
+  "",
+  "№: "+(meeting.protocol_number||"присваивается при регистрации протокола"),
+  "Тема заседания: "+(meeting.title||"Не указана"),
+  "Дата и время заседания: "+(meeting.scheduled_at?new Date(meeting.scheduled_at).toLocaleString("ru-RU"):"Не указаны"),
+  "Инициатор созыва: "+personName(meeting.called_by),
+  "Протокол сформирован: "+new Date().toLocaleString("ru-RU"),
+  "",
+  "1. ПРИСУТСТВИЕ И КВОРУМ",
+  "Действующих мест Совета по опубликованному составу: "+activeSeats,
+  "Подтвердили участие члены Совета: "+presentCouncil.length,
+  "Кворум по п. 8 раздела VIII Положения: "+(quorum?"имеется":"не подтверждён"),
+  activeSeats>0&&!quorum&&presentCouncil.length<3
+   ?"Примечание: при присутствии менее трёх членов Совета возможность принятия решения подлежит отдельному рассмотрению по п. 9 раздела VIII Положения."
+   :activeSeats===0?"Примечание: в опубликованном составе не обнаружены действующие места Совета.":""
+ ];
+ if(attendees.length){
+  lines.push("Список приглашённых и отметки об участии:");
+  attendees.forEach(x=>lines.push("• "+personName(x.user_id)+" — "+councilStatusLabel(x.status)));
+ }else lines.push("Отметки об участии в системе отсутствуют.");
+ const agenda=Array.isArray(meeting.agenda)?meeting.agenda:[];
+ lines.push("","2. ПОВЕСТКА И РЕЗУЛЬТАТЫ ГОЛОСОВАНИЯ");
+ if(!agenda.length)lines.push("Повестка не заполнена.");
+ agenda.forEach((q,i)=>{
+  const agendaId=String(q?.id??i);
+  const title=typeof q==="string"?q:(q?.title||"Вопрос без названия");
+  const votes=councilVotes.filter(v=>v.meeting_id===meeting.id&&String(v.agenda_item_id)===agendaId);
+  const yes=votes.filter(v=>v.vote==="За").length;
+  const no=votes.filter(v=>v.vote==="Против").length;
+  const abstain=votes.filter(v=>v.vote==="Воздержался").length;
+  const total=yes+no+abstain;
+  const outcome=total===0?"Голосование не проводилось":yes>total/2?"Решение принято большинством голосов «За»":"Необходимое большинство голосов «За» не набрано; решение не принято";
+  lines.push("",(i+1)+". "+title,"   За: "+yes+" | Против: "+no+" | Воздержались: "+abstain+" | Всего голосов: "+total,"   Итог: "+outcome);
+  if(votes.length)votes.forEach(v=>lines.push("   • "+(v.voter_name||personName(v.user_id))+": "+v.vote));
+  else lines.push("   Голоса не поступили.");
+  const guests=councilGuestRequests.filter(g=>g.meeting_id===meeting.id&&String(g.agenda_item_id)===agendaId);
+  if(guests.length){
+   lines.push("   Приглашённые лица:");
+   guests.forEach(g=>{
+    const approvals=councilGuestApprovals.filter(a=>a.request_id===g.id);
+    lines.push("   • "+g.guest_name+" — "+councilStatusLabel(g.status)+"; согласий: "+approvals.filter(a=>a.decision==="approve").length+"; отказов: "+approvals.filter(a=>a.decision==="reject").length);
+    if(g.reason)lines.push("     Основание приглашения: "+g.reason);
+   });
+  }
+ });
+ lines.push("","3. ИТОГОВОЕ РЕШЕНИЕ",finalDecision||meeting.decision||"Итоговое решение не внесено.");
+ lines.push("","4. УТВЕРЖДЕНИЕ ГЛАВНЫМ МАСТЕРОМ",councilDecisionLabel(meeting.approval_status||"not_required"));
+ if(meeting.approval_note)lines.push("Отметка: "+meeting.approval_note);
+ lines.push("","5. СЛУЖЕБНАЯ ОТМЕТКА","Документ сформирован автоматически на основании сведений, сохранённых в электронной системе семьи «Мастера». При обнаружении неточностей протокол подлежит проверке уполномоченным лицом.");
+ return lines.filter((line)=>line!==null&&line!==undefined).join("\n");
+}
 function council(){
  const appointed=data.members.filter(m=>m.group==="Совет семьи"&&!m.vacant),vacant=data.members.filter(m=>m.group==="Совет семьи"&&m.vacant),my=adminUser?.id,member=["Председатель Совета","Член Совета"].includes(councilRole()),call=councilCanCall();
  const tabs=["Состав","Планируемые заседания","Голосования","Завершённые заседания"];let body="";
@@ -372,7 +437,7 @@ function council(){
  s+=guest.map(g=>{const ap=councilGuestApprovals.filter(x=>x.request_id===g.id),mineAp=ap.find(x=>x.council_user_id===my);let z="<p>Приглашённый: "+esc(g.guest_name)+" · "+esc(councilStatusLabel(g.status))+"</p>";if(g.guest_user_id===my&&g.status==="invited")z+="<button data-guest-response=\""+g.id+"\" data-response=\"accepted\">Принять</button> <button data-guest-response=\""+g.id+"\" data-response=\"declined\">Отклонить</button>";if(member&&g.status==="accepted"&&!mineAp)z+="<button data-guest-approval=\""+g.id+"\" data-decision=\"approve\">Согласен предоставить голос</button> <button data-guest-approval=\""+g.id+"\" data-decision=\"reject\">Отказать</button>";z+="<small>Согласий: "+ap.filter(x=>x.decision==="approve").length+" · Отказов: "+ap.filter(x=>x.decision==="reject").length+"</small>";return z;}).join("");return s+"</section>";}).join("")+(call&&["in_progress","voting"].includes(m.status)?"<form data-council-finish=\""+m.id+"\"><label>Итоговое решение<textarea name=\"decision\" required rows=\"3\"></textarea></label><label><input type=\"checkbox\" name=\"requires_approval\"> Требуется утверждение Главного Мастера</label><button>Завершить заседание</button></form>":"")+"</article>").join("")||"<div class=\"empty\">Открытых голосований нет.</div>";
  const mineInv=councilGuestRequests.filter(g=>g.guest_user_id===my&&g.status==="invited");if(mineInv.length)body="<h3>Приглашения на голосование</h3>"+mineInv.map(g=>"<article class=\"council-record\"><p>"+esc(g.reason)+"</p><button data-guest-response=\""+g.id+"\" data-response=\"accepted\">Принять</button> <button data-guest-response=\""+g.id+"\" data-response=\"declined\">Отклонить</button></article>").join("")+body;
  if(adminUser&&String(accountProfile?.game_rank||"").includes("[10]"))body+=councilMeetings.filter(m=>m.status==="pending_approval").map(m=>"<article class=\"council-record\"><b>На утверждение: "+esc(m.title)+"</b><p>"+esc(m.decision)+"</p><button data-council-approval=\""+m.id+"\" data-status=\"approved\">Утвердить</button><button data-council-approval=\""+m.id+"\" data-status=\"rejected\">Отклонить</button><button data-council-approval=\""+m.id+"\" data-status=\"suspended\">Приостановить</button></article>").join("");
- } else {body=councilMeetings.filter(m=>["completed","approved","rejected","vetoed","suspended","cancelled"].includes(m.status)).map(m=>"<article class=\"council-record\"><b>"+esc(m.title)+" · "+esc(m.status)+"</b><p>"+esc(m.scheduled_at)+"</p><p>"+esc(m.decision||"Решение не указано")+"</p><p>Утверждение: "+esc(m.approval_status||"Не требуется")+"</p></article>").join("")||"<div class=\"empty\">Архив пока пуст.</div>";}
+ } else {body=councilMeetings.filter(m=>["completed","approved","rejected","vetoed","suspended","cancelled"].includes(m.status)).map(m=>{const opened=expandedCouncilProtocolId===m.id;const minutes=m.minutes||"";return "<article class=\"council-record council-archive-record\"><div class=\"council-archive-head\"><b>"+esc(m.title)+"</b><span class=\"council-status\">"+esc(councilStatusLabel(m.status))+"</span></div><p>"+esc(m.scheduled_at?new Date(m.scheduled_at).toLocaleString("ru-RU"):"Дата не указана")+"</p><p><b>Итоговое решение:</b> "+esc(m.decision||"Не указано")+"</p><p><b>Утверждение:</b> "+esc(councilDecisionLabel(m.approval_status||"not_required"))+"</p>"+(minutes?"<details class=\"council-protocol\" "+(opened?"open":"")+"><summary>Открыть протокол заседания</summary><pre class=\"council-protocol-paper\">"+esc(minutes)+"</pre><button type=\"button\" data-council-protocol-download=\""+m.id+"\">Скачать протокол (.txt)</button></details>":"<p class=\"council-vote-hint\">Протокол не сформирован. Для завершённых после обновления заседаний он будет создаваться автоматически.</p>")+"</article>";}).join("")||"<div class=\"empty\">Архив пока пуст.</div>";}
  return "<h1>Совет Семьи</h1><p class=\"muted\">Заседания, повестка, голосования, приглашения и архив решений.</p>"+(councilNotice?"<p class=\"notice\">"+esc(councilNotice)+"</p>":"")+(adminUser?"<p class=\"muted\">Твой статус: "+esc(councilRole()||"участник семьи")+"</p>":"<p class=\"notice\">Войди в аккаунт для участия в работе Совета.</p>")+"<div class=\"council-tabs\">"+tabs.map(n=>"<button data-council-section=\""+n+"\" class=\""+(activeCouncilSection===n?"selected":"")+"\">"+n+"</button>").join("")+"</div><section class=\"council-content\">"+body+"</section>";
 }
 function regulations() {
@@ -555,8 +620,9 @@ function render() {
   root.querySelectorAll("[data-council-guest]").forEach(f=>f.addEventListener("submit",async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f).entries()),g=councilCandidates.find(x=>x.user_id===v.guest);if(!g)return;const r=await supabase.from("council_guest_requests").insert({meeting_id:f.dataset.councilGuest,agenda_item_id:f.dataset.agenda,guest_user_id:g.user_id,guest_name:g.nickname,reason:v.reason,invited_by:adminUser.id});if(r.error)councilNotice=r.error.message;else{await sendNotification(g.user_id,"Приглашение на голосование Совета","Тебя пригласили поучаствовать в обсуждении. Прими или отклони приглашение в разделе «Совет». Причина: "+v.reason,"info","council");councilNotice="Приглашение отправлено. Право голоса ещё не предоставлено.";}await refreshCouncilData();render();}));
   root.querySelectorAll("[data-guest-response]").forEach(b=>b.addEventListener("click",async()=>{const r=await supabase.from("council_guest_requests").update({status:b.dataset.response,responded_at:new Date().toISOString()}).eq("id",b.dataset.guestResponse).eq("guest_user_id",adminUser.id);councilNotice=r.error?.message||"Ответ на приглашение сохранён.";await refreshCouncilData();render();}));
   root.querySelectorAll("[data-guest-approval]").forEach(b=>b.addEventListener("click",async()=>{const r=await supabase.from("council_guest_approvals").upsert({request_id:b.dataset.guestApproval,council_user_id:adminUser.id,decision:b.dataset.decision},{onConflict:"request_id,council_user_id"});if(r.error)councilNotice=r.error.message;else{const req=councilGuestRequests.find(x=>x.id===b.dataset.guestApproval),meeting=councilMeetings.find(x=>x.id===req?.meeting_id),present=(meeting?.participant_ids||[]).filter(id=>councilIds().includes(id)),approvals=councilGuestApprovals.filter(x=>x.request_id===req.id),yes=approvals.filter(x=>x.decision==="approve").length+(b.dataset.decision==="approve"?1:0),no=approvals.some(x=>x.decision==="reject")||b.dataset.decision==="reject";if(no){await supabase.from("council_guest_requests").update({status:"rejected"}).eq("id",req.id);councilNotice="В праве голоса отказано.";}else if(present.length&&yes>=present.length){await supabase.from("council_guest_requests").update({status:"approved"}).eq("id",req.id);await sendNotification(req.guest_user_id,"Предоставлено право голоса","Совет согласовал право голоса по одному вопросу заседания.","success","council");councilNotice="Право голоса предоставлено только по этому вопросу.";}else councilNotice="Твоё согласие записано; ожидается согласие остальных присутствующих членов Совета.";}await refreshCouncilData();render();}));
-  root.querySelectorAll("[data-council-finish]").forEach(f=>f.addEventListener("submit",async e=>{e.preventDefault();const v=new FormData(f),decision=v.get("decision"),requires=v.has("requires_approval"),status=requires?"pending_approval":"completed";const r=await supabase.from("council_meetings").update({decision,minutes:decision,status,decision_requires_approval:requires,approval_status:requires?"pending":"not_required"}).eq("id",f.dataset.councilFinish);councilNotice=r.error?.message||(requires?"Решение направлено Главному Мастеру; до утверждения исполнять его нельзя.":"Заседание завершено и помещено в архив.");await refreshCouncilData();render();}));
-  root.querySelectorAll("[data-council-approval]").forEach(b=>b.addEventListener("click",async()=>{const r=await supabase.from("council_meetings").update({status:b.dataset.status,approval_status:b.dataset.status,approval_note:"Решение рассмотрено Главным Мастером."}).eq("id",b.dataset.councilApproval);councilNotice=r.error?.message||"Решение обновлено.";await refreshCouncilData();render();}));
+  root.querySelectorAll("[data-council-finish]").forEach(f=>f.addEventListener("submit",async e=>{e.preventDefault();const v=new FormData(f),decision=String(v.get("decision")||"").trim(),requires=v.has("requires_approval"),status=requires?"pending_approval":"completed",meeting=councilMeetings.find(x=>x.id===f.dataset.councilFinish);if(!meeting||!decision){councilNotice="Не удалось сформировать протокол: заседание или итоговое решение не найдены.";render();return;}const approvalStatus=requires?"pending":"not_required";const minutes=councilBuildMinutes({...meeting,decision,approval_status:approvalStatus},decision);const r=await supabase.from("council_meetings").update({decision,minutes,status,decision_requires_approval:requires,approval_status:approvalStatus,updated_at:new Date().toISOString()}).eq("id",f.dataset.councilFinish).in("status",["in_progress","voting"]).select("id,minutes,status").maybeSingle();councilNotice=r.error?"Не удалось сохранить заседание и протокол: "+r.error.message:!r.data?"Заседание не изменено: оно уже завершено или его статус изменился.":"Протокол сформирован и сохранён. "+(requires?"Решение направлено Главному Мастеру; до утверждения исполнять его нельзя.":"Заседание завершено и помещено в архив.");await refreshCouncilData();activeCouncilSection="Завершённые заседания";expandedCouncilProtocolId=meeting.id;render();}));
+  root.querySelectorAll("[data-council-protocol-download]").forEach(b=>b.addEventListener("click",()=>{const meeting=councilMeetings.find(x=>x.id===b.dataset.councilProtocolDownload);if(!meeting?.minutes){councilNotice="Текст протокола не найден.";render();return;}const blob=new Blob(["\uFEFF"+meeting.minutes],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="Протокол_Совета_"+(meeting.scheduled_at?new Date(meeting.scheduled_at).toISOString().slice(0,10):"заседание")+".txt";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);}));
+   root.querySelectorAll("[data-council-approval]").forEach(b=>b.addEventListener("click",async()=>{const r=await supabase.from("council_meetings").update({status:b.dataset.status,approval_status:b.dataset.status,approval_note:"Решение рассмотрено Главным Мастером."}).eq("id",b.dataset.councilApproval);councilNotice=r.error?.message||"Решение обновлено.";await refreshCouncilData();render();}));
   root.querySelectorAll("[data-group]").forEach(button => button.addEventListener("click", () => {
     activeLeadershipGroup = button.dataset.group;
     render();
