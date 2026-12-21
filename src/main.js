@@ -637,6 +637,10 @@ function render() {
     const amount=values.amount===""?null:Number(values.amount);
     const expires=values.expires_at?new Date(values.expires_at).toISOString():null;
     const payload={target_user_id:form.dataset.targetUserId||null,target_nickname:targetNickname,sanction_type:values.sanction_type,rule_reference:String(values.rule_reference||"").trim(),reason,details:String(values.details||"").trim(),amount,from_rank:String(values.from_rank||"").trim(),to_rank:String(values.to_rank||"").trim(),expires_at:expires,status:"Действует",issued_by:adminUser.id,issued_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
+    if(payload.sanction_type==="Предупреждение"){
+      const existingWarnings=disciplinaryActions.filter(a=>a.sanction_type==="Предупреждение"&&a.status==="Действует"&&((payload.target_user_id&&a.target_user_id===payload.target_user_id)||(!payload.target_user_id&&!a.target_user_id&&String(a.target_nickname||"").toLowerCase()===targetNickname.toLowerCase()))).length;
+      if(existingWarnings>=3){disciplineNotice="У участника уже 3/3 активных предупреждения. Сначала необходимо рассмотреть вопрос о понижении либо снять одно из предупреждений.";render();return;}
+    }
     const result=await supabase.from("family_disciplinary_actions").insert(payload).select().single();
     if(result.error)disciplineNotice="Не удалось зарегистрировать взыскание: "+result.error.message;
     else{disciplineNotice="Взыскание зарегистрировано и добавлено в личное дело.";if(payload.target_user_id)await sendNotification(payload.target_user_id,"Взыскание внесено в личное дело",payload.sanction_type+" · "+payload.reason,"warning","profile");}
