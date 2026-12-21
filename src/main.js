@@ -53,6 +53,11 @@ function home() {
         <div><strong>${data.decrees.length}</strong><span>указов</span></div>
       </div>
     </section>
+    <section class="new-year-banner">
+      <div class="ny-garland">✦　❄　✧　❄　✦　❄　✧</div>
+      <div class="ny-copy"><span>❄ ЗИМНИЙ СЕЗОН · 2026/2027 ❄</span><b>С наступающим Новым годом!</b><small>Пусть новый год принесёт семье «Мастера» новые победы и достижения.</small></div>
+      <div class="ny-tree" aria-hidden="true">🎄</div>
+    </section>
     <section class="honor-board">
       <details class="honor-board-toggle">
         <summary class="honor-board-head">
