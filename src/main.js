@@ -1,4 +1,6 @@
 import "./style.css";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+const supabase = createClient("https://wofhtpfonynjaplbbgma.supabase.co", "sb_publishable_AR7URj7C6nIK7EZoIiaoeQ_cns_mgap");
 
 const root = document.querySelector("#root");
 const tg = window.Telegram?.WebApp;
@@ -22,6 +24,12 @@ let activeLeadershipGroup = "Все";
 let activeRosterSection = "Члены семьи";
 let selectedMember = null;
 let selectedFamilyMember = null;
+let applicationPanelOpen = false;
+let adminPanelOpen = false;
+let adminUser = null;
+let adminApplications = [];
+let applicationNotice = "";
+let adminNotice = "";
 let activeCouncilSection = "Состав";
 let data = { members: [], decrees: [] };
 let loadError = false;
@@ -184,7 +192,7 @@ function members() {
           </div>
         </article>`).join("") + '</div>'
     : '<div class="empty"><b>Пока нет опубликованных карточек</b><p>Подай заявку через Telegram. После проверки руководством одобренная карточка появится здесь.</p></div>') +
-    '<a class="apply-button" href="https://t.me/Yarik0252" target="_blank" rel="noopener noreferrer">Подать заявку на личную карточку ↗</a>';
+    '<button class="apply-button" type="button" data-open-application>Подать заявку на вступление</button>' + (applicationPanelOpen ? applicationForm() : "") + adminPanel();
 
   const sections = groups.map(group => {
     if (activeLeadershipGroup !== "Все" && activeLeadershipGroup !== group.key) return "";
@@ -219,6 +227,24 @@ function members() {
     ${activeRosterSection === "Члены семьи" ? familyContent : leadershipContent}`;
 }
 
+function applicationForm() {
+  return '<section class="application-panel"><div class="application-panel-head"><div><small>СЕМЬЯ «МАСТЕРА»</small><h2>Заявка на вступление</h2></div><button type="button" class="panel-close" data-close-application>×</button></div><p>Заполни форму. Заявка поступит руководству семьи на рассмотрение.</p><form id="family-application-form" class="family-form"><label>Игровой никнейм<input name="nickname" minlength="2" maxlength="40" required placeholder="Например, Ярик Мастер"></label><label>Текущий ранг<input name="game_rank" maxlength="30" required placeholder="Например, 6"></label><label>Telegram<input name="telegram" maxlength="80" required placeholder="@username"></label><label>Дополнительная информация<textarea name="message" maxlength="1000" rows="3" placeholder="Необязательно"></textarea></label><button class="apply-button" type="submit">Отправить заявку</button><p class="form-notice">' + esc(applicationNotice) + '</p></form></section>';
+}
+function adminPanel() {
+  if (!adminUser) return '<section class="admin-panel"><button class="admin-panel-toggle" type="button" data-admin-toggle><span>⚙ Панель руководства</span><span>' + (adminPanelOpen ? "−" : "+") + '</span></button>' + (adminPanelOpen ? '<div class="admin-auth"><h2>Вход для руководства</h2><p>Доступ предоставляется только заранее назначенным администраторам.</p><form id="admin-login-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="apply-button" type="submit">Войти</button></form><details class="admin-signup"><summary>Первичная регистрация аккаунта руководителя</summary><p>Создай аккаунт на свою почту. После подтверждения адреса сообщи мне email — я добавлю его в список администраторов.</p><form id="admin-signup-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="secondary-button" type="submit">Создать аккаунт</button></form></details><p class="form-notice">' + esc(adminNotice) + '</p></div>' : "") + '</section>';
+  return '<section class="admin-panel"><div class="admin-panel-head"><div><small>ЗАКРЫТЫЙ РАЗДЕЛ</small><h2>Заявки семьи</h2><p>' + esc(adminUser.email || "") + '</p></div><button class="secondary-button" type="button" data-admin-signout>Выйти</button></div><div class="admin-applications">' + (adminApplications.length ? adminApplications.map(app => '<article class="admin-application"><div class="admin-application-top"><b>' + esc(app.nickname) + '</b><span class="application-status">' + esc(app.status) + '</span></div><p>Ранг: ' + esc(app.game_rank) + ' · Telegram: ' + esc(app.telegram) + '</p><p>' + esc(app.message || "") + '</p><small>' + new Date(app.created_at).toLocaleString("ru-RU") + '</small>' + (app.status === "На рассмотрении" ? '<label>Комментарий к решению<textarea data-decision-note="' + app.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-review="' + app.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-review="' + app.id + '" data-status="Отклонена">Отклонить</button></div>' : "") + '</article>').join("") : '<div class="empty">Новых заявок пока нет.</div>') + '</div><button class="secondary-button" type="button" data-refresh-applications>Обновить список</button></section>';
+}
+async function refreshApprovedMembers() {
+  const result = await supabase.from("applications").select("id,nickname,game_rank,telegram,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
+  if (result.error) return;
+  const saved = (data.familyMembers || []).filter(person => !String(person.requestId || "").startsWith("supabase-"));
+  data.familyMembers = saved.concat((result.data || []).map(app => ({ requestId: "supabase-" + app.id, nickname: app.nickname, rank: app.game_rank, position: "Член семьи", telegram: app.telegram, status: "Действующий" })));
+}
+async function refreshAdminApplications() {
+  const result = await supabase.from("applications").select("*").order("created_at", { ascending: false });
+  if (result.error) { adminNotice = "Нет доступа: аккаунт ещё не назначен администратором."; adminApplications = []; } else { adminApplications = result.data || []; adminNotice = ""; }
+  render();
+}
 function decrees() {
   return '<h1>Указы семьи</h1>' + (data.decrees.length
     ? '<div class="cards">' + data.decrees.slice().sort((a,b) => b.number-a.number).map(d => `
@@ -328,6 +354,15 @@ function render() {
     homeSection = "overview";
     render();
   });
+  root.querySelector("[data-open-application]")?.addEventListener("click", () => { applicationPanelOpen = true; applicationNotice = ""; render(); });
+  root.querySelector("[data-close-application]")?.addEventListener("click", () => { applicationPanelOpen = false; render(); });
+  root.querySelector("#family-application-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const button = event.currentTarget.querySelector("button[type=submit]"); button.disabled = true; button.textContent = "Отправляем…"; const result = await supabase.from("applications").insert({ nickname: values.nickname.trim(), game_rank: values.game_rank.trim(), telegram: values.telegram.trim(), message: values.message.trim() }); applicationNotice = result.error ? "Не удалось отправить заявку. Проверь данные и попробуй ещё раз." : "Заявка отправлена! Руководство рассмотрит её."; render(); });
+  root.querySelector("[data-admin-toggle]")?.addEventListener("click", () => { adminPanelOpen = !adminPanelOpen; render(); });
+  root.querySelector("#admin-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email, password: values.password }); if (result.error) { adminNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await refreshAdminApplications(); });
+  root.querySelector("#admin-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email, password: values.password }); adminNotice = result.error ? "Не удалось создать аккаунт: " + result.error.message : "Аккаунт создан. Подтверди почту, затем сообщи мне email для выдачи доступа."; render(); });
+  root.querySelector("[data-admin-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; adminApplications = []; render(); });
+  root.querySelector("[data-refresh-applications]")?.addEventListener("click", refreshAdminApplications);
+  root.querySelectorAll("[data-review]").forEach(button => button.addEventListener("click", async () => { const id = button.dataset.review; const note = root.querySelector('[data-decision-note="' + id + '"]')?.value || ""; const result = await supabase.from("applications").update({ status: button.dataset.status, decision_note: note, reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", id); if (result.error) adminNotice = "Не удалось сохранить решение."; else await refreshApprovedMembers(); await refreshAdminApplications(); }));
   root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
     active = button.dataset.tab;
     render();
@@ -337,5 +372,5 @@ function render() {
 render();
 fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
-  .then(json => { data = { ...data, ...json }; render(); })
+  .then(async json => { data = { ...data, ...json }; await refreshApprovedMembers(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; render(); })
   .catch(() => { loadError = true; render(); });
