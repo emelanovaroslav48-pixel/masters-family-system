@@ -548,3 +548,18 @@ html[data-theme="winter"] .account-kicker{color:#a7d2d7}
 .rank-admin-queue .admin-actions button{flex:1;min-width:120px}
 .rank-admin-queue label{display:block;margin-top:12px;font-size:11px;color:#547988}
 .rank-admin-queue textarea{width:100%;margin-top:6px;padding:10px;border:1px solid #dce8ed;border-radius:10px;font:inherit;resize:vertical}
+
+/* Критерии повышения по официальной системе семьи */
+.rank-stage-label{padding:12px 14px;border-radius:12px;background:#f0fafc;color:#287b96;font-weight:800;margin-bottom:14px}
+.rank-checklist,.rank-alternative{padding:14px;margin:12px 0;border:1px solid #dcecf0;border-radius:13px;background:#fbfeff}
+.rank-checklist>b,.rank-alternative>b{display:block;color:#2d687d;font-size:13px;margin-bottom:9px}
+.rank-check{display:flex!important;align-items:flex-start;gap:10px;padding:9px 0;margin:0!important;color:#496b78;font-size:13px;line-height:1.45}
+.rank-check input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#3199b7}
+.rank-alternative{border-color:#d8c8ed;background:#fcf9ff}
+.rank-alternative>b{color:#8752b0}
+.rank-bonus{border-color:#e7d49e;background:#fffdf6}
+.rank-bonus>b{color:#9a7629}
+.rank-criteria-summary{padding:12px;margin:12px 0;border-radius:12px;background:#f5fafb;border:1px solid #e0edf0}
+.rank-criteria-summary>b{font-size:12px;color:#36788e}
+.rank-criteria-summary ul{padding-left:20px;margin:8px 0;color:#526f7a;font-size:12px}
+.rank-criteria-summary p{margin:7px 0;color:#526f7a;font-size:12px;line-height:1.5;white-space:pre-wrap}
