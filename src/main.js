@@ -152,7 +152,7 @@ function structure() {
     '<section class="org-special"><h3>Специализированные должности</h3><p>Отдельное функциональное направление, не входящее в Старший Состав.</p><div class="org-special-grid">' + special + '</div></section>' +
     '<p class="org-note">Схема отражает утверждённые должности и ранги. Персональные назначения отображаются по актуальному составу.</p></section>';
 }
-function disciplineRank(){const n=Number(String(accountProfile?.game_rank||"").replace(/[^0-9.]/g,""));return Number.isFinite(n)?n:0;}
+function disciplineRank(){const approved=myApplications.find(x=>x.status==="Одобрена");const source=approved?.game_rank||accountProfile?.game_rank||"";const n=Number(String(source).replace(/[^0-9.]/g,""));return Number.isFinite(n)?n:0;}
 function canIssueDiscipline(){return !!adminUser&&(isFamilyAdmin||disciplineRank()>=7);}
 function canReviewDiscipline(){return !!adminUser&&(isFamilyAdmin||disciplineRank()>=9);}
 async function refreshDisciplineData(){
@@ -283,7 +283,7 @@ async function loadMemberAccount() {
   if (!adminUser) return;
   const [profileResult, applicationResult, adminResult] = await Promise.all([
     supabase.from("member_profiles").select("user_id,nickname,telegram,game_rank").eq("user_id", adminUser.id).maybeSingle(),
-    supabase.from("applications").select("id,status,decision_note,created_at").eq("user_id", adminUser.id).order("created_at", { ascending: false }),
+    supabase.from("applications").select("id,status,game_rank,decision_note,created_at").eq("user_id", adminUser.id).order("created_at", { ascending: false }),
     supabase.from("family_admins").select("user_id").eq("user_id", adminUser.id).maybeSingle()
   ]);
   // The member profile is the source of truth: manual leadership rank changes update it directly.
