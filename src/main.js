@@ -41,6 +41,9 @@ let rankNotice = "";
 let activeRankSection = "Подать заявку";
 let selectedRankTarget = 2;
 let activeAdminSection = "Заявки на регистрацию";
+let notifications = [];
+let adminActionLogs = [];
+let notificationNotice = "";
 let data = { members: [], decrees: [] };
 let loadError = false;
 
@@ -241,7 +244,7 @@ function applicationForm() {
 }
 function adminPanel() {
   if (!adminUser) return '<section class="admin-panel"><button class="admin-panel-toggle" type="button" data-admin-toggle><span>⚙ Панель руководства</span><span>' + (adminPanelOpen ? "−" : "+") + '</span></button>' + (adminPanelOpen ? '<div class="admin-auth"><h2>Вход для руководства</h2><p>Доступ предоставляется только заранее назначенным администраторам.</p><form id="admin-login-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="apply-button" type="submit">Войти</button></form><details class="admin-signup"><summary>Первичная регистрация аккаунта руководителя</summary><p>Создай аккаунт на свою почту. После подтверждения адреса сообщи мне email — я добавлю его в список администраторов.</p><form id="admin-signup-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="secondary-button" type="submit">Создать аккаунт</button></form></details><p class="form-notice">' + esc(adminNotice) + '</p></div>' : "") + '</section>';
-  const adminTabs = ["Заявки на регистрацию", "Заявки на повышение", "Изменение ранга"];
+  const adminTabs = ["Заявки на регистрацию", "Заявки на повышение", "Изменение ранга", "Журнал действий"];
   const adminMembers = (data.familyMembers || []).filter(person => person.authUserId);
   const adminManualForm = '<section class="rank-admin-queue"><h2>Изменение ранга участника</h2><p class="muted">Выбери участника и установи ему новый ранг.</p><form id="manual-rank-form" class="family-form"><label>Участник<select name="user_id" required><option value="">Выбери участника</option>' + adminMembers.map(person => '<option value="' + esc(person.authUserId) + '" data-nickname="' + esc(person.nickname) + '" data-rank="' + esc(person.rank || "") + '">' + esc(person.nickname) + ' — ' + esc(rankDisplay(person.rank || "")) + '</option>').join("") + '</select></label><label>Новый ранг<select name="requested_rank" required><option value="">Выбери ранг</option>' + ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]","[9.5]","[10]"].map(rank => '<option value="' + rank + '">' + esc(rankDisplay(rank)) + '</option>').join("") + '</select></label><label>Основание<textarea name="reason" minlength="10" maxlength="1000" required rows="3"></textarea></label><button class="apply-button" type="submit">Сохранить новый ранг</button></form></section>';
   const rankQueue = rankRequests.filter(r => r.status === "На рассмотрении");
@@ -249,7 +252,8 @@ function adminPanel() {
   let adminContent = "";
   if (activeAdminSection === "Заявки на регистрацию") adminContent = '<div class="admin-applications">' + (adminApplications.filter(app => app.status === "На рассмотрении").length ? adminApplications.filter(app => app.status === "На рассмотрении").map(app => '<article class="admin-application"><div class="admin-application-top"><b>' + esc(app.nickname) + '</b><span class="application-status">' + esc(app.status) + '</span></div><p>Заявленный ранг: ' + esc(rankDisplay(app.game_rank)) + '</p><p>' + esc(app.message || "") + '</p><small>' + new Date(app.created_at).toLocaleString("ru-RU") + '</small><label>Комментарий<textarea data-decision-note="' + app.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-review="' + app.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-review="' + app.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Новых заявок на регистрацию нет.</div>') + '</div><button class="secondary-button" type="button" data-refresh-applications>Обновить список</button>';
   else if (activeAdminSection === "Заявки на повышение") adminContent = adminRankQueue;
-  else adminContent = adminManualForm;
+  else if (activeAdminSection === "Изменение ранга") adminContent = adminManualForm;
+  else adminContent = '<section class="admin-audit"><div class="notifications-toolbar"><b>Последние действия руководства</b><button type="button" class="secondary-button" data-refresh-audit>Обновить журнал</button></div>' + (adminActionLogs.length ? adminActionLogs.map(log => '<article class="audit-card"><div class="audit-card-top"><b>' + esc(log.action) + '</b><small>' + new Date(log.created_at).toLocaleString("ru-RU") + '</small></div><p><strong>Кто:</strong> ' + esc(log.actor_email || "Руководство") + '</p><p><strong>Участник:</strong> ' + esc(log.target_nickname || "—") + '</p>' + (log.details?.reason ? '<p><strong>Основание:</strong> ' + esc(log.details.reason) + '</p>' : '') + (log.details?.from_rank || log.details?.to_rank ? '<p><strong>Изменение:</strong> ' + esc(log.details.from_rank || "—") + ' → ' + esc(log.details.to_rank || "—") + '</p>' : '') + '</article>').join("") : '<div class="empty">Записей пока нет.</div>') + '</section>';
   return '<section class="admin-panel"><div class="admin-panel-head"><div><small>ЗАКРЫТЫЙ РАЗДЕЛ</small><h2>Инструменты руководства</h2><p>' + esc(adminUser.email || "") + '</p><p class="form-notice">' + esc(adminNotice || rankNotice) + '</p></div></div><div class="council-tabs admin-tools-tabs">' + adminTabs.map(name => '<button type="button" data-admin-section="' + name + '" class="' + (activeAdminSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div>' + adminContent + '</section>';
 }
 async function loadMemberAccount() {
@@ -265,6 +269,7 @@ async function loadMemberAccount() {
   myApplications = applicationResult.data || [];
   isFamilyAdmin = !!adminResult.data;
   await refreshRankRequests();
+  await refreshNotifications();
 }
 async function refreshApprovedMembers() {
   const result = await supabase.from("applications").select("id,user_id,nickname,game_rank,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
@@ -296,6 +301,39 @@ async function refreshAdminApplications() {
   const result = await supabase.from("applications").select("*").order("created_at", { ascending: false });
   if (result.error) { adminNotice = "Нет доступа: аккаунт ещё не назначен администратором."; adminApplications = []; } else { adminApplications = result.data || []; adminNotice = ""; }
   render();
+}
+async function refreshNotifications() {
+  if (!adminUser) { notifications = []; return; }
+  const result = await supabase.from("notifications").select("*").eq("user_id", adminUser.id).order("created_at", { ascending: false }).limit(100);
+  if (result.error) { notificationNotice = "Не удалось загрузить уведомления: " + result.error.message; return; }
+  notifications = result.data || [];
+  notificationNotice = "";
+}
+async function refreshAdminActionLogs() {
+  if (!isFamilyAdmin) { adminActionLogs = []; return; }
+  const result = await supabase.from("admin_action_logs").select("*").order("created_at", { ascending: false }).limit(200);
+  if (result.error) { adminNotice = "Не удалось загрузить журнал: " + result.error.message; return; }
+  adminActionLogs = result.data || [];
+}
+async function sendNotification(userId, title, body, kind = "info", href = "profile") {
+  if (!userId || !adminUser) return null;
+  const result = await supabase.from("notifications").insert({ user_id: userId, title, body, kind, href });
+  return result;
+}
+async function writeAdminLog(action, targetUserId, targetNickname, details = {}) {
+  if (!adminUser || !isFamilyAdmin) return null;
+  return await supabase.from("admin_action_logs").insert({
+    actor_id: adminUser.id, actor_email: adminUser.email || "",
+    action, target_user_id: targetUserId || null, target_nickname: targetNickname || "", details
+  });
+}
+function notificationsPage() {
+  if (!adminUser) return '<h1>Уведомления</h1><p class="muted">Войди в личный кабинет, чтобы просматривать уведомления.</p>' + accountAuth();
+  const unread = notifications.filter(item => !item.is_read).length;
+  return '<h1>Центр уведомлений</h1><p class="muted">Здесь собраны решения руководства и важные события твоего аккаунта.</p>' +
+    '<div class="notifications-toolbar"><span>' + (unread ? 'Непрочитанных: ' + unread : 'Все уведомления прочитаны') + '</span><button type="button" class="secondary-button" data-read-all ' + (unread ? '' : 'disabled') + '>Прочитать все</button><button type="button" class="secondary-button" data-refresh-notifications>Обновить</button></div>' +
+    '<p class="form-notice">' + esc(notificationNotice) + '</p>' +
+    (notifications.length ? '<div class="notification-list">' + notifications.map(item => '<article class="notification-card ' + (item.is_read ? 'is-read' : 'is-unread') + '"><div class="notification-card-top"><b>' + esc(item.title) + '</b><small>' + new Date(item.created_at).toLocaleString("ru-RU") + '</small></div><p>' + esc(item.body) + '</p><div class="notification-card-actions">' + (!item.is_read ? '<button type="button" data-read-notification="' + item.id + '">Отметить прочитанным</button>' : '<span>Прочитано</span>') + '</div></article>').join('') + '</div>' : '<div class="empty"><b>Пока уведомлений нет</b><p>Здесь появятся сообщения об одобрении заявок, повышениях и решениях руководства.</p></div>');
 }
 function decrees() {
   return '<h1>Указы семьи</h1>' + (data.decrees.length
@@ -459,16 +497,17 @@ function profilePage() {
 function adminPage() { return isFamilyAdmin ? '<h1>Панель руководства</h1>' + adminPanel() : '<h1>Панель руководства</h1><div class="empty">Этот раздел доступен только руководству семьи.</div>'; }
 
 function render() {
-  const pages = { home, members, council, decrees, documents: documentsPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem };
+  const pages = { home, members, council, decrees, documents: documentsPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage };
   root.innerHTML = `
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
-      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions"><button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
+      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions">${adminUser ? '<button class="notification-bell" type="button" data-notifications-open aria-label="Центр уведомлений">♧' + (notifications.some(n => !n.is_read) ? '<i>' + notifications.filter(n => !n.is_read).length + '</i>' : '') + '</button>' : ""}<button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
       ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button>${isFamilyAdmin ? '<button data-menu-page="admin"><span>⚙</span><span><b>Инструменты руководства</b><small>Заявки и управление составом</small></span></button>' : ""}</section></div>` : ""}
       <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
+  root.querySelector("[data-notifications-open]")?.addEventListener("click", async () => { active = "notifications"; await refreshNotifications(); render(); });
   root.querySelector("[data-menu-toggle]")?.addEventListener("click", () => { menuOpen = !menuOpen; render(); });
   root.querySelector("[data-menu-close]")?.addEventListener("click", () => { menuOpen = false; render(); });
   root.querySelector("[data-menu-backdrop]")?.addEventListener("click", event => { if (event.target === event.currentTarget) { menuOpen = false; render(); } });
@@ -554,10 +593,28 @@ function render() {
   root.querySelector("#admin-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email, password: values.password }); if (result.error) { adminNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await refreshAdminApplications(); });
   root.querySelector("#admin-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email, password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); adminNotice = result.error ? "Не удалось создать аккаунт: " + result.error.message : "Аккаунт создан. Подтверди почту, затем сообщи мне email для выдачи доступа."; render(); });
   root.querySelector("[data-refresh-applications]")?.addEventListener("click", refreshAdminApplications);
-  root.querySelectorAll("[data-review]").forEach(button => button.addEventListener("click", async () => { const id = button.dataset.review; const note = root.querySelector('[data-decision-note="' + id + '"]')?.value || ""; const result = await supabase.from("applications").update({ status: button.dataset.status, decision_note: note, reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", id); if (result.error) adminNotice = "Не удалось сохранить решение."; else await refreshApprovedMembers(); await refreshAdminApplications(); }));
+  root.querySelectorAll("[data-review]").forEach(button => button.addEventListener("click", async () => {
+    const id = button.dataset.review;
+    const note = root.querySelector('[data-decision-note="' + id + '"]')?.value || "";
+    const app = adminApplications.find(item => item.id === id);
+    const result = await supabase.from("applications").update({ status: button.dataset.status, decision_note: note, reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", id);
+    if (result.error) adminNotice = "Не удалось сохранить решение.";
+    else {
+      const approved = button.dataset.status === "Одобрена";
+      if (app?.user_id) await sendNotification(app.user_id, approved ? "Заявка на вступление одобрена" : "Заявка на вступление отклонена", approved ? "Руководство одобрило твою заявку. Добро пожаловать в семью «Мастера»!" : (note || "Руководство отклонило заявку. Обратись к руководству за подробностями."), approved ? "success" : "warning", "profile");
+      await writeAdminLog(approved ? "Одобрение заявки на вступление" : "Отклонение заявки на вступление", app?.user_id, app?.nickname, { reason: note });
+      await refreshApprovedMembers();
+      await refreshAdminActionLogs();
+    }
+    await refreshAdminApplications();
+  }));
   root.querySelectorAll("[data-rank-section]").forEach(button => button.addEventListener("click", () => { activeRankSection = button.dataset.rankSection; render(); }));
   root.querySelector("#rank-target-select")?.addEventListener("change", event => { selectedRankTarget = Number(event.currentTarget.value); rankNotice = ""; render(); });
-  root.querySelectorAll("[data-admin-section]").forEach(button => button.addEventListener("click", () => { activeAdminSection = button.dataset.adminSection; render(); }));
+  root.querySelectorAll("[data-admin-section]").forEach(button => button.addEventListener("click", async () => { activeAdminSection = button.dataset.adminSection; if (activeAdminSection === "Журнал действий") await refreshAdminActionLogs(); render(); }));
+  root.querySelector("[data-refresh-audit]")?.addEventListener("click", async () => { await refreshAdminActionLogs(); render(); });
+  root.querySelector("[data-refresh-notifications]")?.addEventListener("click", async () => { await refreshNotifications(); render(); });
+  root.querySelectorAll("[data-read-notification]").forEach(button => button.addEventListener("click", async () => { const result = await supabase.from("notifications").update({ is_read: true }).eq("id", button.dataset.readNotification).eq("user_id", adminUser.id); if (result.error) notificationNotice = "Не удалось отметить уведомление."; await refreshNotifications(); render(); }));
+  root.querySelector("[data-read-all]")?.addEventListener("click", async () => { const result = await supabase.from("notifications").update({ is_read: true }).eq("user_id", adminUser.id).eq("is_read", false); if (result.error) notificationNotice = "Не удалось обновить уведомления."; await refreshNotifications(); render(); });
   root.querySelector("#rank-request-form")?.addEventListener("submit", async event => {
     event.preventDefault();
     if (!adminUser || !accountProfile?.nickname || !accountProfile?.game_rank || (!isFamilyAdmin && !myApplications.some(app => app.status === "Одобрена"))) { rankNotice = "Повышение доступно только действующим членам семьи."; render(); return; }
@@ -618,6 +675,9 @@ function render() {
     const historyInsert = await supabase.from("rank_requests").insert({ user_id: userId, nickname, current_rank: currentRank, requested_rank: requestedRank, reason, status: "Одобрена", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id, criteria: { leadership_decision: true } });
     if (historyInsert.error) rankNotice = "Ранг обновлён, но не удалось записать историю: " + historyInsert.error.message;
     else rankNotice = "Ранг участника успешно назначен решением руководства.";
+    await sendNotification(userId, "Изменён игровой ранг", "Руководство изменило твой ранг: " + rankDisplay(currentRank) + " → " + rankDisplay(requestedRank) + ". Основание: " + reason, "rank", "profile");
+    await writeAdminLog("Ручное изменение ранга", userId, nickname, { from_rank: currentRank, to_rank: requestedRank, reason });
+    await refreshAdminActionLogs();
     await refreshApprovedMembers();
     await refreshRankRequests();
     render();
@@ -638,7 +698,13 @@ function render() {
     }
     const result = await supabase.from("rank_requests").update({ status: button.dataset.status, admin_note: note, reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", id);
     if (result.error) rankNotice = "Не удалось сохранить решение: " + result.error.message;
-    else rankNotice = button.dataset.status === "Одобрена" ? "Повышение одобрено. Ранг участника обновлён." : "Заявка отклонена.";
+    else {
+      const approved = button.dataset.status === "Одобрена";
+      rankNotice = approved ? "Повышение одобрено. Ранг участника обновлён." : "Заявка отклонена.";
+      await sendNotification(request.user_id, approved ? "Повышение одобрено" : "Заявка на повышение отклонена", approved ? "Руководство одобрило повышение до " + rankDisplay(request.requested_rank) + "." : (note || "Руководство отклонило заявку на повышение."), approved ? "success" : "warning", "profile");
+      await writeAdminLog(approved ? "Одобрение повышения" : "Отклонение заявки на повышение", request.user_id, request.nickname, { from_rank: request.current_rank, to_rank: request.requested_rank, reason: note || request.reason });
+      await refreshAdminActionLogs();
+    }
     await refreshRankRequests();
     await refreshApprovedMembers();
     if (adminUser) await loadMemberAccount();
