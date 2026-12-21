@@ -26,7 +26,12 @@ let selectedMember = null;
 let selectedFamilyMember = null;
 let applicationPanelOpen = false;
 let adminPanelOpen = false;
+let menuOpen = false;
 let adminUser = null;
+let memberProfile = null;
+let myApplications = [];
+let memberAuthNotice = "";
+let memberProfileNotice = "";
 let adminApplications = [];
 let applicationNotice = "";
 let adminNotice = "";
@@ -191,8 +196,7 @@ function members() {
             <p>${esc(m.status || "Действующий")}${m.telegram && m.telegram !== "Не указан" ? " · " + esc(m.telegram) : ""}</p>
           </div>
         </article>`).join("") + '</div>'
-    : '<div class="empty"><b>Пока нет опубликованных карточек</b><p>Отправь заявку через форму ниже. После одобрения руководством карточка появится здесь.</p></div>') +
-    '<button class="apply-button" type="button" data-open-application>Подать заявку на вступление</button>' + (applicationPanelOpen ? applicationForm() : "") + adminPanel();
+    : '<div class="empty"><b>Пока нет опубликованных карточек</b><p>Одобренные карточки участников будут отображаться здесь.</p></div>');
 
   const sections = groups.map(group => {
     if (activeLeadershipGroup !== "Все" && activeLeadershipGroup !== group.key) return "";
@@ -234,11 +238,20 @@ function adminPanel() {
   if (!adminUser) return '<section class="admin-panel"><button class="admin-panel-toggle" type="button" data-admin-toggle><span>⚙ Панель руководства</span><span>' + (adminPanelOpen ? "−" : "+") + '</span></button>' + (adminPanelOpen ? '<div class="admin-auth"><h2>Вход для руководства</h2><p>Доступ предоставляется только заранее назначенным администраторам.</p><form id="admin-login-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="apply-button" type="submit">Войти</button></form><details class="admin-signup"><summary>Первичная регистрация аккаунта руководителя</summary><p>Создай аккаунт на свою почту. После подтверждения адреса сообщи мне email — я добавлю его в список администраторов.</p><form id="admin-signup-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="secondary-button" type="submit">Создать аккаунт</button></form></details><p class="form-notice">' + esc(adminNotice) + '</p></div>' : "") + '</section>';
   return '<section class="admin-panel"><div class="admin-panel-head"><div><small>ЗАКРЫТЫЙ РАЗДЕЛ</small><h2>Заявки семьи</h2><p>' + esc(adminUser.email || "") + '</p><p class="form-notice">' + esc(adminNotice) + '</p></div><button class="secondary-button" type="button" data-admin-signout>Выйти</button></div><div class="admin-applications">' + (adminApplications.length ? adminApplications.map(app => '<article class="admin-application"><div class="admin-application-top"><b>' + esc(app.nickname) + '</b><span class="application-status">' + esc(app.status) + '</span></div><p>Ранг: ' + esc(app.game_rank) + ' · Telegram: ' + esc(app.telegram) + '</p><p>' + esc(app.message || "") + '</p><small>' + new Date(app.created_at).toLocaleString("ru-RU") + '</small>' + (app.status === "На рассмотрении" ? '<label>Комментарий к решению<textarea data-decision-note="' + app.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-review="' + app.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-review="' + app.id + '" data-status="Отклонена">Отклонить</button></div>' : "") + '</article>').join("") : '<div class="empty">Новых заявок пока нет.</div>') + '</div><button class="secondary-button" type="button" data-refresh-applications>Обновить список</button></section>';
 }
+async function loadMemberAccount() {
+  if (!adminUser) return;
+  const [profileResult, applicationResult] = await Promise.all([
+    supabase.from("member_profiles").select("user_id,nickname,telegram,game_rank").eq("user_id", adminUser.id).maybeSingle(),
+    supabase.from("applications").select("id,status,decision_note,created_at").eq("user_id", adminUser.id).order("created_at", { ascending: false })
+  ]);
+  memberProfile = profileResult.data || { user_id: adminUser.id, nickname: "", telegram: "", game_rank: "" };
+  myApplications = applicationResult.data || [];
+}
 async function refreshApprovedMembers() {
-  const result = await supabase.from("applications").select("id,nickname,game_rank,telegram,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
+  const result = await supabase.from("applications").select("id,user_id,nickname,game_rank,telegram,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
   if (result.error) return;
   const saved = (data.familyMembers || []).filter(person => !String(person.requestId || "").startsWith("supabase-"));
-  data.familyMembers = saved.concat((result.data || []).map(app => ({ requestId: "supabase-" + app.id, nickname: app.nickname, rank: app.game_rank, position: "Член семьи", telegram: app.telegram, status: "Действующий" })));
+  data.familyMembers = saved.concat((result.data || []).map(app => ({ requestId: "supabase-" + app.id, nickname: app.nickname, rank: app.game_rank, position: "Член семьи", telegram: app.telegram, status: "Действующий", authUserId: app.user_id || null })));
 }
 async function refreshAdminApplications() {
   const result = await supabase.from("applications").select("*").order("created_at", { ascending: false });
@@ -316,16 +329,49 @@ function rules() {
     <p class="notice">Правила отображены в редакции, предоставленной руководством семьи.</p>`;
 }
 
+
+function accountAuth() {
+  return '<section class="account-card"><div class="account-kicker">ЛИЧНЫЙ КАБИНЕТ</div><h2>Вход в систему</h2><p>Войди, чтобы открыть профиль и подать заявку в семью.</p>' +
+    '<form id="member-login-form" class="family-form"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="8"></label><button class="apply-button" type="submit">Войти</button></form>' +
+    '<div class="account-or">Ещё нет аккаунта?</div><form id="member-signup-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="secondary-button" type="submit">Создать аккаунт</button></form><p class="form-notice">' + esc(memberAuthNotice) + '</p></section>';
+}
+function registration() {
+  if (!adminUser) return '<h1>Регистрация</h1><p class="muted">Создай личный аккаунт или войди, если уже зарегистрирован.</p>' + accountAuth();
+  const p = memberProfile || {};
+  return '<h1>Регистрация в семье</h1><p class="muted">Заполни личную карточку, затем отправь заявку на вступление.</p>' +
+    '<section class="account-card"><div class="account-kicker">ТВОЙ АККАУНТ</div><p>' + esc(adminUser.email || '') + '</p><form id="member-profile-form" class="family-form">' +
+    '<label>Игровой никнейм<input name="nickname" required maxlength="40" value="' + esc(p.nickname || '') + '" placeholder="Например, Ярик Мастер"></label>' +
+    '<label>Telegram<input name="telegram" required maxlength="80" value="' + esc(p.telegram || '') + '" placeholder="@username"></label>' +
+    '<label>Текущий игровой ранг<input name="game_rank" required maxlength="30" value="' + esc(p.game_rank || '') + '" placeholder="Например, 6"></label>' +
+    '<button class="apply-button" type="submit">Сохранить данные профиля</button></form><p class="form-notice">' + esc(memberProfileNotice) + '</p></section>' +
+    '<section class="account-card"><div class="account-kicker">ВСТУПЛЕНИЕ В СЕМЬЮ</div><h2>Заявка на вступление</h2><form id="member-application-form" class="family-form"><label>Дополнительная информация<textarea name="message" rows="3" maxlength="1000" placeholder="Необязательно"></textarea></label><button class="apply-button" type="submit">Отправить заявку</button></form><p class="form-notice">' + esc(applicationNotice) + '</p></section>';
+}
+function profilePage() {
+  if (!adminUser) return '<h1>Мой профиль</h1><p class="muted">Войди в личный кабинет, чтобы посмотреть свою карточку.</p>' + accountAuth();
+  const p = memberProfile || {};
+  const latest = myApplications[0];
+  return '<h1>Мой профиль</h1><section class="account-card profile-account"><div class="profile-avatar">' + esc((p.nickname || adminUser.email || '?').slice(0,1).toUpperCase()) + '</div><h2>' + esc(p.nickname || 'Новый участник') + '</h2><p class="profile-email">' + esc(adminUser.email || '') + '</p>' +
+    '<div class="profile-row"><span>Игровой ранг</span><b>' + esc(p.game_rank || 'Не указан') + '</b></div><div class="profile-row"><span>Telegram</span><b>' + esc(p.telegram || 'Не указан') + '</b></div><div class="profile-row"><span>Заявка</span><b>' + esc(latest ? latest.status : 'Не подавалась') + '</b></div>' +
+    (latest && latest.decision_note ? '<p class="form-notice">' + esc(latest.decision_note) + '</p>' : '') +
+    '<button class="secondary-button" type="button" data-edit-profile>Изменить данные</button><button class="secondary-button" type="button" data-account-signout>Выйти из аккаунта</button></section><p class="muted">Должность и статус участника отображаются после решения руководства.</p>';
+}
+function adminPage() { return '<h1>Панель руководства</h1>' + adminPanel(); }
+
 function render() {
-  const pages = { home, members, council, decrees, rules, regulations };
+  const pages = { home, members, council, decrees, rules, regulations, registration, profile: profilePage, admin: adminPage };
   root.innerHTML = `
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
-      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button></header>
+      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions"><button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
+      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button>${adminUser ? '<button data-menu-page="admin"><span>⚙</span><span><b>Панель руководства</b><small>Рассмотрение заявок</small></span></button>' : ""}</section></div>` : ""}
       <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
+  root.querySelector("[data-menu-toggle]")?.addEventListener("click", () => { menuOpen = !menuOpen; render(); });
+  root.querySelector("[data-menu-close]")?.addEventListener("click", () => { menuOpen = false; render(); });
+  root.querySelector("[data-menu-backdrop]")?.addEventListener("click", event => { if (event.target === event.currentTarget) { menuOpen = false; render(); } });
+  root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", () => { active = button.dataset.menuPage; menuOpen = false; render(); }));
   root.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     siteTheme = siteTheme === "winter" ? "classic" : "winter";
     try { localStorage.setItem("masters-site-theme", siteTheme); } catch {}
@@ -354,9 +400,12 @@ function render() {
     homeSection = "overview";
     render();
   });
-  root.querySelector("[data-open-application]")?.addEventListener("click", () => { applicationPanelOpen = true; applicationNotice = ""; render(); });
-  root.querySelector("[data-close-application]")?.addEventListener("click", () => { applicationPanelOpen = false; render(); });
-  root.querySelector("#family-application-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const button = event.currentTarget.querySelector("button[type=submit]"); button.disabled = true; button.textContent = "Отправляем…"; const result = await supabase.from("applications").insert({ nickname: values.nickname.trim(), game_rank: values.game_rank.trim(), telegram: values.telegram.trim(), message: values.message.trim() }); applicationNotice = result.error ? "Не удалось отправить заявку. Проверь данные и попробуй ещё раз." : "Заявка отправлена! Руководство рассмотрит её."; render(); });
+  root.querySelector("#member-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email.trim(), password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); memberAuthNotice = result.error ? "Не удалось создать аккаунт. Проверь email и пароль." : "Аккаунт создан. Подтверди почту по ссылке из письма, затем войди."; render(); });
+  root.querySelector("#member-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email.trim(), password: values.password }); if (result.error) { memberAuthNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await loadMemberAccount(); render(); });
+  root.querySelector("#member-profile-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const payload = { user_id: adminUser.id, nickname: values.nickname.trim(), telegram: values.telegram.trim(), game_rank: values.game_rank.trim(), updated_at: new Date().toISOString() }; const result = await supabase.from("member_profiles").upsert(payload, { onConflict: "user_id" }); memberProfileNotice = result.error ? "Не удалось сохранить профиль. Попробуй ещё раз." : "Данные профиля сохранены."; if (!result.error) memberProfile = payload; render(); });
+  root.querySelector("#member-application-form")?.addEventListener("submit", async event => { event.preventDefault(); if (!memberProfile?.nickname || !memberProfile?.telegram || !memberProfile?.game_rank) { applicationNotice = "Сначала заполни и сохрани личный профиль."; render(); return; } const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const button = event.currentTarget.querySelector("button[type=submit]"); button.disabled = true; button.textContent = "Отправляем…"; const result = await supabase.from("applications").insert({ user_id: adminUser.id, nickname: memberProfile.nickname, game_rank: memberProfile.game_rank, telegram: memberProfile.telegram, message: values.message.trim() }); applicationNotice = result.error ? "Не удалось отправить заявку. Возможно, заявка уже подана." : "Заявка отправлена! Руководство рассмотрит её."; if (!result.error) await loadMemberAccount(); render(); });
+  root.querySelector("[data-edit-profile]")?.addEventListener("click", () => { active = "registration"; render(); });
+  root.querySelector("[data-account-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; memberProfile = null; myApplications = []; active = "profile"; render(); });
   root.querySelector("[data-admin-toggle]")?.addEventListener("click", () => { adminPanelOpen = !adminPanelOpen; render(); });
   root.querySelector("#admin-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email, password: values.password }); if (result.error) { adminNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await refreshAdminApplications(); });
   root.querySelector("#admin-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email, password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); adminNotice = result.error ? "Не удалось создать аккаунт: " + result.error.message : "Аккаунт создан. Подтверди почту, затем сообщи мне email для выдачи доступа."; render(); });
@@ -372,5 +421,5 @@ function render() {
 render();
 fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
-  .then(async json => { data = { ...data, ...json }; await refreshApprovedMembers(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; render(); })
+  .then(async json => { data = { ...data, ...json }; await refreshApprovedMembers(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
   .catch(() => { loadError = true; render(); });
