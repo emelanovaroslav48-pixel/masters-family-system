@@ -636,3 +636,20 @@ html[data-theme="winter"] .promotion-document-stage>b,html[data-theme="winter"] 
 .council-question form input{flex:1;min-width:160px;padding:9px;border-radius:9px;border:1px solid var(--line,#ccd9df)}
 .council-intro{padding:18px;border-radius:16px;background:var(--surface,#f1f8fb);margin:14px 0}
 @media(max-width:600px){.council-record,.council-form{padding:13px}.council-question form{display:grid}.council-question form select,.council-question form button{width:100%}}
+
+
+/* Автоматические протоколы заседаний Совета */
+.council-archive-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.council-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;background:#eaf5f8;color:#34768a;font-size:11px;font-weight:800}
+.council-protocol{margin-top:14px;border:1px solid var(--line,#dbe4e8);border-radius:13px;background:var(--surface,#f7fbfc);overflow:hidden}
+.council-protocol>summary{padding:13px 15px;cursor:pointer;color:var(--accent,#2797bb);font-weight:800}
+.council-protocol-paper{margin:0;padding:16px;max-height:560px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text,#294754);background:var(--panel,#fff);border-top:1px solid var(--line,#dbe4e8)}
+.council-protocol>button{margin:12px 14px 14px}
+html[data-theme="winter"] .council-status{background:#315f69;color:#e3f2ed}
+html[data-theme="winter"] .council-protocol{background:#244f5b;border-color:#527b84}
+html[data-theme="winter"] .council-protocol-paper{background:#1b424e;color:#e1efeb;border-color:#527b84}
+@media print{
+ body *{visibility:hidden!important}
+ .council-protocol-paper,.council-protocol-paper *{visibility:visible!important}
+ .council-protocol-paper{position:absolute;inset:0;width:100%;max-height:none;overflow:visible;border:0;background:#fff!important;color:#000!important}
+}
