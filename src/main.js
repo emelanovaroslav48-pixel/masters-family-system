@@ -13,7 +13,8 @@ const tabs = [
   ["members", "Состав", "♙"],
   ["council", "Совет", "⚖"],
   ["decrees", "Указы", "▤"],
-  ["documents", "Документы", "§"]
+  ["documents", "Документы", "§"],
+  ["ranks", "Повышение", "↗"]
 ];
 let active = "home";
 let siteTheme = (() => { try { return localStorage.getItem("masters-site-theme") === "winter" ? "winter" : "classic"; } catch { return "classic"; } })();
