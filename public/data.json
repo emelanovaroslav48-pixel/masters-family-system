@@ -519,61 +519,7 @@
     "plannedMeetings": [],
     "completedMeetings": []
   },
-  "familyMembers": [
-    {
-      "requestId": "120764546",
-      "nickname": "Ярик Мастер",
-      "rank": "[10]",
-      "position": "Главный Мастер",
-      "telegram": "Yarik0252",
-      "status": "Действующий"
-    },
-    {
-      "requestId": "120764557",
-      "nickname": "Ахмедик Магомедов",
-      "rank": "[6]",
-      "position": "Нет",
-      "telegram": "Нет",
-      "status": "Действующий"
-    },
-    {
-      "requestId": "manual-phantom-master",
-      "nickname": "Фантом Мастер",
-      "rank": "[9.5]",
-      "position": "Глав.Зам.Мастер",
-      "telegram": "@A1488dolf228",
-      "status": "Действующий",
-      "appointmentDate": "17.12.2025",
-      "positionHistory": [],
-      "promotionsTransfers": "Зам.Глав.Мастер [9], Мастер Наставник [8], Старший Мастер [7]"
-    },
-    {
-      "requestId": "manual-nik-master",
-      "nickname": "Ник Мастер",
-      "rank": "[9]",
-      "position": "Председатель Совета",
-      "telegram": "@Purplent",
-      "status": "Действующий",
-      "appointmentDate": "22.10.2026",
-      "positionHistory": [],
-      "promotionsTransfers": "Старший Мастер [7], Мастер Наставник [8], Зам.Глав.Мастер [9], Глав.Зам.Мастер [9.5], Советник Семьи [9], Председатель Совета [9]"
-    },
-    {
-      "requestId": "manual-vitalik-master",
-      "nickname": "Виталик Мастер",
-      "rank": "[6]",
-      "position": "Член семьи",
-      "telegram": "@hospop",
-      "status": "Действующий",
-      "appointmentDate": "20.12.2026",
-      "positionHistory": [
-        "Старший Мастер [7]",
-        "Мастер Наставник [8]",
-        "Член семьи [6]"
-      ],
-      "promotionsTransfers": "Назначен Старшим Мастером [7], затем Мастером Наставником [8]. 20.12.2026 снят с должности Мастера Наставника и переведён в состав членов семьи с рангом [6] согласно указу № 143."
-    }
-  ],
+  "familyMembers": [],
   "boardOfHonor": [
     {
       "nickname": "Людик Мастер",
