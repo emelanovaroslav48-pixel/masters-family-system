@@ -299,3 +299,48 @@ header:after{
   .ny-tree{animation:ny-glow 3.5s ease-in-out infinite alternate}
   @keyframes ny-glow{from{filter:drop-shadow(0 2px 2px #315d3420)}to{filter:drop-shadow(0 2px 8px #c9a34b70)}}
 }
+
+
+/* Переключатель обычной и новогодней темы */
+header{gap:10px}
+.brand-title{min-width:0;flex:1}
+.theme-switch{flex:none;border:1px solid #dcecf1;background:#f4fbfd;color:#347e94;border-radius:999px;padding:9px 11px;font-size:10px;font-weight:800;box-shadow:0 2px 8px #2b84940c;cursor:pointer;white-space:nowrap}
+.theme-switch:active{transform:scale(.97)}
+.snowfall{display:none}
+
+/* Новогодняя тема */
+html[data-theme="winter"] body{background:linear-gradient(180deg,#dceef5 0%,#edf6f7 42%,#e8f1ed 100%);color:#18394a}
+html[data-theme="winter"] .app{position:relative}
+html[data-theme="winter"] header{border-bottom-color:#c9dfe5}
+html[data-theme="winter"] .logo{background:linear-gradient(145deg,#244f68,#102f49);color:#f7e6b5;box-shadow:0 4px 14px #153d552b,inset 0 0 0 1px #ffffff45}
+html[data-theme="winter"] header small{color:#b18b48}
+html[data-theme="winter"] .theme-switch{background:linear-gradient(135deg,#173e58,#285e70);border-color:#b69b61;color:#fff1c8;box-shadow:0 3px 12px #163c5426}
+html[data-theme="winter"] .hero{background:linear-gradient(125deg,#183e58 0%,#245e70 55%,#397c78 100%);border:1px solid #b69b61;box-shadow:0 12px 28px #173e582b;color:#fff}
+html[data-theme="winter"] .hero small{color:#f0d99e}
+html[data-theme="winter"] .hero h1 span{color:#f2d48a}
+html[data-theme="winter"] .hero p{color:#d5e8e9}
+html[data-theme="winter"] .seal{color:#ffffff19}
+html[data-theme="winter"] .welcome,html[data-theme="winter"] .social-links,html[data-theme="winter"] .item,html[data-theme="winter"] .honor-board,html[data-theme="winter"] .estate-property,html[data-theme="winter"] .rule-panel,html[data-theme="winter"] .rule-chapter,html[data-theme="winter"] .regulation-card{background:linear-gradient(145deg,#fffefa,#f1f7f5);border-color:#d6e4dd;box-shadow:0 7px 20px #244e5b16}
+html[data-theme="winter"] .stats div{background:#e8f1ed}
+html[data-theme="winter"] .stats strong{color:#276b72}
+html[data-theme="winter"] .new-year-banner{border-color:#b9a16c;background:linear-gradient(115deg,#173e58 0%,#285f69 58%,#536d55 100%);box-shadow:0 8px 22px #183e5828}
+html[data-theme="winter"] .ny-copy>span{color:#f0d99e}
+html[data-theme="winter"] .ny-copy>b{color:#fff3d4}
+html[data-theme="winter"] .ny-copy>small{color:#d9e8df}
+html[data-theme="winter"] .ny-garland{background:linear-gradient(90deg,#9a2929,#c4a45c,#1e654b);color:#fff2cf}
+html[data-theme="winter"] .estate-shortcut{background:linear-gradient(120deg,#f9fcf8,#e6f0eb);border-color:#d3e2d9;box-shadow:0 6px 16px #244e5b14}
+html[data-theme="winter"] nav{background:#f8fbf5ed;border-top-color:#cbdedb}
+html[data-theme="winter"] nav button.selected{color:#9a783b}
+
+/* Падающий снег в двух слоях */
+html[data-theme="winter"] .snowfall{display:block;position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+html[data-theme="winter"] .snowfall:before,html[data-theme="winter"] .snowfall:after{content:"";position:absolute;inset:-120% 0 0;background-repeat:repeat;will-change:transform;animation:snow-fall linear infinite}
+html[data-theme="winter"] .snowfall:before{opacity:.72;background-image:radial-gradient(3px 3px at 24px 35px,#fff 98%,transparent),radial-gradient(2px 2px at 110px 150px,#fff 98%,transparent),radial-gradient(2.5px 2.5px at 190px 80px,#fff 98%,transparent),radial-gradient(2px 2px at 270px 210px,#fff 98%,transparent);background-size:320px 260px;animation-duration:17s}
+html[data-theme="winter"] .snowfall:after{opacity:.52;background-image:radial-gradient(2px 2px at 55px 70px,#d8f4fa 98%,transparent),radial-gradient(3px 3px at 165px 180px,#fff 98%,transparent),radial-gradient(2px 2px at 245px 30px,#fff 98%,transparent);background-size:290px 230px;animation-duration:25s}
+@keyframes snow-fall{from{transform:translate3d(0,-10%,0)}to{transform:translate3d(28px,90%,0)}}
+
+/* Небольшие сугробы на карточках и крупных блоках */
+html[data-theme="winter"] .welcome,html[data-theme="winter"] .hero,html[data-theme="winter"] .new-year-banner,html[data-theme="winter"] .honor-board,html[data-theme="winter"] .estate-property,html[data-theme="winter"] .social-links,html[data-theme="winter"] .rule-panel,html[data-theme="winter"] .rule-chapter,html[data-theme="winter"] .regulation-card,html[data-theme="winter"] .item,html[data-theme="winter"] .estate-shortcut{position:relative}
+html[data-theme="winter"] .welcome:before,html[data-theme="winter"] .hero:before,html[data-theme="winter"] .new-year-banner:before,html[data-theme="winter"] .honor-board:before,html[data-theme="winter"] .estate-property:before,html[data-theme="winter"] .social-links:before,html[data-theme="winter"] .rule-panel:before,html[data-theme="winter"] .rule-chapter:before,html[data-theme="winter"] .regulation-card:before,html[data-theme="winter"] .item:before,html[data-theme="winter"] .estate-shortcut:before{content:"";position:absolute;top:-3px;left:13px;width:62px;height:10px;border-radius:0 0 60% 45%;background:linear-gradient(180deg,#fff 0%,#f7fcff 75%,#dcecf0 100%);box-shadow:0 2px 3px #a9c7d033;pointer-events:none;z-index:2}
+@media(max-width:420px){header{gap:7px}.theme-switch{padding:8px 9px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){html[data-theme="winter"] .snowfall:before,html[data-theme="winter"] .snowfall:after{animation:none}}
