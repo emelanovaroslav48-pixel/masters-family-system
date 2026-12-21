@@ -170,6 +170,12 @@ async function refreshPersonnelData(){
  if(r.error)personnelNotice="Не удалось загрузить кадровую историю: "+r.error.message;
  else {personnelEvents=r.data||[];personnelNotice="";}
 }
+async function recordPersonnelEvent(payload){
+ const result=await supabase.from("family_personnel_events").insert(payload).select("id").maybeSingle();
+ if(result.error)personnelNotice="Ранг обновлён, но кадровая история не записана: "+result.error.message;
+ else await refreshPersonnelData();
+ return !result.error;
+}
 function personnelDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("ru-RU"):"Дата не указана";}
 function personnelEventLabel(e){
  const parts=[];
@@ -368,7 +374,7 @@ async function refreshApprovedMembers() {
     const event=personnelEvents.find(e=>e.target_user_id===current.authUserId);
     if(event?.event_type==="Освобождение от должности")return null;
     const positionChanged=event&&(event.event_type==="Назначение"||event.event_type==="Перевод");
-    return {...member,position:positionChanged?current.position:member.position,rank:current.rank||member.rank,group:positionChanged?(current.group||member.group):member.group};
+    return {...member,position:positionChanged?current.position:member.position,profile:positionChanged?{...(member.profile||{}),displayPosition:current.position}:member.profile,rank:current.rank||member.rank,group:positionChanged?(current.group||member.group):member.group};
   }).filter(Boolean);
 }
 async function refreshRankRequests() {
@@ -942,6 +948,7 @@ function render() {
     const historyInsert = await supabase.from("rank_requests").insert({ user_id: userId, nickname, current_rank: currentRank, requested_rank: requestedRank, reason, status: "Одобрена", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id, criteria: { leadership_decision: true } });
     if (historyInsert.error) rankNotice = "Ранг обновлён, но не удалось записать историю: " + historyInsert.error.message;
     else rankNotice = "Ранг участника успешно назначен решением руководства.";
+    await recordPersonnelEvent({target_user_id:userId,target_nickname:nickname,event_type:"Изменение ранга",from_rank:currentRank,to_rank:requestedRank,reason,event_date:new Date().toISOString().slice(0,10),created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"});
     await sendNotification(userId, "Изменён игровой ранг", "Руководство изменило твой ранг: " + rankDisplay(currentRank) + " → " + rankDisplay(requestedRank) + ". Основание: " + reason, "rank", "profile");
     await writeAdminLog("Ручное изменение ранга", userId, nickname, { from_rank: currentRank, to_rank: requestedRank, reason });
     await refreshAdminActionLogs();
@@ -968,6 +975,7 @@ function render() {
     else {
       const approved = button.dataset.status === "Одобрена";
       rankNotice = approved ? "Повышение одобрено. Ранг участника обновлён." : "Заявка отклонена.";
+      if(approved)await recordPersonnelEvent({target_user_id:request.user_id,target_nickname:request.nickname,event_type:"Изменение ранга",from_rank:request.current_rank,to_rank:request.requested_rank,reason:note||request.reason,event_date:new Date().toISOString().slice(0,10),created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"});
       await sendNotification(request.user_id, approved ? "Повышение одобрено" : "Заявка на повышение отклонена", approved ? "Руководство одобрило повышение до " + rankDisplay(request.requested_rank) + "." : (note || "Руководство отклонило заявку на повышение."), approved ? "success" : "warning", "profile");
       await writeAdminLog(approved ? "Одобрение повышения" : "Отклонение заявки на повышение", request.user_id, request.nickname, { from_rank: request.current_rank, to_rank: request.requested_rank, reason: note || request.reason });
       await refreshAdminActionLogs();
