@@ -13,7 +13,8 @@ const tabs = [
   ["members", "Состав", "♙"],
   ["council", "Совет", "⚖"],
   ["decrees", "Указы", "▤"],
-  ["documents", "Документы", "§"]
+  ["documents", "Документы", "§"],
+  ["discipline", "Взыскания", "⚑"]
 ];
 let active = "home";
 let siteTheme = (() => { try { return localStorage.getItem("masters-site-theme") === "winter" ? "winter" : "classic"; } catch { return "classic"; } })();
@@ -176,7 +177,7 @@ function memberProfile(member){
   const appeals=disciplineAppeals.filter(x=>x.sanction_id===a.id),pending=appeals.find(x=>x.status==="На рассмотрении"),mine=appeals.find(x=>x.user_id===adminUser?.id);
   return '<article class="discipline-record"><div class="discipline-record-head"><b>'+esc(a.sanction_type)+'</b><span class="discipline-status '+(a.status==="Действует"?"active":"")+'">'+esc(a.status)+'</span></div><p><b>Дата:</b> '+esc(disciplineDate(a.issued_at))+' · <b>Выдал:</b> '+esc(a.issued_by_nickname||"Руководство")+'</p>'+(a.rule_reference?'<p><b>Основание:</b> '+esc(a.rule_reference)+'</p>':'')+'<p>'+esc(a.reason)+'</p>'+(a.amount!==null&&a.amount!==undefined?'<p><b>Штраф:</b> '+Number(a.amount).toLocaleString("ru-RU")+' вирт.</p>':'')+(a.from_rank||a.to_rank?'<p><b>Ранг:</b> '+esc(a.from_rank||"—")+' → '+esc(a.to_rank||"—")+'</p>':'')+(a.expires_at?'<p><b>Срок до:</b> '+esc(disciplineDate(a.expires_at))+'</p>':'')+(a.details?'<p><b>Дополнительно:</b> '+esc(a.details)+'</p>':'')+(a.removal_reason?'<p><b>Отметка:</b> '+esc(a.removal_reason)+'</p>':'')+(pending?'<p class="discipline-appeal-state">Жалоба ожидает рассмотрения</p>':mine?'<p class="discipline-appeal-state">Жалоба: '+esc(mine.status)+'</p>':'')+(own&&a.status==="Действует"&&!pending?'<form class="discipline-appeal-form" data-discipline-appeal="'+a.id+'"><label>Оспорить взыскание<textarea name="message" minlength="10" maxlength="1500" required placeholder="Опиши причины несогласия"></textarea></label><button type="submit" class="secondary-button">Подать жалобу</button></form>':'')+(canReviewDiscipline()&&pending?'<div class="discipline-review"><p><b>Жалоба:</b> '+esc(pending.message)+'</p><label>Комментарий<input data-appeal-note="'+pending.id+'" maxlength="500"></label><div class="admin-actions"><button type="button" data-appeal-review="'+pending.id+'" data-status="Удовлетворена">Удовлетворить</button><button type="button" data-appeal-review="'+pending.id+'" data-status="Отклонена">Отклонить</button></div></div>':'')+(canReviewDiscipline()&&a.status==="Действует"?'<form class="discipline-remove-form" data-discipline-remove="'+a.id+'"><label>Основание снятия<input name="reason" minlength="5" maxlength="500" required></label><button type="submit" class="secondary-button">Снять взыскание</button></form>'+(a.sanction_type!=="Предупреждение"?'<form class="discipline-remove-form" data-discipline-execute="'+a.id+'"><label>Отметка об исполнении<input name="reason" minlength="5" maxlength="500" required placeholder="Например, штраф оплачен"></label><button type="submit" class="secondary-button">Отметить исполненным</button></form>':''):'')+'</article>';
  }).join(""):'<div class="empty">Взысканий в личном деле нет.</div>';
- const issue=canIssueDiscipline()?'<details class="discipline-issue-panel"><summary>＋ Зарегистрировать взыскание</summary><form class="family-form" data-discipline-issue data-target-user-id="'+esc(userId||"")+'" data-target-nickname="'+esc(nickname)+'"><label>Вид взыскания<select name="sanction_type" required><option value="">Выбери меру</option><option>Мут</option><option>Бан</option><option>Предупреждение</option><option>Понижение</option><option>Штраф</option><option>Изгнание из семьи</option><option>ЧС старшего состава</option><option>ЧС СОК</option><option>ЧС семьи</option><option>ЧС кредитной системы</option><option>ЧС без амнистии</option></select></label><label>Пункт Правил семьи<input name="rule_reference" maxlength="80" placeholder="Например, п. 5.1 ПС"></label><label>Основание и описание нарушения<textarea name="reason" minlength="5" maxlength="1500" required rows="3"></textarea></label><label>Дополнительные условия<input name="details" maxlength="1500" placeholder="Срок, условия и т.п."></label><label>Сумма штрафа (вирты)<input name="amount" type="number" min="0" step="1"></label><div class="discipline-rank-fields"><label>Прежний ранг<input name="from_rank" placeholder="[8]"></label><label>Новый ранг<input name="to_rank" placeholder="[6]"></label></div><label>Срок действия<input name="expires_at" type="datetime-local"></label><button type="submit" class="apply-button">Зарегистрировать взыскание</button><p class="muted">Выдача взысканий: 7+ ранг. Снятие: 9+ ранг.</p></form></details>':'<p class="muted">Регистрация взысканий доступна уполномоченным членам семьи с рангом 7+.</p>';
+ const issue=canIssueDiscipline()?'<details class="discipline-issue-panel"><summary>＋ Зарегистрировать взыскание</summary><form class="family-form" data-discipline-issue data-target-user-id="'+esc(userId||"")+'" data-target-nickname="'+esc(nickname)+'"><label>Мера взыскания<select name="sanction_type" required><option value="">Выбери меру</option><option value="ЧС">Чёрный список (ЧС)</option><option value="Предупреждение">Предупреждение</option><option value="Штраф">Штраф</option><option value="Понижение">Понижение</option><option value="Изгнание из семьи">Изгнание из семьи</option></select></label><label>Пункт Правил семьи<input name="rule_reference" maxlength="80" placeholder="Например, п. 5.1 ПС"></label><label>Основание и описание нарушения<textarea name="reason" minlength="5" maxlength="1500" required rows="3"></textarea></label><div class="discipline-only" data-for="ЧС" hidden><label>Вид чёрного списка<select name="blacklist_scope"><option value="">Выбери категорию ЧС</option><option>ЧС старшего состава</option><option>ЧС СОК</option><option>ЧС семьи</option><option>ЧС кредитной системы</option><option>ЧС без амнистии</option></select></label><label>Дополнительные условия / срок<input name="details" maxlength="1500" placeholder="Необязательно"></label></div><div class="discipline-only" data-for="Штраф" hidden><label>Сумма штрафа (вирты)<input name="amount" type="number" min="1" step="1"></label></div><div class="discipline-only" data-for="Понижение" hidden><div class="discipline-rank-fields"><label>Прежний ранг<input name="from_rank" placeholder="[8]"></label><label>Новый ранг<input name="to_rank" placeholder="[6]"></label></div></div><div class="discipline-only" data-for="Изгнание из семьи" hidden><label class="discipline-confirm"><input type="checkbox" name="confirm_expulsion" value="yes"> Подтверждаю, что решение об изгнании принято руководством</label></div><label>Срок действия / дата окончания (если применимо)<input name="expires_at" type="datetime-local"></label><button type="submit" class="apply-button">Зарегистрировать взыскание</button><p class="muted">Выдача взысканий: 7+ ранг. Снятие и рассмотрение жалоб: 9+ ранг.</p></form></details>':'<p class="muted">Регистрация взысканий доступна уполномоченным членам семьи с рангом 7+.</p>';
  return '<button class="back-button" data-back-members>← К списку состава</button><section class="profile-card"><div class="profile-avatar">'+esc(nickname.slice(0,1)||"?")+'</div><h1>'+esc(nickname)+'</h1><p class="profile-position">'+esc(profile.displayPosition||member.position||"Член семьи")+' '+(member.rank?esc(rankDisplay(member.rank)):"")+'</p><div class="profile-section"><h2>Основная информация</h2><div class="profile-row"><span>Статус</span><b>'+esc(profile.status||"Действующий")+'</b></div><div class="profile-row"><span>Telegram</span><b>'+esc(profile.telegram||"Не указан")+'</b></div><div class="profile-row"><span>Дата назначения</span><b>'+esc(profile.appointmentDate||"Не указана")+'</b></div><div class="profile-row"><span>Игровой ранг</span><b>'+esc(member.rank||"Не указан")+'</b></div></div><div class="profile-section"><h2>Кадровая история</h2><h3>История должностей</h3>'+history+'<h3>Повышения и переводы</h3><p>'+esc(profile.promotionsTransfers||"Записи отсутствуют")+'</p><h3>Связанные указы</h3>'+(decrees.length?"<ul>"+decrees.map(d=>"<li>Указ №"+esc(d.number)+" от "+esc(d.date)+": "+esc(d.title)+"</li>").join("")+"</ul>":"<p>Связанных опубликованных указов не найдено.</p>")+'</div><div class="profile-section"><h2>Дисциплинарная история</h2><div class="discipline-warning-counter"><b>Активные предупреждения: '+warnings.length+'/3</b>'+(warnings.length>=3?'<p class="warning-text">'+(deadline>Date.now()?'Срок на снятие минимум одного предупреждения — до '+esc(new Date(deadline).toLocaleString("ru-RU"))+'.':'24 часа истекли. Требуется рассмотрение вопроса о понижении на 1–2 ранга.')+'</p>':'<p>При достижении 3/3 действует срок 24 часа на снятие минимум одного предупреждения.</p>')+'</div>'+records+'</div>'+issue+(disciplineNotice?'<p class="form-notice">'+esc(disciplineNotice)+'</p>':'')+'</section>';
 }
 
@@ -259,6 +260,24 @@ function members() {
 function applicationForm() {
   return '<section class="application-panel"><div class="application-panel-head"><div><small>СЕМЬЯ «МАСТЕРА»</small><h2>Заявка на вступление</h2></div><button type="button" class="panel-close" data-close-application>×</button></div><p>Заполни форму. Заявка поступит руководству семьи на рассмотрение.</p><form id="family-application-form" class="family-form"><label>Игровой никнейм<input name="nickname" minlength="2" maxlength="40" required placeholder="Например, Ярик Мастер"></label><label>Текущий ранг<input name="game_rank" maxlength="30" required placeholder="Например, 6"></label><label>Telegram<input name="telegram" maxlength="80" required placeholder="@username"></label><label>Дополнительная информация<textarea name="message" maxlength="1000" rows="3" placeholder="Необязательно"></textarea></label><button class="apply-button" type="submit">Отправить заявку</button><p class="form-notice">' + esc(applicationNotice) + '</p></form></section>';
 }
+
+function disciplineRegistryPage(){
+ if(!adminUser)return '<h1>Дисциплинарный реестр</h1><div class="empty">Войди в аккаунт одобренного участника семьи, чтобы просматривать реестр.</div>';
+ const groups=new Map();
+ disciplinaryActions.forEach(a=>{const key=String(a.target_nickname||"Участник");if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a);});
+ const active=disciplinaryActions.filter(a=>a.status==="Действует");
+ const warnings=active.filter(a=>a.sanction_type==="Предупреждение").length;
+ const fines=active.filter(a=>a.sanction_type==="Штраф").length;
+ const blacklists=active.filter(a=>a.sanction_type==="ЧС").length;
+ const rows=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],"ru")).map(([nickname,items])=>{
+  const current=items.filter(a=>a.status==="Действует");
+  const history=items.filter(a=>a.status!=="Действует");
+  const renderRecord=a=>'<article class="discipline-record"><div class="discipline-record-head"><b>'+esc(a.sanction_type==="ЧС"?"Чёрный список · "+(a.blacklist_scope||"категория не указана"):a.sanction_type)+'</b><span class="discipline-status '+(a.status==="Действует"?"active":"")+'">'+esc(a.status)+'</span></div><p><b>Дата:</b> '+esc(disciplineDate(a.issued_at))+' · <b>Выдал:</b> '+esc(a.issued_by_nickname||"Руководство")+'</p>'+(a.amount!==null&&a.amount!==undefined?'<p><b>Сумма штрафа:</b> '+Number(a.amount).toLocaleString("ru-RU")+' вирт.</p>':'')+(a.from_rank||a.to_rank?'<p><b>Изменение ранга:</b> '+esc(a.from_rank||"—")+' → '+esc(a.to_rank||"—")+'</p>':'')+(a.rule_reference?'<p><b>Пункт:</b> '+esc(a.rule_reference)+'</p>':'')+'<p>'+esc(a.reason)+'</p>'+(a.expires_at?'<p><b>Срок до:</b> '+esc(disciplineDate(a.expires_at))+'</p>':'')+(a.removal_reason?'<p><b>Отметка:</b> '+esc(a.removal_reason)+'</p>':'')+'</article>';
+  return '<section class="discipline-person"><h2>'+esc(nickname)+'</h2>'+(current.length?'<h3>Действующие меры</h3>'+current.map(renderRecord).join(""):'<p class="muted">Действующих взысканий нет.</p>')+(history.length?'<details class="discipline-history"><summary>История ('+history.length+')</summary>'+history.map(renderRecord).join("")+'</details>':'')+'</section>';
+ }).join("");
+ return '<h1>Дисциплинарный реестр</h1><p class="muted">Действующие меры и история взысканий участников семьи.</p><div class="discipline-registry-stats"><div><b>'+warnings+'</b><span>предупреждений</span></div><div><b>'+fines+'</b><span>штрафов</span></div><div><b>'+blacklists+'</b><span>чёрных списков</span></div></div>'+(disciplineNotice?'<p class="form-notice">'+esc(disciplineNotice)+'</p>':'')+(rows||'<div class="empty">Взысканий пока нет.</div>')+'<button type="button" class="secondary-button" data-refresh-discipline>Обновить реестр</button>';
+}
+
 function disciplineAdminPanel(){
  const active=disciplinaryActions.filter(a=>a.status==="Действует");
  const pending=disciplineAppeals.filter(a=>a.status==="На рассмотрении");
@@ -603,7 +622,7 @@ function profilePage() {
 function adminPage() { return isFamilyAdmin ? '<h1>Панель руководства</h1>' + adminPanel() : '<h1>Панель руководства</h1><div class="empty">Этот раздел доступен только руководству семьи.</div>'; }
 
 function render() {
-  const pages = { home, members, council, decrees, documents: documentsPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage };
+  const pages = { home, members, council, decrees, documents: documentsPage, discipline: disciplineRegistryPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage };
   root.innerHTML = `
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
@@ -628,25 +647,40 @@ function render() {
   root.querySelector("[data-back-members]")?.addEventListener("click", () => { selectedMember = null; selectedFamilyMember = null; render(); });
   root.querySelectorAll("[data-family-profile]").forEach(card => card.addEventListener("click", () => { selectedFamilyMember = Number(card.dataset.familyProfile); render(); }));
   root.querySelectorAll("[data-profile]").forEach(card => card.addEventListener("click", () => { selectedMember = Number(card.dataset.profile); render(); }));
-  root.querySelectorAll("[data-discipline-issue]").forEach(form=>form.addEventListener("submit",async event=>{
-    event.preventDefault();
-    if(!canIssueDiscipline()||!adminUser)return;
-    const values=Object.fromEntries(new FormData(form).entries());
-    const reason=String(values.reason||"").trim(),targetNickname=form.dataset.targetNickname||"";
-    if(!targetNickname||reason.length<5){disciplineNotice="Укажи участника и основание взыскания.";render();return;}
-    const amount=values.amount===""?null:Number(values.amount);
-    const expires=values.expires_at?new Date(values.expires_at).toISOString():null;
-    const payload={target_user_id:form.dataset.targetUserId||null,target_nickname:targetNickname,sanction_type:values.sanction_type,rule_reference:String(values.rule_reference||"").trim(),reason,details:String(values.details||"").trim(),amount,from_rank:String(values.from_rank||"").trim(),to_rank:String(values.to_rank||"").trim(),expires_at:expires,status:"Действует",issued_by:adminUser.id,issued_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
-    if(payload.sanction_type==="Предупреждение"){
-      const existingWarnings=disciplinaryActions.filter(a=>a.sanction_type==="Предупреждение"&&a.status==="Действует"&&((payload.target_user_id&&a.target_user_id===payload.target_user_id)||(!payload.target_user_id&&!a.target_user_id&&String(a.target_nickname||"").toLowerCase()===targetNickname.toLowerCase()))).length;
-      if(existingWarnings>=3){disciplineNotice="У участника уже 3/3 активных предупреждения. Сначала необходимо рассмотреть вопрос о понижении либо снять одно из предупреждений.";render();return;}
-    }
-    const result=await supabase.from("family_disciplinary_actions").insert(payload).select().single();
-    if(result.error)disciplineNotice="Не удалось зарегистрировать взыскание: "+result.error.message;
-    else{disciplineNotice="Взыскание зарегистрировано и добавлено в личное дело.";if(payload.target_user_id)await sendNotification(payload.target_user_id,"Взыскание внесено в личное дело",payload.sanction_type+" · "+payload.reason,"warning","profile");}
-    await refreshDisciplineData();render();
-  }));
-  root.querySelectorAll("[data-discipline-remove]").forEach(form=>form.addEventListener("submit",async event=>{
+  root.querySelectorAll("[data-discipline-issue]").forEach(form=>{
+    const select=form.querySelector('[name="sanction_type"]');
+    const syncFields=()=>{
+      form.querySelectorAll(".discipline-only").forEach(group=>{
+        const show=group.dataset.for===select.value;group.hidden=!show;
+        group.querySelectorAll("input,select").forEach(input=>{input.required=show&&(input.name==="blacklist_scope"||input.name==="amount"||input.name==="from_rank"||input.name==="to_rank"||input.name==="confirm_expulsion");});
+      });
+    };
+    select?.addEventListener("change",syncFields);syncFields();
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(!canIssueDiscipline()||!adminUser)return;
+      const values=Object.fromEntries(new FormData(form).entries());
+      const reason=String(values.reason||"").trim(),targetNickname=form.dataset.targetNickname||"",type=values.sanction_type;
+      const allowed=["ЧС","Предупреждение","Штраф","Понижение","Изгнание из семьи"];
+      if(!targetNickname||reason.length<5||!allowed.includes(type)){disciplineNotice="Проверь участника, меру взыскания и основание.";render();return;}
+      if(type==="Штраф"&&(!values.amount||Number(values.amount)<=0)){disciplineNotice="Для штрафа обязательно укажи сумму больше нуля.";render();return;}
+      if(type==="Понижение"&&(!String(values.from_rank||"").trim()||!String(values.to_rank||"").trim())){disciplineNotice="Для понижения укажи прежний и новый ранг.";render();return;}
+      if(type==="ЧС"&&!values.blacklist_scope){disciplineNotice="Выбери категорию чёрного списка.";render();return;}
+      if(type==="Изгнание из семьи"&&values.confirm_expulsion!=="yes"){disciplineNotice="Подтверди решение об изгнании.";render();return;}
+      const amount=type==="Штраф"?Number(values.amount):null;
+      const expires=values.expires_at?new Date(values.expires_at).toISOString():null;
+      const payload={target_user_id:form.dataset.targetUserId||null,target_nickname:targetNickname,sanction_type:type,blacklist_scope:type==="ЧС"?values.blacklist_scope:null,rule_reference:String(values.rule_reference||"").trim(),reason,details:String(values.details||"").trim(),amount,from_rank:type==="Понижение"?String(values.from_rank||"").trim():null,to_rank:type==="Понижение"?String(values.to_rank||"").trim():null,expires_at:expires,status:"Действует",issued_by:adminUser.id,issued_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
+      if(type==="Предупреждение"){
+        const existingWarnings=disciplinaryActions.filter(a=>a.sanction_type==="Предупреждение"&&a.status==="Действует"&&((payload.target_user_id&&a.target_user_id===payload.target_user_id)||(!payload.target_user_id&&!a.target_user_id&&String(a.target_nickname||"").toLowerCase()===targetNickname.toLowerCase()))).length;
+        if(existingWarnings>=3){disciplineNotice="У участника уже 3/3 активных предупреждения. Сначала необходимо рассмотреть вопрос о понижении либо снять одно из предупреждений.";render();return;}
+      }
+      const result=await supabase.from("family_disciplinary_actions").insert(payload).select().single();
+      if(result.error)disciplineNotice="Не удалось зарегистрировать взыскание: "+result.error.message;
+      else{disciplineNotice="Взыскание зарегистрировано и добавлено в личное дело.";if(payload.target_user_id)await sendNotification(payload.target_user_id,"Взыскание внесено в личное дело",type+(type==="Штраф"?" · "+amount.toLocaleString("ru-RU")+" вирт.":type==="ЧС"?" · "+values.blacklist_scope:"")+" · "+reason,"warning","profile");}
+      await refreshDisciplineData();render();
+    });
+  });
+    root.querySelectorAll("[data-discipline-remove]").forEach(form=>form.addEventListener("submit",async event=>{
     event.preventDefault();if(!canReviewDiscipline())return;
     const reason=String(new FormData(form).get("reason")||"").trim();if(reason.length<5){disciplineNotice="Укажи основание снятия взыскания.";render();return;}
     const action=disciplinaryActions.find(x=>x.id===form.dataset.disciplineRemove);if(!action)return;
@@ -892,8 +926,10 @@ function render() {
   root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", async () => {
     active = button.dataset.tab;
     if (active === "council" && adminUser) await refreshCouncilData();
+    if (active === "discipline" && adminUser) await refreshDisciplineData();
     render();
   }));
+  root.querySelector("[data-refresh-discipline]")?.addEventListener("click",async()=>{await refreshDisciplineData();render();});
 }
 
 render();
