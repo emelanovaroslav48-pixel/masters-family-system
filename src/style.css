@@ -590,3 +590,29 @@ html[data-theme="winter"] .notification-card-top b,html[data-theme="winter"] .au
 html[data-theme="winter"] .notification-card>p,html[data-theme="winter"] .audit-card>p{color:#c1d7d9}
 html[data-theme="winter"] .notifications-toolbar>span{color:#c1d7d9}
 @media(max-width:520px){.notification-card-top,.audit-card-top{flex-direction:column;gap:4px}.notifications-toolbar{align-items:flex-start}}
+
+
+/* Раскрывающиеся разделы страницы документов */
+.document-accordion{overflow:hidden;border:1px solid #d5e7ec;border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 7px 22px #246b7b0b}
+.document-accordion-title{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:19px 20px;cursor:pointer;list-style:none;color:#285d70;font-size:17px;font-weight:800}
+.document-accordion-title::-webkit-details-marker{display:none}
+.document-accordion-title:after{content:"＋";display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#eaf6f8;color:#347e91;font-size:19px}
+.document-accordion[open]>.document-accordion-title:after{content:"−"}
+.document-accordion-toggle{margin-left:auto;color:#6b929f;font-size:11px;font-weight:600}
+.document-accordion-content{padding:0 18px 18px;border-top:1px solid #e6f0f3}
+.documents-section{margin:16px 0}
+.documents-section>.document-accordion>.document-accordion-content>.regulation-card{margin-top:12px}
+.promotion-document{display:grid;gap:12px;padding-top:14px}
+.promotion-document-stage{padding:15px;border:1px solid #deebef;border-radius:14px;background:#f8fcfd}
+.promotion-document-stage h3{margin:0 0 10px;color:#2d7187;font-size:15px}
+.promotion-document-stage>b{font-size:12px;color:#527383}
+.promotion-document-stage ol{padding-left:22px;margin:9px 0;color:#526e7b;font-size:13px;line-height:1.65}
+.promotion-document-stage p{margin:8px 0 0;color:#526e7b;font-size:12px;line-height:1.55}
+.promotion-document-stage.leadership-only{background:#eff8fa;border-color:#cfe5eb}
+html[data-theme="winter"] .document-accordion{background:#204b57;border-color:#527b84}
+html[data-theme="winter"] .document-accordion-title{color:#e2f1ed}
+html[data-theme="winter"] .document-accordion-title:after{background:#315f69;color:#e4f4ef}
+html[data-theme="winter"] .document-accordion-content{border-color:#527b84}
+html[data-theme="winter"] .promotion-document-stage{background:#285461;border-color:#527b84}
+html[data-theme="winter"] .promotion-document-stage h3{color:#b7e5e9}
+html[data-theme="winter"] .promotion-document-stage>b,html[data-theme="winter"] .promotion-document-stage ol,html[data-theme="winter"] .promotion-document-stage p{color:#d0e3e1}
