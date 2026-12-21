@@ -563,3 +563,30 @@ html[data-theme="winter"] .account-kicker{color:#a7d2d7}
 .rank-criteria-summary>b{font-size:12px;color:#36788e}
 .rank-criteria-summary ul{padding-left:20px;margin:8px 0;color:#526f7a;font-size:12px}
 .rank-criteria-summary p{margin:7px 0;color:#526f7a;font-size:12px;line-height:1.5;white-space:pre-wrap}
+
+
+/* Центр уведомлений и журнал действий */
+.notification-bell{position:relative;width:40px;height:40px;border:1px solid #cfe0e9;border-radius:13px;background:#fff;color:#24536a;font-size:20px;cursor:pointer;flex-shrink:0}
+.notification-bell i{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:#d95757;color:#fff;font-size:10px;font-style:normal;font-weight:800}
+.notifications-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0}
+.notifications-toolbar>span{font-size:13px;color:#527383;font-weight:700}
+.notifications-toolbar button{font-size:11px;padding:8px 10px}
+.notification-list,.admin-audit{display:grid;gap:10px;margin:14px 0 24px}
+.notification-card,.audit-card{padding:14px;border:1px solid #dceaf0;border-radius:15px;background:#fff;box-shadow:0 5px 16px #2b7e9408}
+.notification-card.is-unread{border-left:4px solid #399cba;background:#f5fcfe}
+.notification-card-top,.audit-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.notification-card-top b,.audit-card-top b{font-size:14px;color:#28566a}
+.notification-card-top small,.audit-card-top small{font-size:10px;color:#829ba6;white-space:nowrap}
+.notification-card>p,.audit-card>p{margin:8px 0;color:#587584;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.notification-card-actions{display:flex;justify-content:flex-end}
+.notification-card-actions button{border:0;border-radius:9px;padding:8px 10px;background:#e8f5f8;color:#34748a;font-size:11px;font-weight:700}
+.notification-card-actions span{font-size:10px;color:#8aa0aa}
+.audit-card{border-left:3px solid #8bb9c8}
+.audit-card p{margin:5px 0}
+html[data-theme="winter"] .notification-bell{background:#1b4652;color:#e5f3ed;border-color:#527780}
+html[data-theme="winter"] .notification-card,html[data-theme="winter"] .audit-card{background:#214d59;border-color:#527d83}
+html[data-theme="winter"] .notification-card.is-unread{background:#285664;border-left-color:#8bd8e6}
+html[data-theme="winter"] .notification-card-top b,html[data-theme="winter"] .audit-card-top b{color:#e5f3ed}
+html[data-theme="winter"] .notification-card>p,html[data-theme="winter"] .audit-card>p{color:#c1d7d9}
+html[data-theme="winter"] .notifications-toolbar>span{color:#c1d7d9}
+@media(max-width:520px){.notification-card-top,.audit-card-top{flex-direction:column;gap:4px}.notifications-toolbar{align-items:flex-start}}
