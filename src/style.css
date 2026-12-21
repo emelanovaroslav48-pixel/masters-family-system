@@ -699,3 +699,9 @@ html[data-theme="winter"] .discipline-only{background:#234c58;border-color:#527b
 html[data-theme="winter"] .discipline-registry-stats>div,html[data-theme="winter"] .discipline-person{background:#1b424e;border-color:#527b84}
 html[data-theme="winter"] .discipline-person>h2,html[data-theme="winter"] .discipline-registry-stats b{color:#a9e0e8}
 @media(max-width:520px){.discipline-registry-stats{gap:6px}.discipline-registry-stats>div{padding:11px 5px}.discipline-registry-stats b{font-size:20px}.discipline-registry-stats span{font-size:10px}}
+
+
+/* Читаемость счётчика предупреждений в зимней теме */
+html[data-theme="winter"] .discipline-warning-counter{background:#e8f7fa!important;border:1px solid #b9dce4;color:#214b58}
+html[data-theme="winter"] .discipline-warning-counter b{color:#214b58!important}
+html[data-theme="winter"] .discipline-warning-counter p{color:#426d78!important}
