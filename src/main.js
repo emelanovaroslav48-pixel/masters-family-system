@@ -175,7 +175,7 @@ function members() {
   const familyMembers = data.familyMembers || [];
   const familyContent = (familyMembers.length
     ? '<div class="cards">' + familyMembers.map(m => `
-        <article class="item member-card">
+        <article class="item member-card" data-family-profile="${familyMembers.indexOf(m)}">
           <div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div>
           <div class="member-info"><b>${esc(m.nickname || "Участник")}</b>
             <p>${esc([m.position, m.rank].filter(x => x && x !== "Нет" && x !== "Не указан").join(" · ") || "Член семьи")}</p>
