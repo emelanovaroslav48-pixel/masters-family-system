@@ -393,7 +393,9 @@ function rankSystem() {
     content = history.length ? history.map(requestCard).join("") : '<div class="empty">Одобренных повышений пока нет.</div>';
   }
   const pendingRequests = rankRequests.filter(r => r.status === "На рассмотрении");
-  const adminQueue = isFamilyAdmin ? '<section class="rank-admin-queue"><h2>Заявки на рассмотрении</h2>' + (pendingRequests.length ? pendingRequests.map(r => '<article class="rank-request-card"><div class="rank-request-top"><b>' + esc(r.nickname) + '</b><span class="application-status">На рассмотрении</span></div><div class="rank-transition"><strong>' + esc(r.current_rank) + '</strong><span>→</span><strong>' + esc(r.requested_rank) + '</strong></div>' + criteriaView(r.criteria) + '<p>' + esc(r.reason) + '</p><small>' + new Date(r.created_at).toLocaleString("ru-RU") + '</small><label>Комментарий к решению<textarea data-rank-note="' + r.id + '" rows="2" placeholder="Необязательно"></textarea></label><div class="admin-actions"><button type="button" data-rank-review="' + r.id + '" data-status="Одобрена">Одобрить повышение</button><button type="button" data-rank-review="' + r.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Новых заявок на повышение нет.</div>') + '<button class="secondary-button" type="button" data-refresh-ranks>Обновить заявки</button></section>' : "";
+  const manualMembers = (data.familyMembers || []).filter(person => person.authUserId);
+  const manualForm = isFamilyAdmin ? '<form id="manual-rank-form" class="family-form rank-form"><h2>Решение руководства: назначить ранг</h2><p class="muted">Для рангов [7] и выше критерии не устанавливаются — решение принимает руководство.</p><label>Участник<select name="user_id" required><option value="">Выбери участника</option>' + manualMembers.map(person => '<option value="' + esc(person.authUserId) + '" data-nickname="' + esc(person.nickname) + '" data-rank="' + esc(person.rank || "") + '">' + esc(person.nickname) + ' — ' + esc(person.rank || "ранг не указан") + '</option>').join("") + '</select></label><label>Присваиваемый ранг<select name="requested_rank" required><option value="">Выбери ранг</option>' + ["[7]","[8]","[8.5]","[9]","[9.5]","[10]"].map(rank => '<option value="' + rank + '">' + rank + '</option>').join("") + '</select></label><label>Основание решения<textarea name="reason" minlength="5" maxlength="1000" required rows="3" placeholder="Укажи основание решения руководства…"></textarea></label><button class="apply-button" type="submit">Подтвердить назначение</button></form>' : "";
+  const adminQueue = isFamilyAdmin ? manualForm + '<section class="rank-admin-queue"><h2>Заявки на рассмотрении</h2>' + (pendingRequests.length ? pendingRequests.map(r => '<article class="rank-request-card"><div class="rank-request-top"><b>' + esc(r.nickname) + '</b><span class="application-status">На рассмотрении</span></div><div class="rank-transition"><strong>' + esc(r.current_rank) + '</strong><span>→</span><strong>' + esc(r.requested_rank) + '</strong></div>' + criteriaView(r.criteria) + '<p>' + esc(r.reason) + '</p><small>' + new Date(r.created_at).toLocaleString("ru-RU") + '</small><label>Комментарий к решению<textarea data-rank-note="' + r.id + '" rows="2" placeholder="Необязательно"></textarea></label><div class="admin-actions"><button type="button" data-rank-review="' + r.id + '" data-status="Одобрена">Одобрить повышение</button><button type="button" data-rank-review="' + r.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Новых заявок на повышение нет.</div>') + '<button class="secondary-button" type="button" data-refresh-ranks>Обновить заявки</button></section>' : "";
   return '<h1>Кадровая система</h1><p class="muted">Повышение рангов по утверждённым требованиям семьи «Мастера».</p><div class="council-tabs rank-tabs">' + sections.map(name => '<button data-rank-section="' + name + '" class="' + (activeRankSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div><p class="form-notice">' + esc(rankNotice) + '</p><section class="rank-content">' + content + '</section>' + adminQueue;
 }
 
@@ -559,6 +561,34 @@ function render() {
     const result = await supabase.from("rank_requests").insert({ user_id: adminUser.id, nickname: accountProfile.nickname, current_rank: accountProfile.game_rank, requested_rank: "[" + stage.to + "]", reason, criteria });
     if (result.error) rankNotice = result.error.code === "23505" ? "У тебя уже есть заявка на рассмотрении." : "Не удалось отправить заявку: " + result.error.message;
     else rankNotice = "Заявка отправлена руководству на проверку.";
+    await refreshRankRequests();
+    render();
+  });
+  root.querySelector("#manual-rank-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!isFamilyAdmin || !adminUser) return;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
+    const option = form.querySelector('select[name="user_id"] option:checked');
+    const nickname = option?.dataset.nickname || "";
+    const currentRank = option?.dataset.rank || "Не указан";
+    const requestedRank = String(values.requested_rank || "");
+    const reason = String(values.reason || "").trim();
+    const userId = String(values.user_id || "");
+    if (!userId || !requestedRank || reason.length < 5) { rankNotice = "Заполни все поля решения руководства."; render(); return; }
+    const next = Number(requestedRank.replace(/[^0-9.]/g, ""));
+    const current = Number(currentRank.replace(/[^0-9.]/g, ""));
+    if (Number.isFinite(current) && next <= current) { rankNotice = "Нельзя назначить ранг ниже или равный текущему."; render(); return; }
+    const button = form.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.textContent = "Сохраняем решение…"; }
+    const profileUpdate = await supabase.from("member_profiles").update({ game_rank: requestedRank, updated_at: new Date().toISOString() }).eq("user_id", userId);
+    if (profileUpdate.error) { rankNotice = "Не удалось обновить профиль: " + profileUpdate.error.message; render(); return; }
+    const appUpdate = await supabase.from("applications").update({ game_rank: requestedRank }).eq("user_id", userId).eq("status", "Одобрена");
+    if (appUpdate.error) { rankNotice = "Не удалось обновить карточку участника: " + appUpdate.error.message; render(); return; }
+    const historyInsert = await supabase.from("rank_requests").insert({ user_id: userId, nickname, current_rank: currentRank, requested_rank: requestedRank, reason, status: "Одобрена", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id, criteria: { leadership_decision: true } });
+    if (historyInsert.error) rankNotice = "Ранг обновлён, но не удалось записать историю: " + historyInsert.error.message;
+    else rankNotice = "Ранг участника успешно назначен решением руководства.";
+    await refreshApprovedMembers();
     await refreshRankRequests();
     render();
   });
