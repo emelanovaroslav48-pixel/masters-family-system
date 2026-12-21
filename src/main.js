@@ -463,7 +463,7 @@ function render() {
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
       <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions"><button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
-      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button>${isFamilyAdmin ? '<button data-menu-page="admin"><span>⚙</span><span><b>Панель руководства</b><small>Рассмотрение заявок</small></span></button>' : ""}</section></div>` : ""}
+      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button>${isFamilyAdmin ? '<button data-menu-page="admin"><span>⚙</span><span><b>Инструменты руководства</b><small>Заявки и управление составом</small></span></button>' : ""}</section></div>` : ""}
       <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
@@ -607,7 +607,7 @@ function render() {
     if (!userId || !requestedRank || reason.length < 5) { rankNotice = "Заполни все поля решения руководства."; render(); return; }
     const next = Number(requestedRank.replace(/[^0-9.]/g, ""));
     const current = Number(currentRank.replace(/[^0-9.]/g, ""));
-    if (Number.isFinite(current) && next <= current) { rankNotice = "Нельзя назначить ранг ниже или равный текущему."; render(); return; }
+    if (Number.isFinite(current) && next === current) { rankNotice = "У участника уже установлен этот ранг."; render(); return; }
     const button = form.querySelector('button[type="submit"]');
     if (button) { button.disabled = true; button.textContent = "Сохраняем решение…"; }
     const profileUpdate = await supabase.from("member_profiles").update({ game_rank: requestedRank, updated_at: new Date().toISOString() }).eq("user_id", userId);
