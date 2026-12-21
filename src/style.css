@@ -678,3 +678,24 @@ html[data-theme="winter"] .discipline-warning-counter{background:#234c58}
 html[data-theme="winter"] .discipline-record,html[data-theme="winter"] .discipline-issue-panel{background:#1b424e;border-color:#527b84}
 html[data-theme="winter"] .discipline-status.active{background:#654a2e;color:#ffe1bb}
 @media(max-width:520px){.discipline-rank-fields{grid-template-columns:1fr}.discipline-record{padding:11px}}
+
+
+/* Обновлённые формы взысканий и общий дисциплинарный реестр */
+.discipline-only[hidden]{display:none!important}
+.discipline-only{display:grid;gap:12px;margin:10px 0;padding:13px;border:1px solid var(--line,#dbe4e8);border-radius:12px;background:var(--soft,#f5fafb)}
+.discipline-confirm{display:flex!important;align-items:flex-start;gap:9px;line-height:1.45}
+.discipline-confirm input{width:18px!important;min-width:18px;margin-top:2px}
+.discipline-registry-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.discipline-registry-stats>div{display:grid;gap:4px;padding:14px 10px;border:1px solid var(--line,#dbe4e8);border-radius:14px;background:var(--surface,#fff);text-align:center}
+.discipline-registry-stats b{font-size:23px;color:var(--accent,#2797bb)}
+.discipline-registry-stats span{font-size:11px;color:var(--muted,#667b84)}
+.discipline-person{margin:14px 0;padding:15px;border:1px solid var(--line,#dbe4e8);border-radius:16px;background:var(--panel,#fff)}
+.discipline-person>h2{margin:0 0 10px;color:var(--accent,#2797bb);font-size:18px}
+.discipline-person>h3{margin:12px 0 7px;font-size:13px}
+.discipline-history{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#dbe4e8)}
+.discipline-history>summary{cursor:pointer;color:var(--accent,#2797bb);font-weight:800;font-size:13px}
+.discipline-history .discipline-record{background:var(--soft,#f7fbfc)}
+html[data-theme="winter"] .discipline-only{background:#234c58;border-color:#527b84}
+html[data-theme="winter"] .discipline-registry-stats>div,html[data-theme="winter"] .discipline-person{background:#1b424e;border-color:#527b84}
+html[data-theme="winter"] .discipline-person>h2,html[data-theme="winter"] .discipline-registry-stats b{color:#a9e0e8}
+@media(max-width:520px){.discipline-registry-stats{gap:6px}.discipline-registry-stats>div{padding:11px 5px}.discipline-registry-stats b{font-size:20px}.discipline-registry-stats span{font-size:10px}}
