@@ -254,14 +254,14 @@ function adminPanel() {
 }
 async function loadMemberAccount() {
   if (!adminUser) return;
-  const [profileResult, applicationResult, adminResult, rankResult] = await Promise.all([
+  const [profileResult, applicationResult, adminResult] = await Promise.all([
     supabase.from("member_profiles").select("user_id,nickname,telegram,game_rank").eq("user_id", adminUser.id).maybeSingle(),
     supabase.from("applications").select("id,status,decision_note,created_at").eq("user_id", adminUser.id).order("created_at", { ascending: false }),
-    supabase.from("family_admins").select("user_id").eq("user_id", adminUser.id).maybeSingle(),
-    supabase.from("rank_requests").select("requested_rank").eq("user_id", adminUser.id).eq("status", "Одобрена").order("reviewed_at", { ascending: false }).limit(1).maybeSingle()
+    supabase.from("family_admins").select("user_id").eq("user_id", adminUser.id).maybeSingle()
   ]);
+  // The member profile is the source of truth: manual leadership rank changes update it directly.
+  // Old approved rank requests must not overwrite a newer rank assigned by leadership.
   accountProfile = profileResult.data || { user_id: adminUser.id, nickname: "", telegram: "", game_rank: "" };
-  if (rankResult.data?.requested_rank) accountProfile.game_rank = rankResult.data.requested_rank;
   myApplications = applicationResult.data || [];
   isFamilyAdmin = !!adminResult.data;
   await refreshRankRequests();
