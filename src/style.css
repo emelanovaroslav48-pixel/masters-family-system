@@ -356,3 +356,92 @@ html[data-theme="classic"] .hero h1 span{color:#2587a8}
 html[data-theme="classic"] .hero p{color:#42788b}
 html[data-theme="classic"] .seal{color:#ffffff80}
 html[data-theme="classic"] .new-year-banner{display:none}
+
+
+/* НОВОГОДНИЙ МАКСИМУМ — разные снежные шапки и декор для каждого блока */
+html[data-theme="winter"] .welcome,
+html[data-theme="winter"] .hero,
+html[data-theme="winter"] .new-year-banner,
+html[data-theme="winter"] .honor-board,
+html[data-theme="winter"] .estate-shortcut,
+html[data-theme="winter"] .social-links,
+html[data-theme="winter"] .item,
+html[data-theme="winter"] .estate-property,
+html[data-theme="winter"] .vehicle-card,
+html[data-theme="winter"] .profile-card,
+html[data-theme="winter"] .council-intro,
+html[data-theme="winter"] .org-chart,
+html[data-theme="winter"] .rule-panel,
+html[data-theme="winter"] .rule-chapter,
+html[data-theme="winter"] .regulation-card {
+  overflow: visible;
+}
+html[data-theme="winter"] .welcome:before,
+html[data-theme="winter"] .hero:before,
+html[data-theme="winter"] .new-year-banner:before,
+html[data-theme="winter"] .honor-board:before,
+html[data-theme="winter"] .estate-shortcut:before,
+html[data-theme="winter"] .social-links:before,
+html[data-theme="winter"] .item:before,
+html[data-theme="winter"] .estate-property:before,
+html[data-theme="winter"] .vehicle-card:before,
+html[data-theme="winter"] .profile-card:before,
+html[data-theme="winter"] .council-intro:before,
+html[data-theme="winter"] .org-chart:before,
+html[data-theme="winter"] .rule-panel:before,
+html[data-theme="winter"] .rule-chapter:before,
+html[data-theme="winter"] .regulation-card:before {
+  content:""; position:absolute; z-index:4; pointer-events:none; top:-5px;
+  height:15px; border-radius:55% 45% 48% 42%;
+  background:linear-gradient(180deg,#fff 0%,#f8fdff 58%,#dcecf2 100%);
+  box-shadow:0 3px 5px #7b9da733, inset 0 -2px 2px #c6dce555;
+}
+/* Длинная мягкая снежная гряда на приветствии */
+html[data-theme="winter"] .welcome:before{left:7%;width:86%;height:13px;clip-path:polygon(0 40%,8% 18%,17% 36%,26% 5%,39% 29%,51% 0,64% 30%,77% 9%,88% 35%,100% 18%,100% 100%,0 100%)}
+/* На главном баннере — несколько снежных шапок */
+html[data-theme="winter"] .hero:before{left:5%;width:90%;height:17px;clip-path:polygon(0 45%,9% 8%,18% 32%,31% 0,43% 35%,55% 7%,68% 30%,79% 0,91% 34%,100% 12%,100% 100%,0 100%)}
+/* На новогоднем поздравлении — пушистый снег и сосульки */
+html[data-theme="winter"] .new-year-banner:before{left:4%;width:92%;height:18px;background:linear-gradient(180deg,#fff,#eaf5f6);clip-path:polygon(0 0,100% 0,100% 62%,94% 62%,92% 100%,89% 62%,76% 62%,73% 86%,70% 62%,55% 62%,52% 100%,49% 62%,34% 62%,31% 88%,28% 62%,12% 62%,9% 100%,6% 62%,0 62%)}
+/* Доска почёта — округлые снежные шапки */
+html[data-theme="winter"] .honor-board:before{left:9%;width:82%;height:14px;clip-path:polygon(0 48%,13% 8%,24% 38%,38% 0,52% 32%,67% 5%,82% 36%,100% 10%,100% 100%,0 100%)}
+/* Карточки транспорта — маленькие отдельные снежные островки */
+html[data-theme="winter"] .vehicle-card:before{left:12px;width:42%;height:11px;top:-4px;clip-path:polygon(0 35%,18% 0,39% 40%,60% 8%,82% 35%,100% 0,100% 100%,0 100%)}
+/* У недвижимости — плотный слой снега по краю */
+html[data-theme="winter"] .estate-property:before{left:0;right:0;width:100%;height:13px;border-radius:20px 20px 35% 35%;clip-path:polygon(0 0,100% 0,100% 68%,91% 55%,80% 80%,67% 52%,54% 83%,42% 52%,30% 78%,17% 49%,7% 76%,0 58%)}
+/* На социальных блоках — снег с небольшим свесом */
+html[data-theme="winter"] .social-links:before{left:14px;width:70%;height:12px;clip-path:polygon(0 35%,12% 0,25% 35%,41% 5%,56% 40%,73% 0,88% 32%,100% 8%,100% 100%,0 100%)}
+html[data-theme="winter"] .estate-shortcut:before{left:18px;width:58px;height:10px;top:-4px;clip-path:polygon(0 35%,22% 0,43% 42%,66% 8%,100% 30%,100% 100%,0 100%)}
+html[data-theme="winter"] .item:before{left:16px;width:54px;height:10px;top:-4px;clip-path:polygon(0 40%,20% 0,42% 36%,65% 5%,100% 35%,100% 100%,0 100%)}
+html[data-theme="winter"] .profile-card:before,
+html[data-theme="winter"] .council-intro:before,
+html[data-theme="winter"] .org-chart:before,
+html[data-theme="winter"] .rule-panel:before,
+html[data-theme="winter"] .rule-chapter:before,
+html[data-theme="winter"] .regulation-card:before{left:10%;width:80%;height:12px;clip-path:polygon(0 40%,14% 0,28% 35%,42% 5%,57% 38%,72% 0,87% 32%,100% 8%,100% 100%,0 100%)}
+
+/* Еловые веточки, огоньки и праздничные акценты */
+html[data-theme="winter"] .new-year-banner:after{content:"🌿 ✨ 🌿";position:absolute;right:12px;bottom:5px;font-size:17px;opacity:.8;pointer-events:none}
+html[data-theme="winter"] .welcome{border:1px solid #d5e5dc}
+html[data-theme="winter"] .welcome:after{content:"✦  ✧  ✦";position:absolute;right:14px;top:17px;color:#c5a45e;font-size:14px;letter-spacing:5px;pointer-events:none}
+html[data-theme="winter"] .estate-shortcut{border-color:#d6e5dc}
+html[data-theme="winter"] .estate-shortcut .shortcut-icon{box-shadow:0 3px 9px #2c6c5830}
+html[data-theme="winter"] .item,html[data-theme="winter"] .vehicle-card{border-color:#d9e7e1}
+html[data-theme="winter"] nav{box-shadow:0 -5px 20px #173e5810}
+html[data-theme="winter"] footer{color:#78949a}
+html[data-theme="winter"] .theme-switch{position:relative}
+html[data-theme="winter"] .theme-switch:after{content:"✦";position:absolute;right:-3px;top:-6px;color:#d9b45e;font-size:12px}
+
+/* Три независимых слоя снегопада с лёгким боковым движением */
+html[data-theme="winter"] .snowfall:before{animation:snow-fall-wind 19s linear infinite}
+html[data-theme="winter"] .snowfall:after{animation:snow-fall-wind-reverse 27s linear infinite}
+@keyframes snow-fall-wind{0%{transform:translate3d(-12px,-12%,0)}50%{transform:translate3d(20px,42%,0)}100%{transform:translate3d(-4px,100%,0)}}
+@keyframes snow-fall-wind-reverse{0%{transform:translate3d(22px,-10%,0)}50%{transform:translate3d(-18px,45%,0)}100%{transform:translate3d(10px,100%,0)}}
+
+/* Праздничные детали интерфейса */
+html[data-theme="winter"] nav button.selected{background:#edf4e9;border-radius:12px}
+html[data-theme="winter"] .back-button,
+html[data-theme="winter"] .leadership-filters button.selected,
+html[data-theme="winter"] .council-tabs button.selected{background:linear-gradient(135deg,#245a65,#397b6c);color:#fff4d5;border-color:#c6a765}
+html[data-theme="winter"] .number{background:linear-gradient(145deg,#244f68,#397b6c);color:#fff0c8}
+html[data-theme="winter"] .avatar{box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #d4e4dc}
+@media(prefers-reduced-motion:reduce){html[data-theme="winter"] .snowfall:before,html[data-theme="winter"] .snowfall:after{animation:none}}
