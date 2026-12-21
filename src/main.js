@@ -28,6 +28,7 @@ let applicationPanelOpen = false;
 let adminPanelOpen = false;
 let menuOpen = false;
 let adminUser = null;
+let isFamilyAdmin = false;
 let memberProfile = null;
 let myApplications = [];
 let memberAuthNotice = "";
@@ -240,12 +241,14 @@ function adminPanel() {
 }
 async function loadMemberAccount() {
   if (!adminUser) return;
-  const [profileResult, applicationResult] = await Promise.all([
+  const [profileResult, applicationResult, adminResult] = await Promise.all([
     supabase.from("member_profiles").select("user_id,nickname,telegram,game_rank").eq("user_id", adminUser.id).maybeSingle(),
-    supabase.from("applications").select("id,status,decision_note,created_at").eq("user_id", adminUser.id).order("created_at", { ascending: false })
+    supabase.from("applications").select("id,status,decision_note,created_at").eq("user_id", adminUser.id).order("created_at", { ascending: false }),
+    supabase.from("family_admins").select("user_id").eq("user_id", adminUser.id).maybeSingle()
   ]);
   memberProfile = profileResult.data || { user_id: adminUser.id, nickname: "", telegram: "", game_rank: "" };
   myApplications = applicationResult.data || [];
+  isFamilyAdmin = !!adminResult.data;
 }
 async function refreshApprovedMembers() {
   const result = await supabase.from("applications").select("id,user_id,nickname,game_rank,telegram,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
@@ -355,7 +358,7 @@ function profilePage() {
     (latest && latest.decision_note ? '<p class="form-notice">' + esc(latest.decision_note) + '</p>' : '') +
     '<button class="secondary-button" type="button" data-edit-profile>Изменить данные</button><button class="secondary-button" type="button" data-account-signout>Выйти из аккаунта</button></section><p class="muted">Должность и статус участника отображаются после решения руководства.</p>';
 }
-function adminPage() { return '<h1>Панель руководства</h1>' + adminPanel(); }
+function adminPage() { return isFamilyAdmin ? '<h1>Панель руководства</h1>' + adminPanel() : '<h1>Панель руководства</h1><div class="empty">Этот раздел доступен только руководству семьи.</div>'; }
 
 function render() {
   const pages = { home, members, council, decrees, rules, regulations, registration, profile: profilePage, admin: adminPage };
@@ -363,7 +366,7 @@ function render() {
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
       <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions"><button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
-      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button>${adminUser ? '<button data-menu-page="admin"><span>⚙</span><span><b>Панель руководства</b><small>Рассмотрение заявок</small></span></button>' : ""}</section></div>` : ""}
+      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button>${isFamilyAdmin ? '<button data-menu-page="admin"><span>⚙</span><span><b>Панель руководства</b><small>Рассмотрение заявок</small></span></button>' : ""}</section></div>` : ""}
       <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
@@ -405,11 +408,11 @@ function render() {
   root.querySelector("#member-profile-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const payload = { user_id: adminUser.id, nickname: values.nickname.trim(), telegram: values.telegram.trim(), game_rank: values.game_rank.trim(), updated_at: new Date().toISOString() }; const result = await supabase.from("member_profiles").upsert(payload, { onConflict: "user_id" }); memberProfileNotice = result.error ? "Не удалось сохранить профиль. Попробуй ещё раз." : "Данные профиля сохранены."; if (!result.error) memberProfile = payload; render(); });
   root.querySelector("#member-application-form")?.addEventListener("submit", async event => { event.preventDefault(); if (!memberProfile?.nickname || !memberProfile?.telegram || !memberProfile?.game_rank) { applicationNotice = "Сначала заполни и сохрани личный профиль."; render(); return; } const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const button = event.currentTarget.querySelector("button[type=submit]"); button.disabled = true; button.textContent = "Отправляем…"; const result = await supabase.from("applications").insert({ user_id: adminUser.id, nickname: memberProfile.nickname, game_rank: memberProfile.game_rank, telegram: memberProfile.telegram, message: values.message.trim() }); applicationNotice = result.error ? "Не удалось отправить заявку. Возможно, заявка уже подана." : "Заявка отправлена! Руководство рассмотрит её."; if (!result.error) await loadMemberAccount(); render(); });
   root.querySelector("[data-edit-profile]")?.addEventListener("click", () => { active = "registration"; render(); });
-  root.querySelector("[data-account-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; memberProfile = null; myApplications = []; active = "profile"; render(); });
+  root.querySelector("[data-account-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; isFamilyAdmin = false; memberProfile = null; myApplications = []; active = "profile"; render(); });
   root.querySelector("[data-admin-toggle]")?.addEventListener("click", () => { adminPanelOpen = !adminPanelOpen; render(); });
   root.querySelector("#admin-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email, password: values.password }); if (result.error) { adminNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await refreshAdminApplications(); });
   root.querySelector("#admin-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email, password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); adminNotice = result.error ? "Не удалось создать аккаунт: " + result.error.message : "Аккаунт создан. Подтверди почту, затем сообщи мне email для выдачи доступа."; render(); });
-  root.querySelector("[data-admin-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; adminApplications = []; render(); });
+  root.querySelector("[data-admin-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; isFamilyAdmin = false; memberProfile = null; myApplications = []; adminApplications = []; render(); });
   root.querySelector("[data-refresh-applications]")?.addEventListener("click", refreshAdminApplications);
   root.querySelectorAll("[data-review]").forEach(button => button.addEventListener("click", async () => { const id = button.dataset.review; const note = root.querySelector('[data-decision-note="' + id + '"]')?.value || ""; const result = await supabase.from("applications").update({ status: button.dataset.status, decision_note: note, reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", id); if (result.error) adminNotice = "Не удалось сохранить решение."; else await refreshApprovedMembers(); await refreshAdminApplications(); }));
   root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
