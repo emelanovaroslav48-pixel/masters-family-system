@@ -448,7 +448,8 @@ async function loadMemberAccount() {
   await refreshSeniorPremiumTasks();
 }
 async function refreshApprovedMembers() {
-  const result = await supabase.from("member_roster").select("id,user_id,nickname,game_rank,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
+  const rosterColumns = adminUser ? "id,user_id,nickname,game_rank,created_at" : "id,nickname,game_rank,created_at";
+  const result = await supabase.from("member_roster").select(rosterColumns).eq("status", "Одобрена").order("created_at", { ascending: false });
   if (result.error) return;
   const events=(personnelEvents||[]).slice().sort((a,b)=>new Date(a.event_date||a.created_at)-new Date(b.event_date||b.created_at)||new Date(a.created_at)-new Date(b.created_at));
   const latestPosition=new Map(),latestRank=new Map();
