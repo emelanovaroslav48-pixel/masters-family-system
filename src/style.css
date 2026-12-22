@@ -878,3 +878,12 @@ html[data-theme="winter"] .error-message{color:#8b2525}
 .senior-premium-action-form textarea{min-height:84px}
 .senior-award-form{display:grid;gap:12px}
 .senior-award-form textarea{min-height:80px}
+
+.senior-registry-group{border:1px solid var(--line,#dbe6e8);border-radius:14px;padding:14px 16px;margin:10px 0;background:var(--card,rgba(255,255,255,.55))}
+.senior-registry-group>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:750;min-height:28px}
+.senior-registry-group>summary::-webkit-details-marker{display:none}
+.senior-registry-group>summary::after{content:"＋";margin-left:auto;color:var(--accent,#2f8fa8);font-size:1.15rem}
+.senior-registry-group[open]>summary::after{content:"−"}
+.senior-registry-group>summary span{background:var(--soft,#edf5f6);border-radius:20px;padding:3px 9px;font-size:.85em}
+.senior-registry-group>article:first-of-type{margin-top:14px}
+.senior-registry-group>p{margin:12px 0 2px;color:var(--muted,#6b7b80)}
