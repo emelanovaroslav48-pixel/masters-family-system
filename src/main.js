@@ -448,7 +448,7 @@ async function loadMemberAccount() {
   await refreshSeniorPremiumTasks();
 }
 async function refreshApprovedMembers() {
-  const result = await supabase.from("applications").select("id,user_id,nickname,game_rank,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
+  const result = await supabase.from("approved_member_roster").select("id,user_id,nickname,game_rank,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
   if (result.error) return;
   const events=(personnelEvents||[]).slice().sort((a,b)=>new Date(a.event_date||a.created_at)-new Date(b.event_date||b.created_at)||new Date(a.created_at)-new Date(b.created_at));
   const latestPosition=new Map(),latestRank=new Map();
@@ -486,12 +486,7 @@ async function refreshApprovedMembers() {
   }
   data.members=roster;
 }
-async function refreshRankRequests() {
-  if (!adminUser) { rankRequests = []; return; }
-  const result = await supabase.from("rank_requests").select("*").order("created_at", { ascending: false });
-  if (result.error) { rankNotice = "Не удалось загрузить кадровые заявки: " + result.error.message; rankRequests = []; return; }
-  rankRequests = result.data || [];
-}
+async function refreshRankRequests() {\n  if (!adminUser) { rankRequests = []; return; }\n  let query = supabase.from("rank_requests").select("*");\n  if (!isFamilyAdmin) query = query.eq("user_id", adminUser.id);\n  const result = await query.order("created_at", { ascending: false });\n  if (result.error) { rankNotice = "Не удалось загрузить кадровые заявки: " + result.error.message; rankRequests = []; return; }\n  rankRequests = result.data || [];\n}
 async function refreshAdminApplications() {
   const result = await supabase.from("applications").select("*").order("created_at", { ascending: false });
   if (result.error) { adminNotice = "Нет доступа: аккаунт ещё не назначен администратором."; adminApplications = []; } else { adminApplications = result.data || []; adminNotice = ""; }
@@ -539,7 +534,7 @@ function decrees() {
 
 async function refreshCouncilData(){
  if(!adminUser){councilMeetings=[];councilVotes=[];councilGuestRequests=[];councilGuestApprovals=[];councilAttendance=[];councilCandidates=[];return;}
- const rs=await Promise.all([supabase.from("council_meetings").select("*").order("scheduled_at",{ascending:false}),supabase.from("council_votes").select("*"),supabase.from("council_guest_requests").select("*"),supabase.from("council_guest_approvals").select("*"),supabase.from("council_attendance").select("*"),supabase.from("applications").select("user_id,nickname,status").eq("status","Одобрена")]);
+ const rs=await Promise.all([supabase.from("council_meetings").select("*").order("scheduled_at",{ascending:false}),supabase.from("council_votes").select("*"),supabase.from("council_guest_requests").select("*"),supabase.from("council_guest_approvals").select("*"),supabase.from("council_attendance").select("*"),supabase.from("approved_member_roster").select("user_id,nickname,status").eq("status","Одобрена")]);
  councilMeetings=rs[0].data||[];councilVotes=rs[1].data||[];councilGuestRequests=rs[2].data||[];councilGuestApprovals=rs[3].data||[];councilAttendance=rs[4].data||[];councilCandidates=rs[5].data||[];councilNotice=rs.slice(0,5).find(x=>x.error)?.error?.message||"";
 }
 function councilRole(){const n=String(accountProfile?.nickname||"").toLowerCase();return (data.members||[]).find(m=>!m.vacant&&m.group==="Совет семьи"&&String(m.nickname||"").toLowerCase()===n)?.position||"";}
