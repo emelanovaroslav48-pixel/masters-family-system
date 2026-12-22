@@ -114,7 +114,9 @@ with check (
 create or replace view public.family_finance_balance with (security_invoker = true) as
 select
   coalesce(sum(case when operation_type = 'income' then amount else -amount end), 0)::numeric(16,2) as balance,
-  count(*)::bigint as operations_count
+  count(*)::bigint as operations_count,
+  coalesce(sum(amount) filter (where operation_type = 'income'),0)::numeric(16,2) as total_income,
+  coalesce(sum(amount) filter (where operation_type = 'expense'),0)::numeric(16,2) as total_expense
 from public.family_finance_transactions;
 
 grant select on public.family_finance_balance to authenticated;
