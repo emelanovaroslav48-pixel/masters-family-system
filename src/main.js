@@ -186,10 +186,23 @@ function personnelEventLabel(e){
 }
 function personnelManagement(){
  const people=(data.familyMembers||[]).filter(p=>p.authUserId);
- const options=people.map(p=>'<option value="'+esc(p.authUserId)+'" data-nickname="'+esc(p.nickname)+'">'+esc(p.nickname)+' · '+esc(p.position||"Член семьи")+' · '+esc(p.rank||"—")+'</option>').join("");
- const form='<form class="family-form personnel-form" data-family-personnel-form><label>Участник<select name="target_user_id" required><option value="">Выбери участника</option>'+options+'</select></label><label>Вид кадрового решения<select name="event_type" required><option value="">Выбери решение</option><option>Назначение</option><option>Освобождение от должности</option><option>Перевод</option><option>Изменение ранга</option></select></label><div class="discipline-rank-fields"><label>Прежняя должность<input name="from_position" maxlength="100" placeholder="Если применимо"></label><label>Новая должность<input name="to_position" maxlength="100" placeholder="Если применимо"></label></div><div class="discipline-rank-fields"><label>Прежнее подразделение<input name="from_group" maxlength="100"></label><label>Новое подразделение<input name="to_group" maxlength="100"></label></div><div class="discipline-rank-fields"><label>Прежний ранг<input name="from_rank" maxlength="20" placeholder="[6]"></label><label>Новый ранг<input name="to_rank" maxlength="20" placeholder="[7]"></label></div><label>Дата вступления решения в силу<input name="event_date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></label><label>Номер указа / приказа<input name="decree_number" maxlength="40" placeholder="Например, #144"></label><label>Основание и содержание решения<textarea name="reason" minlength="5" maxlength="1500" rows="3" required></textarea></label><button class="apply-button" type="submit">Зарегистрировать кадровое решение</button></form>';
+ const memberOptions=people.map(p=>{
+   const current=(data.members||[]).find(m=>!m.vacant&&String(m.nickname||"").toLowerCase()===String(p.nickname||"").toLowerCase());
+   return '<option value="'+esc(p.authUserId)+'" data-nickname="'+esc(p.nickname)+'">'+esc(p.nickname)+' · '+esc(current?.position||p.position||"Член семьи")+' · '+esc(current?.rank||p.rank||"—")+'</option>';
+ }).join("");
+ const roleOptions=(data.members||[]).map((m,i)=>({m,i})).filter(({m})=>!m.vacant&&m.position!=="Лидер семьи · Главный Мастер"||m.vacant&&m.position!=="Лидер семьи · Главный Мастер").map(({m,i})=>'<option value="'+i+'">'+esc(m.position)+' · '+esc(m.group||"Подразделение не указано")+' · '+(m.vacant?"Вакантно":esc(m.nickname))+'</option>').join("");
+ const form='<form class="family-form personnel-form" data-family-personnel-form>'+
+ '<section class="rank-info"><b>Действующая структура</b><p>Должности и подразделения берутся из раздела «Состав → Руководство». Выбери участника и нужную должность — прежние данные система подставит сама.</p></section>'+
+ '<label>Участник<select name="target_user_id" required><option value="">Выбери участника</option>'+memberOptions+'</select></label>'+
+ '<label>Кадровое решение<select name="event_type" required><option value="">Выбери решение</option><option>Назначение</option><option>Освобождение от должности</option><option>Перевод</option><option>Изменение ранга</option></select></label>'+
+ '<label>Должность по действующей структуре<select name="target_role"><option value="">Выбери должность из списка</option>'+roleOptions+'</select></label>'+
+ '<label data-personnel-rank-field hidden>Новый ранг<input name="to_rank" maxlength="20" placeholder="Например, [6]"></label>'+
+ '<label>Дата вступления решения в силу<input name="event_date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></label>'+
+ '<label>Номер указа / приказа<input name="decree_number" maxlength="40" placeholder="Например, #144"></label>'+
+ '<label>Основание и содержание решения<textarea name="reason" minlength="5" maxlength="1500" rows="3" required></textarea></label>'+
+ '<button class="apply-button" type="submit">Зарегистрировать кадровое решение</button></form>';
  const rows=personnelEvents.map(e=>'<article class="rank-request-card personnel-event-card"><div class="rank-request-top"><b>'+esc(e.target_nickname)+'</b><span class="application-status">'+esc(e.event_type)+'</span></div><p><b>'+esc(personnelDate(e.event_date))+'</b> · '+esc(e.created_by_nickname||"Руководство")+'</p><p>'+esc(personnelEventLabel(e))+'</p>'+(e.decree_number?'<p>Документ: '+esc(e.decree_number)+'</p>':'')+'<p>'+esc(e.reason)+'</p></article>').join("");
- return '<section class="rank-info"><b>Кадровые решения</b><p>Назначения, освобождения от должностей, переводы и изменения рангов фиксируются в единой истории. Записи не удаляются и доступны в личном деле участника.</p></section>'+form+(personnelNotice?'<p class="form-notice">'+esc(personnelNotice)+'</p>':'')+'<h2>Журнал кадровых решений</h2>'+(rows||'<div class="empty">Кадровых решений пока нет.</div>');
+ return '<section class="rank-info"><b>Кадровые решения</b><p>Реестр должностей синхронизирован со списком руководства. Назначение, перевод и освобождение обновляют карточки состава и личное дело участника. История решений сохраняется.</p></section>'+form+(personnelNotice?'<p class="form-notice">'+esc(personnelNotice)+'</p>':'')+'<h2>Журнал кадровых решений</h2>'+(rows||'<div class="empty">Кадровых решений пока нет.</div>');
 }
 function disciplineDate(v){return v?new Date(v).toLocaleString("ru-RU"):"Не указано";}
 function memberProfile(member){
@@ -865,23 +878,37 @@ function render() {
     await refreshAdminApplications();
   }));
   root.querySelectorAll("[data-rank-section]").forEach(button => button.addEventListener("click", async () => { activeRankSection = button.dataset.rankSection; if(activeRankSection==="Кадровые решения") await refreshPersonnelData(); render(); }));
-  root.querySelector("[data-family-personnel-form]")?.addEventListener("submit",async event=>{
-    event.preventDefault();
-    if(!isFamilyAdmin||!adminUser)return;
-    const form=event.currentTarget,values=Object.fromEntries(new FormData(form).entries()),option=form.querySelector('[name="target_user_id"] option:checked');
-    const nickname=option?.dataset.nickname||"",type=String(values.event_type||""),reason=String(values.reason||"").trim();
-    if(!nickname||reason.length<5||!type){personnelNotice="Проверь участника, вид решения и основание.";render();return;}
-    if(type==="Назначение"&&!String(values.to_position||"").trim()){personnelNotice="Для назначения укажи новую должность.";render();return;}
-    if(type==="Освобождение от должности"&&!String(values.from_position||"").trim()){personnelNotice="Укажи должность, от которой освобождается участник.";render();return;}
-    if(type==="Перевод"&&!String(values.to_position||"").trim()&&!String(values.to_group||"").trim()){personnelNotice="Для перевода укажи новую должность или подразделение.";render();return;}
-    if(type==="Изменение ранга"&&!String(values.to_rank||"").trim()){personnelNotice="Укажи новый ранг.";render();return;}
-    const payload={target_user_id:values.target_user_id,target_nickname:nickname,event_type:type,from_position:String(values.from_position||"").trim(),to_position:String(values.to_position||"").trim(),from_group:String(values.from_group||"").trim(),to_group:String(values.to_group||"").trim(),from_rank:String(values.from_rank||"").trim(),to_rank:String(values.to_rank||"").trim(),event_date:values.event_date,decree_number:String(values.decree_number||"").trim(),reason,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
-    const button=form.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent="Сохраняем решение…";}
-    const result=await supabase.from("family_personnel_events").insert(payload).select("id").maybeSingle();
-    if(result.error)personnelNotice="Не удалось зарегистрировать кадровое решение: "+result.error.message;
-    else{personnelNotice="Кадровое решение зарегистрировано и внесено в личное дело.";await sendNotification(values.target_user_id,"Кадровое решение внесено в личное дело",type+" · "+reason,"info","profile");await writeAdminLog("Кадровое решение: "+type,values.target_user_id,nickname,{from_position:payload.from_position,to_position:payload.to_position,from_rank:payload.from_rank,to_rank:payload.to_rank,reason,decree_number:payload.decree_number});await refreshAdminActionLogs();}
-    await refreshPersonnelData();await refreshApprovedMembers();render();
-  });
+  const personnelForm=root.querySelector("[data-family-personnel-form]");
+  if(personnelForm){
+    const typeSelect=personnelForm.querySelector('[name="event_type"]'),roleSelect=personnelForm.querySelector('[name="target_role"]'),rankField=personnelForm.querySelector("[data-personnel-rank-field]");
+    const syncPersonnelFields=()=>{const type=typeSelect?.value||"";roleSelect.closest("label").hidden=type==="Изменение ранга";rankField.hidden=type!=="Изменение ранга";roleSelect.required=type==="Назначение"||type==="Перевод";personnelForm.querySelector('[name="to_rank"]').required=type==="Изменение ранга";};
+    typeSelect?.addEventListener("change",syncPersonnelFields);syncPersonnelFields();
+    personnelForm.addEventListener("submit",async event=>{
+      event.preventDefault();if(!isFamilyAdmin||!adminUser)return;
+      const values=Object.fromEntries(new FormData(personnelForm).entries()),option=personnelForm.querySelector('[name="target_user_id"] option:checked'),nickname=option?.dataset.nickname||"",type=String(values.event_type||""),reason=String(values.reason||"").trim();
+      const person=(data.familyMembers||[]).find(p=>p.authUserId===values.target_user_id);
+      const currentIndex=(data.members||[]).findIndex(m=>!m.vacant&&String(m.nickname||"").toLowerCase()===nickname.toLowerCase());
+      const current=currentIndex>=0?data.members[currentIndex]:null;
+      const roleIndex=values.target_role===""?-1:Number(values.target_role),role=roleIndex>=0?data.members[roleIndex]:null;
+      if(!person||!nickname||reason.length<5||!type){personnelNotice="Проверь участника, вид решения и основание.";render();return;}
+      if((type==="Назначение"||type==="Перевод")&&!role){personnelNotice="Выбери должность из действующего списка руководства.";render();return;}
+      if(role&&!role.vacant&&String(role.nickname||"").toLowerCase()!==nickname.toLowerCase()){personnelNotice="Эта должность уже занята. Сначала освободи её или выбери вакантную.";render();return;}
+      if(type==="Назначение"&&current){personnelNotice="Участник уже занимает должность. Для смены должности выбери «Перевод».";render();return;}
+      if(type==="Перевод"&&!current){personnelNotice="У участника нет действующей руководящей должности. Используй «Назначение».";render();return;}
+      if(type==="Освобождение от должности"&&!current){personnelNotice="У участника нет должности в руководстве, от которой можно освободить.";render();return;}
+      if(type==="Изменение ранга"&&!String(values.to_rank||"").trim()){personnelNotice="Укажи новый ранг.";render();return;}
+      if((type==="Назначение"||type==="Перевод")&&current&&currentIndex===roleIndex){personnelNotice="Участник уже занимает эту должность.";render();return;}
+      const toPosition=(type==="Назначение"||type==="Перевод")?role.position:"";
+      const toGroup=(type==="Назначение"||type==="Перевод")?role.group:"";
+      const toRank=type==="Изменение ранга"?String(values.to_rank||"").trim():(role?.rank||"");
+      const payload={target_user_id:values.target_user_id,target_nickname:nickname,event_type:type,from_position:current?.position||"",to_position:toPosition,from_group:current?.group||"",to_group:toGroup,from_rank:current?.rank||person.rank||"",to_rank:toRank,event_date:values.event_date,decree_number:String(values.decree_number||"").trim(),reason,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
+      const button=personnelForm.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent="Сохраняем решение…";}
+      const result=await supabase.from("family_personnel_events").insert(payload).select("id").maybeSingle();
+      if(result.error)personnelNotice="Не удалось зарегистрировать кадровое решение: "+result.error.message;
+      else{personnelNotice="Кадровое решение зарегистрировано. Состав и личное дело обновлены.";await sendNotification(values.target_user_id,"Кадровое решение внесено в личное дело",type+" · "+reason,"info","profile");await writeAdminLog("Кадровое решение: "+type,values.target_user_id,nickname,{from_position:payload.from_position,to_position:payload.to_position,from_rank:payload.from_rank,to_rank:payload.to_rank,reason,decree_number:payload.decree_number});await refreshAdminActionLogs();}
+      await refreshPersonnelData();await refreshApprovedMembers();render();
+    });
+  }
   root.querySelector("#rank-target-select")?.addEventListener("change", event => { selectedRankTarget = Number(event.currentTarget.value); rankNotice = ""; render(); });
   root.querySelectorAll("[data-admin-section]").forEach(button => button.addEventListener("click", async () => { activeAdminSection = button.dataset.adminSection; if (activeAdminSection === "Журнал действий") await refreshAdminActionLogs(); render(); }));
   root.querySelector("[data-refresh-audit]")?.addEventListener("click", async () => { await refreshAdminActionLogs(); render(); });
