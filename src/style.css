@@ -813,3 +813,27 @@ html[data-theme="winter"] nav button.selected{color:#174c61}
 html[data-theme="winter"] .form-notice{color:#174e3c;background:#e8f6ed;border-color:#a8d4b8}
 html[data-theme="winter"] .error,
 html[data-theme="winter"] .error-message{color:#8b2525}
+
+/* Кабинет Старшего состава */
+.senior-staff-page{display:grid;gap:18px}
+.senior-staff-hero{position:relative;overflow:hidden;padding:26px;border-radius:20px;background:linear-gradient(125deg,#183b50,#24617a 58%,#3b8292);color:#fff;box-shadow:0 12px 30px #15384a22}
+.senior-staff-hero:after{content:"♜";position:absolute;right:22px;bottom:-28px;font-size:140px;opacity:.12}
+.senior-staff-hero>span{font-size:11px;letter-spacing:1.5px;opacity:.8}
+.senior-staff-hero h1{margin:10px 0;font-size:clamp(28px,6vw,42px);color:#fff}
+.senior-staff-hero p{max-width:560px;color:#e5f4f8}
+.senior-staff-rank{display:inline-flex;margin-top:12px;padding:8px 12px;border:1px solid #ffffff55;border-radius:999px;color:#fff;font-size:12px}
+.senior-section-tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border,#d9e1e6);padding-bottom:10px}
+.senior-section-tabs button{border:0;border-bottom:2px solid #327f9b;background:transparent;padding:10px 4px;font-weight:700;color:var(--text,#20313a)}
+.senior-section-tabs span{font-size:12px;color:var(--muted,#687780)}
+.senior-meeting-create{padding:18px;border:1px solid var(--border,#d9e1e6);border-radius:16px;background:var(--card,#fff)}
+.senior-meeting-create h2,.senior-list-title{margin:0 0 8px}
+.senior-meeting-create>p{color:var(--muted,#687780);font-size:14px}
+.senior-meeting-card{padding:18px}
+.senior-agenda{line-height:1.65;overflow-wrap:anywhere}
+.senior-meeting-finish{display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border,#d9e1e6)}
+.senior-meeting-actions{display:flex;gap:8px;flex-wrap:wrap}
+.senior-denied{text-align:center;padding:42px 18px;border:1px solid var(--border,#d9e1e6);border-radius:18px;background:var(--card,#fff)}
+.senior-denied-icon{font-size:42px}
+.senior-denied h2{margin:14px 0 8px}
+.senior-denied p{color:var(--muted,#687780);max-width:420px;margin:0 auto 20px}
+@media(max-width:520px){.senior-staff-hero{padding:20px}.senior-meeting-create{padding:14px}.senior-meeting-actions>*{width:100%}}
