@@ -852,3 +852,10 @@ html[data-theme="winter"] .error-message{color:#8b2525}
 .senior-report-review-card form{margin-top:14px}
 .senior-report-review-card form button{margin:4px 5px 4px 0}
 @media(max-width:600px){.senior-report-detail{flex-direction:column;gap:4px}.senior-report-detail b{text-align:left;max-width:100%}}
+
+.senior-points-shop .senior-shop-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.senior-points-shop .senior-shop-items>div{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid var(--border,#d6e4e6);border-radius:14px;background:rgba(127,190,202,.08);min-width:0}
+.senior-points-shop .senior-shop-items b{font-weight:750}
+.senior-points-shop .senior-shop-items span{font-size:.9em;opacity:.78;line-height:1.4}
+.senior-points-shop [data-shop-cost]{font-weight:750}
+@media(max-width:600px){.senior-points-shop .senior-shop-items{grid-template-columns:1fr}}
