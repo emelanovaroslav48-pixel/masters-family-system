@@ -49,6 +49,7 @@ let adminActionLogs = [];
 let disciplinaryActions = [];
 let disciplineAppeals = [];
 let personnelEvents = [];
+let personnelBaseRoster = null;
 let personnelNotice = "";
 let disciplineNotice = "";
 let notificationNotice = "";
@@ -363,32 +364,41 @@ async function loadMemberAccount() {
 async function refreshApprovedMembers() {
   const result = await supabase.from("applications").select("id,user_id,nickname,game_rank,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
   if (result.error) return;
-  const approved = (result.data || []).map(app => {
-    const event=personnelEvents.find(e=>e.target_user_id===app.user_id);
-    let position="Член семьи",group="",rank=app.game_rank;
-    if(event){
-      if(event.event_type==="Назначение"||event.event_type==="Перевод"){position=event.to_position||position;group=event.to_group||"";}
-      if(event.event_type==="Освобождение от должности"){position="Член семьи";group="";}
-      if(event.event_type==="Изменение ранга"&&event.to_rank)rank=event.to_rank;
-    }
-    return {requestId:"supabase-"+app.id,nickname:app.nickname,rank,position,group,status:"Действующий",authUserId:app.user_id||null};
+  const events=(personnelEvents||[]).slice().sort((a,b)=>new Date(a.event_date||a.created_at)-new Date(b.event_date||b.created_at)||new Date(a.created_at)-new Date(b.created_at));
+  const latestPosition=new Map(),latestRank=new Map();
+  events.forEach(e=>{
+    if(!e.target_user_id)return;
+    if(["Назначение","Перевод","Освобождение от должности"].includes(e.event_type))latestPosition.set(e.target_user_id,e);
+    if(e.event_type==="Изменение ранга"&&e.to_rank)latestRank.set(e.target_user_id,e);
   });
-  const approvedIds = new Set(approved.map(person => person.authUserId).filter(Boolean));
-  const approvedNames = new Set(approved.map(person => String(person.nickname || "").trim().toLowerCase()));
-  const saved = (data.familyMembers || []).filter(person =>
-    !String(person.requestId || "").startsWith("supabase-") &&
-    !(person.authUserId && approvedIds.has(person.authUserId)) &&
-    !approvedNames.has(String(person.nickname || "").trim().toLowerCase())
-  );
-  data.familyMembers = saved.concat(approved);
-  data.members = (data.members||[]).map(member=>{
-    const current=approved.find(p=>String(p.nickname||"").toLowerCase()===String(member.nickname||"").toLowerCase());
-    if(!current)return member;
-    const event=personnelEvents.find(e=>e.target_user_id===current.authUserId);
-    if(event?.event_type==="Освобождение от должности")return null;
-    const positionChanged=event&&(event.event_type==="Назначение"||event.event_type==="Перевод");
-    return {...member,position:positionChanged?current.position:member.position,profile:positionChanged?{...(member.profile||{}),displayPosition:current.position}:member.profile,rank:current.rank||member.rank,group:positionChanged?(current.group||member.group):member.group};
-  }).filter(Boolean);
+  const approved=(result.data||[]).map(app=>{
+    const pe=latestPosition.get(app.user_id),re=latestRank.get(app.user_id);
+    const position=pe?(pe.event_type==="Освобождение от должности"?"Член семьи":pe.to_position||"Член семьи"):"Член семьи";
+    const group=pe&&pe.event_type!=="Освобождение от должности"?(pe.to_group||""):"";
+    return {requestId:"supabase-"+app.id,nickname:app.nickname,rank:re?.to_rank||app.game_rank,position,group,status:"Действующий",authUserId:app.user_id||null};
+  });
+  const approvedIds=new Set(approved.map(p=>p.authUserId).filter(Boolean));
+  const approvedNames=new Set(approved.map(p=>String(p.nickname||"").trim().toLowerCase()));
+  const saved=(data.familyMembers||[]).filter(p=>!String(p.requestId||"").startsWith("supabase-")&&!(p.authUserId&&approvedIds.has(p.authUserId))&&!approvedNames.has(String(p.nickname||"").trim().toLowerCase()));
+  data.familyMembers=saved.concat(approved);
+  let roster=(personnelBaseRoster||data.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile}));
+  for(const e of events){
+    const nickname=String(e.target_nickname||"").toLowerCase();
+    let currentIndex=roster.findIndex(m=>!m.vacant&&String(m.nickname||"").toLowerCase()===nickname);
+    if(e.event_type==="Освобождение от должности"){
+      if(currentIndex>=0){const old=roster[currentIndex];roster[currentIndex]={...old,nickname:"Вакантно",vacant:true};}
+    }else if(e.event_type==="Назначение"||e.event_type==="Перевод"){
+      if(currentIndex>=0){const old=roster[currentIndex];roster[currentIndex]={...old,nickname:"Вакантно",vacant:true};}
+      let slot=roster.findIndex(m=>String(m.position||"").toLowerCase()===String(e.to_position||"").toLowerCase()&&String(m.group||"").toLowerCase()===String(e.to_group||"").toLowerCase());
+      if(slot<0)slot=roster.findIndex(m=>String(m.position||"").toLowerCase()===String(e.to_position||"").toLowerCase());
+      const assigned={group:e.to_group||"Старший состав",position:e.to_position,rank:e.to_rank||"",nickname:e.target_nickname,vacant:false};
+      if(slot>=0)roster[slot]={...roster[slot],...assigned};
+      else if(e.to_position)roster.push(assigned);
+    }else if(e.event_type==="Изменение ранга"&&currentIndex>=0){
+      roster[currentIndex]={...roster[currentIndex],rank:e.to_rank||roster[currentIndex].rank};
+    }
+  }
+  data.members=roster;
 }
 async function refreshRankRequests() {
   if (!adminUser) { rankRequests = []; return; }
@@ -1025,5 +1035,5 @@ function render() {
 render();
 fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
-  .then(async json => { data = { ...data, ...json }; await refreshApprovedMembers(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
+  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
   .catch(() => { loadError = true; render(); });
