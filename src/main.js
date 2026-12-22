@@ -57,7 +57,7 @@ let seniorSectors = [], seniorSectorMembers = [], seniorSectorNotice = "";
 let seniorMeetingNotice = "";
 let activeSeniorSection = "Собрания";
 let seniorReports=[], seniorReportNotice="", seniorShopOrders=[];
-let seniorFinanceTransactions=[], seniorFinanceBalance=0, seniorFinanceNotice="";
+let seniorFinanceTransactions=[], seniorFinanceBalance=0, seniorFinanceOperationsCount=0, seniorFinanceNotice="";
 function seniorReportRank(){const a=myApplications.find(x=>x.status==="Одобрена");return Number(String(a?.game_rank||"").replace(/[^0-9.]/g,""))||0;}
 function seniorCanSubmitReport(){return !!adminUser&&[7,8,9].includes(seniorReportRank());}
 function seniorCanReviewReport(){return !!adminUser&&seniorReportRank()>=9.5;}
@@ -132,7 +132,7 @@ function seniorFinanceAllowedSectors(){
 }
 function seniorCanWriteFinance(){return !!adminUser&&seniorFinanceAllowedSectors().length>0;}
 async function refreshSeniorFinance(){
- if(!canOpenSeniorStaff()){seniorFinanceTransactions=[];seniorFinanceBalance=0;return;}
+ if(!canOpenSeniorStaff()){seniorFinanceTransactions=[];seniorFinanceBalance=0;seniorFinanceOperationsCount=0;return;}
  await refreshSeniorSectors();
  const [rows,balance]=await Promise.all([
   supabase.from("family_finance_transactions").select("*").order("occurred_at",{ascending:false}).limit(500),
@@ -141,13 +141,14 @@ async function refreshSeniorFinance(){
  if(rows.error||balance.error){seniorFinanceNotice="Не удалось загрузить финансовый журнал: "+(rows.error?.message||balance.error?.message);return;}
  seniorFinanceTransactions=rows.data||[];
  seniorFinanceBalance=Number(balance.data?.balance||0);
+ seniorFinanceOperationsCount=Number(balance.data?.operations_count||0);
  seniorFinanceNotice="";
 }
 function seniorFinancePage(){
  const allowed=seniorFinanceAllowedSectors(),canWrite=seniorCanWriteFinance(),money=n=>Number(n||0).toLocaleString("ru-RU",{minimumFractionDigits:0,maximumFractionDigits:2}),sectors=allowed.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
  const form=canWrite?'<section class="senior-meeting-create"><h2>Добавить операцию</h2><p>Запись сразу попадёт в журнал и будет учтена в балансе. Подтверждение не требуется.</p><form class="family-form" data-finance-entry><label>Тип операции<select name="operation_type" required><option value="income">Доход</option><option value="expense">Расход</option></select></label><label>Сумма, виртов<input name="amount" type="number" min="0.01" max="999999999999" step="0.01" required placeholder="Например, 5000000"></label><label>Категория<input name="category" minlength="2" maxlength="80" required placeholder="Например, Взнос, покупка, выплата"></label><label>Описание<textarea name="description" rows="3" minlength="2" maxlength="1000" required placeholder="Укажи назначение операции"></textarea></label><label>Финансовый сектор<select name="sector_id" required>'+sectors+'</select></label><button class="apply-button" type="submit">Добавить в журнал</button></form></section>':'<section class="senior-meeting-create"><h2>Внесение операций недоступно</h2><p>Добавлять доходы и расходы могут только уполномоченные сотрудники финансовых секторов, а также участники с рангом 9.5 и 10.</p></section>';
  const rows=seniorFinanceTransactions.map(x=>{const sector=seniorSectors.find(s=>s.id===x.sector_id);const sign=x.operation_type==="income"?"+":"−";return '<article class="rank-request-card senior-finance-row"><div class="rank-request-top"><b>'+esc(x.category)+'</b><span class="application-status">'+(x.operation_type==="income"?"Доход":"Расход")+'</span></div><div class="senior-finance-amount '+(x.operation_type==="income"?"income":"expense")+'">'+sign+money(x.amount)+' вирт.</div><p>'+esc(x.description)+'</p><small>'+esc(new Date(x.occurred_at).toLocaleString("ru-RU"))+' · '+esc(x.created_by_nickname)+' · '+esc(sector?.name||"Финансовый сектор")+'</small></article>';}).join("");
- return '<section class="senior-staff-page"><div class="senior-staff-hero"><span>ФИНАНСОВАЯ ОТЧЁТНОСТЬ СЕМЬИ</span><h1>Доходы и расходы</h1><p>Единый журнал финансовых операций семьи «Мастера».</p></div><div class="senior-section-tabs"><button type="button" data-senior-section="Собрания">Собрания</button><button type="button" data-senior-section="Сектора">Распределение секторов</button><button type="button" data-senior-section="Отчётность">Еженедельная отчётность</button><button type="button" data-senior-section="Премии">Премии</button><button type="button" data-senior-section="Награды">Награды</button><button type="button" class="selected" data-senior-section="Финансы">Финансы</button>'+((isFamilyAdmin||seniorReportRank()>=9.5)?'<button type="button" data-senior-section="Инструменты">Инструменты</button>':'')+'</div>'+(seniorFinanceNotice?'<p class="form-notice">'+esc(seniorFinanceNotice)+'</p>':'')+'<section class="senior-finance-summary"><div><span>Текущий баланс</span><b>'+money(seniorFinanceBalance)+' вирт.</b></div><div><span>Операций в журнале</span><b>'+seniorFinanceTransactions.length+'</b></div></section>'+form+'<section class="senior-meeting-create"><h2>История операций</h2><p>Все записи сохраняются с автором и временем внесения. Проведённые операции нельзя удалить или изменить; ошибку нужно исправлять отдельной корректирующей записью.</p>'+(rows||'<p class="muted">Операций пока нет.</p>')+'</section></section>';
+ return '<section class="senior-staff-page"><div class="senior-staff-hero"><span>ФИНАНСОВАЯ ОТЧЁТНОСТЬ СЕМЬИ</span><h1>Доходы и расходы</h1><p>Единый журнал финансовых операций семьи «Мастера».</p></div><div class="senior-section-tabs"><button type="button" data-senior-section="Собрания">Собрания</button><button type="button" data-senior-section="Сектора">Распределение секторов</button><button type="button" data-senior-section="Отчётность">Еженедельная отчётность</button><button type="button" data-senior-section="Премии">Премии</button><button type="button" data-senior-section="Награды">Награды</button><button type="button" class="selected" data-senior-section="Финансы">Финансы</button>'+((isFamilyAdmin||seniorReportRank()>=9.5)?'<button type="button" data-senior-section="Инструменты">Инструменты</button>':'')+'</div>'+(seniorFinanceNotice?'<p class="form-notice">'+esc(seniorFinanceNotice)+'</p>':'')+'<section class="senior-finance-summary"><div><span>Текущий баланс</span><b>'+money(seniorFinanceBalance)+' вирт.</b></div><div><span>Операций в журнале</span><b>'+seniorFinanceOperationsCount+'</b></div></section>'+form+'<section class="senior-meeting-create"><h2>История операций</h2><p>Все записи сохраняются с автором и временем внесения. Проведённые операции нельзя удалить или изменить; ошибку нужно исправлять отдельной корректирующей записью.</p>'+(rows||'<p class="muted">Операций пока нет.</p>')+'</section></section>';
 }
 
 function seniorMeetingsPage(){
@@ -830,8 +831,8 @@ function render() {
    if(!seniorCanWriteFinance()||!sector){seniorFinanceNotice="Нет прав на внесение операций в выбранный сектор.";render();return;}
    if(!Number.isFinite(amount)||amount<=0||amount>999999999999||String(v.category||"").trim().length<2||String(v.description||"").trim().length<2){seniorFinanceNotice="Проверь сумму, категорию и описание операции.";render();return;}
    const r=await supabase.from("family_finance_transactions").insert({operation_type:v.operation_type,amount,category:String(v.category).trim(),description:String(v.description).trim(),sector_id:sector.id});
-   seniorFinanceNotice=r.error?"Не удалось добавить операцию: "+r.error.message:"Операция добавлена в журнал и учтена в балансе.";
-   await refreshSeniorFinance();render();
+   const resultNotice=r.error?"Не удалось добавить операцию: "+r.error.message:"Операция добавлена в журнал и учтена в балансе.";
+   await refreshSeniorFinance();seniorFinanceNotice=resultNotice;render();
   });
 
   root.querySelector("[data-senior-report-form]")?.addEventListener("input",event=>{const v=Object.fromEntries(new FormData(event.currentTarget).entries()),out=event.currentTarget.querySelector("[data-senior-points-preview]");if(out)out.textContent=String(seniorReportPoints(seniorReportRank(),v));});
