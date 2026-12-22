@@ -28,7 +28,8 @@ let applicationPanelOpen = false;
 let adminPanelOpen = false;
 let menuOpen = false;
 let helperMenuOpen = false;
-let activeHelperSection = "members";
+let supportRequests = [];
+let supportNotice = "";let activeHelperSection = "members";
 let adminUser = null;
 let isFamilyAdmin = false;
 let accountProfile = null;
@@ -815,7 +816,22 @@ function profilePage() {
 }
 function adminPage() { return isFamilyAdmin ? '<h1>Панель руководства</h1>' + adminPanel() : '<h1>Панель руководства</h1><div class="empty">Этот раздел доступен только руководству семьи.</div>'; }
 
-function siteHelperPage(){
+
+async function refreshSupportRequests(){
+ if(!adminUser){supportRequests=[];return;}
+ const r=await supabase.from("site_support_requests").select("*").order("created_at",{ascending:false}).limit(150);
+ if(r.error){supportNotice="Не удалось загрузить обращения: "+r.error.message;return;}
+ supportRequests=r.data||[];
+}
+function supportPage(){
+ if(!adminUser)return '<section class="senior-staff-page"><div class="senior-staff-hero"><span>ПОМОЩЬ И ОБРАТНАЯ СВЯЗЬ</span><h1>Техническая поддержка</h1><p>Сообщи об ошибке, предложи улучшение или задай вопрос по работе сайта.</p></div><section class="senior-meeting-create"><p>Чтобы отправить обращение и отслеживать ответ, сначала войди в личный аккаунт.</p>'+accountAuth()+'</section></section>';
+ const nickname=accountProfile?.nickname||myApplications.find(x=>x.status==="Одобрена")?.nickname||"Участник";
+ const card=x=>'<article class="rank-request-card support-request-card"><div class="rank-request-top"><b>'+esc(x.request_type)+'</b><span class="application-status">'+esc(x.status)+'</span></div><p><b>Раздел:</b> '+esc(x.page_name||"Не указан")+' · <b>Дата:</b> '+esc(new Date(x.created_at).toLocaleString("ru-RU"))+'</p><p class="support-request-text">'+esc(x.description).replace(/\n/g,"<br>")+'</p>'+(x.attachment_url?'<p><a href="'+esc(x.attachment_url)+'" target="_blank" rel="noopener noreferrer">Открыть скриншот / вложение ↗</a></p>':"")+(x.admin_reply?'<div class="support-admin-reply"><b>Ответ поддержки</b><p>'+esc(x.admin_reply).replace(/\n/g,"<br>")+'</p></div>':"")+(isFamilyAdmin?'<form class="family-form support-review-form" data-support-update="'+esc(x.id)+'"><label>Статус<select name="status"><option '+(x.status==="Новое"?"selected":"")+' value="Новое">Новое</option><option '+(x.status==="В работе"?"selected":"")+' value="В работе">В работе</option><option '+(x.status==="Решено"?"selected":"")+' value="Решено">Решено</option><option '+(x.status==="Закрыто"?"selected":"")+' value="Закрыто">Закрыто</option></select></label><label>Ответ пользователю<textarea name="admin_reply" rows="3" maxlength="2000">'+esc(x.admin_reply||"")+'</textarea></label><button class="apply-button" type="submit">Сохранить ответ</button></form>':"")+'</article>';
+ const own=supportRequests.filter(x=>x.user_id===adminUser.id);
+ return '<section class="senior-staff-page"><div class="senior-staff-hero"><span>ПОМОЩЬ И ОБРАТНАЯ СВЯЗЬ</span><h1>Техническая поддержка</h1><p>Сообщи об ошибке, предложи улучшение или задай вопрос по работе сайта.</p></div>'+(supportNotice?'<p class="form-notice">'+esc(supportNotice)+'</p>':"")+'<section class="senior-meeting-create"><h2>Оставить обращение</h2><p>Опиши, что произошло, на какой странице и что ты ожидал увидеть. Если ошибка повторяется, приложи ссылку на скриншот.</p><form class="family-form" data-support-form><label>Тип обращения<select name="request_type" required><option value="Ошибка на сайте">Сообщить об ошибке</option><option value="Предложение">Предложение по улучшению</option><option value="Вопрос">Вопрос по работе сайта</option></select></label><label>Раздел сайта<select name="page_name"><option value="">Не знаю / другой раздел</option><option>Главная</option><option>Состав</option><option>Совет</option><option>Указы</option><option>Документы</option><option>Взыскания</option><option>Регистрация и профиль</option><option>Кадровая система</option><option>Помощник по сайту</option><option>Кабинет Старшего состава</option><option>Другое</option></select></label><label>Описание<textarea name="description" rows="5" required minlength="10" maxlength="3000" placeholder="Например: при открытии личной карточки кнопка не реагирует. Происходит на телефоне после нажатия..."></textarea></label><label>Ссылка на скриншот (необязательно)<input type="url" name="attachment_url" maxlength="500" placeholder="https://..."></label><p class="muted">Обращение будет отправлено от имени: <b>'+esc(nickname)+'</b>.</p><button class="apply-button" type="submit">Отправить обращение</button></form></section><section class="senior-meeting-create"><h2>'+(isFamilyAdmin?"Все обращения":"Мои обращения")+' · '+(isFamilyAdmin?supportRequests.length:own.length)+'</h2><button class="secondary-button" type="button" data-support-refresh>Обновить список</button><div class="support-request-list">'+((isFamilyAdmin?supportRequests:own).map(card).join("")||'<p class="muted">Обращений пока нет.</p>')+'</div></section></section>';
+}
+
+function siteHelperPage(){function siteHelperPage(){
  const tabs='<div class="senior-section-tabs"><button type="button" class="'+(activeHelperSection==="senior"?"selected":"")+'" data-helper-section="senior">Старший состав</button><button type="button" class="'+(activeHelperSection==="members"?"selected":"")+'" data-helper-section="members">Члены семьи</button><button type="button" class="'+(activeHelperSection==="special"?"selected":"")+'" data-helper-section="special">Специализированные должности</button></div>';
  let content="";
  if(activeHelperSection==="senior"){
@@ -829,12 +845,12 @@ function siteHelperPage(){
 }
 
 function render() {
-  const pages = { home, members, council, decrees, documents: documentsPage, discipline: disciplineRegistryPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage, "senior-staff": seniorMeetingsPage, "site-helper": siteHelperPage };
+  const pages = { home, members, council, decrees, documents: documentsPage, discipline: disciplineRegistryPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage, "senior-staff": seniorMeetingsPage, "site-helper": siteHelperPage, "support": supportPage"site-helper": siteHelperPage };
   root.innerHTML = `
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
       <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions">${adminUser ? '<button class="notification-bell" type="button" data-notifications-open aria-label="Центр уведомлений">🔔' + (notifications.some(n => !n.is_read) ? '<i>' + notifications.filter(n => !n.is_read).length + '</i>' : '') + '</button>' : ""}<button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
-      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button>${adminUser ? '<button data-menu-page="notifications"><span>🔔</span><span><b>Уведомления' + (notifications.some(n => !n.is_read) ? ' · ' + notifications.filter(n => !n.is_read).length : '') + '</b><small>Решения и события аккаунта</small></span></button>' : ""}<button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button><div class="site-menu-helper"><button type="button" data-helper-menu-toggle aria-expanded="${helperMenuOpen}"><span>❔</span><span><b>Помощник по сайту</b><small>Инструкции для всех категорий</small></span><span class="helper-chevron">${helperMenuOpen?"−":"＋"}</span></button>${helperMenuOpen ? `<div class="site-menu-helper-items"><button type="button" data-helper-menu-section="senior">Старший состав</button><button type="button" data-helper-menu-section="members">Члены семьи</button><button type="button" data-helper-menu-section="special">Специализированные должности</button></div>` : ""}</div><button data-menu-page="senior-staff"><span>♜</span><span><b>Старший состав</b><small>Рабочий кабинет · доступ с 7 ранга</small></span></button></section></div>` : ""}
+      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button>${adminUser ? '<button data-menu-page="notifications"><span>🔔</span><span><b>Уведомления' + (notifications.some(n => !n.is_read) ? ' · ' + notifications.filter(n => !n.is_read).length : '') + '</b><small>Решения и события аккаунта</small></span></button>' : ""}<button data-menu-page="support"><span>✉</span><span><b>Техническая поддержка</b><small>Сообщить об ошибке или задать вопрос</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button><div class="site-menu-helper"><button type="button" data-helper-menu-toggle aria-expanded="${helperMenuOpen}"><span>❔</span><span><b>Помощник по сайту</b><small>Инструкции для всех категорий</small></span><span class="helper-chevron">${helperMenuOpen?"−":"＋"}</span></button>${helperMenuOpen ? `<div class="site-menu-helper-items"><button type="button" data-helper-menu-section="senior">Старший состав</button><button type="button" data-helper-menu-section="members">Члены семьи</button><button type="button" data-helper-menu-section="special">Специализированные должности</button></div>` : ""}</div><button data-menu-page="senior-staff"><span>♜</span><span><b>Старший состав</b><small>Рабочий кабинет · доступ с 7 ранга</small></span></button></section></div>` : ""}
       <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
@@ -848,7 +864,25 @@ function render() {
   root.querySelectorAll("[data-senior-section]").forEach(button=>button.addEventListener("click",async()=>{activeSeniorSection=button.dataset.seniorSection;if(activeSeniorSection==="Сектора"){await refreshSeniorSectors();}else if(activeSeniorSection==="Финансы"){await refreshSeniorFinance();}else if(activeSeniorSection==="Инструменты"){if(isFamilyAdmin){await refreshAdminApplications();await refreshRankRequests();await refreshAdminActionLogs();}await refreshSeniorDistinctionAwards();await refreshSeniorPremiumTasks();}else if(activeSeniorSection==="Премии"){await refreshSeniorPremiumTasks();}else if(activeSeniorSection==="Награды"){await refreshSeniorDistinctionAwards();}else if(activeSeniorSection==="Собрания")await refreshSeniorMeetings();else if(activeSeniorSection==="Отчётность"){await refreshSeniorReports();await refreshSeniorShopOrders();}render();}));
 
 
-  root.querySelector("[data-finance-entry]")?.addEventListener("submit",async event=>{
+  root.querySelector("[data-support-refresh]")?.addEventListener("click",async()=>{supportNotice="";await refreshSupportRequests();render();});
+  root.querySelector("[data-support-form]")?.addEventListener("submit",async event=>{
+   event.preventDefault();
+   if(!adminUser)return;
+   const form=event.currentTarget,v=Object.fromEntries(new FormData(form).entries()),description=String(v.description||"").trim(),nickname=accountProfile?.nickname||myApplications.find(x=>x.status==="Одобрена")?.nickname||"Участник";
+   if(description.length<10){supportNotice="Опиши проблему подробнее — минимум 10 символов.";render();return;}
+   const r=await supabase.from("site_support_requests").insert({user_id:adminUser.id,nickname,request_type:v.request_type,page_name:String(v.page_name||""),description,attachment_url:String(v.attachment_url||"").trim()});
+   supportNotice=r.error?"Не удалось отправить обращение: "+r.error.message:"Обращение отправлено. Его статус и ответ можно будет посмотреть ниже.";
+   await refreshSupportRequests();render();
+  });
+  root.querySelectorAll("[data-support-update]").forEach(form=>form.addEventListener("submit",async event=>{
+   event.preventDefault();
+   if(!isFamilyAdmin)return;
+   const v=Object.fromEntries(new FormData(form).entries()),r=await supabase.from("site_support_requests").update({status:v.status,admin_reply:String(v.admin_reply||"").trim(),updated_at:new Date().toISOString()}).eq("id",form.dataset.supportUpdate).select("id").maybeSingle();
+   supportNotice=r.error?"Не удалось сохранить обращение: "+r.error.message:!r.data?"Обращение не найдено или нет доступа.":"Ответ и статус сохранены.";
+   await refreshSupportRequests();render();
+  }));
+
+  root.querySelector("[data-finance-entry]")?.addEventListener("submit",async event=>{  root.querySelector("[data-finance-entry]")?.addEventListener("submit",async event=>{
    event.preventDefault();
    const form=event.currentTarget,v=Object.fromEntries(new FormData(form).entries()),allowed=seniorFinanceAllowedSectors();
    const amount=Number(v.amount),sector=allowed.find(x=>x.id===v.sector_id);
@@ -891,7 +925,7 @@ function render() {
   root.querySelectorAll("[data-senior-cancel]").forEach(button=>button.addEventListener("click",async()=>{if(!canOpenSeniorStaff()||!confirm("Отменить это собрание?"))return;const r=await supabase.from("senior_staff_meetings").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",button.dataset.seniorCancel);if(r.error)seniorMeetingNotice="Не удалось отменить собрание: "+r.error.message;else await refreshSeniorMeetings();render();}));
   root.querySelector("[data-menu-close]")?.addEventListener("click", () => { menuOpen = false; render(); });
   root.querySelector("[data-menu-backdrop]")?.addEventListener("click", event => { if (event.target === event.currentTarget) { menuOpen = false; render(); } });
-  root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); render(); }));
+  root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); if(active==="support"){supportNotice="";await refreshSupportRequests();} render(); }));root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); render(); }));
   root.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     siteTheme = siteTheme === "winter" ? "classic" : "winter";
     try { localStorage.setItem("masters-site-theme", siteTheme); } catch {}
