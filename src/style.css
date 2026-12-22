@@ -859,3 +859,6 @@ html[data-theme="winter"] .error-message{color:#8b2525}
 .senior-points-shop .senior-shop-items span{font-size:.9em;opacity:.78;line-height:1.4}
 .senior-points-shop [data-shop-cost]{font-weight:750}
 @media(max-width:600px){.senior-points-shop .senior-shop-items{grid-template-columns:1fr}}
+
+.senior-award-form{display:grid;gap:12px}
+.senior-award-form textarea{min-height:100px}
