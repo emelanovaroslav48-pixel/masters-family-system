@@ -369,7 +369,7 @@ async function refreshApprovedMembers() {
   events.forEach(e=>{
     if(!e.target_user_id)return;
     if(["Назначение","Перевод","Освобождение от должности"].includes(e.event_type))latestPosition.set(e.target_user_id,e);
-    if(e.event_type==="Изменение ранга"&&e.to_rank)latestRank.set(e.target_user_id,e);
+    if(e.to_rank&&["Изменение ранга","Назначение","Перевод"].includes(e.event_type))latestRank.set(e.target_user_id,e);
   });
   const approved=(result.data||[]).map(app=>{
     const pe=latestPosition.get(app.user_id),re=latestRank.get(app.user_id);
@@ -1035,5 +1035,5 @@ function render() {
 render();
 fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
-  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
+  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
   .catch(() => { loadError = true; render(); });
