@@ -827,7 +827,8 @@ function siteHelperPage(){
  }
  return '<section class="senior-staff-page"><div class="senior-staff-hero"><span>ЦЕНТР ПОДСКАЗОК</span><h1>Помощник по сайту</h1><p>Инструкции для разных категорий участников семьи «Мастера».</p></div>'+tabs+content+'</section>';
 }
-\nfunction render() {
+
+function render() {
   const pages = { home, members, council, decrees, documents: documentsPage, discipline: disciplineRegistryPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage, "senior-staff": seniorMeetingsPage, "site-helper": siteHelperPage };
   root.innerHTML = `
     <div class="app">
