@@ -51,8 +51,9 @@ for each row execute function public.set_family_finance_transaction_author();
 
 alter table public.family_finance_transactions enable row level security;
 
-grant select, insert on public.family_finance_transactions to authenticated;
-revoke update, delete, truncate on public.family_finance_transactions from anon, authenticated;
+revoke all on table public.family_finance_transactions from public, anon;
+grant select, insert on table public.family_finance_transactions to authenticated;
+revoke update, delete, truncate on table public.family_finance_transactions from authenticated;
 
 drop policy if exists family_finance_read_senior on public.family_finance_transactions;
 create policy family_finance_read_senior
@@ -119,4 +120,5 @@ select
   coalesce(sum(amount) filter (where operation_type = 'expense'),0)::numeric(16,2) as total_expense
 from public.family_finance_transactions;
 
-grant select on public.family_finance_balance to authenticated;
+revoke all on table public.family_finance_balance from public, anon;
+grant select on table public.family_finance_balance to authenticated;
