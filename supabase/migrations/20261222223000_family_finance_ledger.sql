@@ -120,5 +120,5 @@ select
   coalesce(sum(amount) filter (where operation_type = 'expense'),0)::numeric(16,2) as total_expense
 from public.family_finance_transactions;
 
-revoke all on table public.family_finance_balance from public, anon;
+revoke all on table public.family_finance_balance from public, anon, authenticated;
 grant select on table public.family_finance_balance to authenticated;
