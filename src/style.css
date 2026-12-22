@@ -887,3 +887,15 @@ html[data-theme="winter"] .error-message{color:#8b2525}
 .senior-registry-group>summary span{background:var(--soft,#edf5f6);border-radius:20px;padding:3px 9px;font-size:.85em}
 .senior-registry-group>article:first-of-type{margin-top:14px}
 .senior-registry-group>p{margin:12px 0 2px;color:var(--muted,#6b7b80)}
+
+
+.senior-sector-card{display:grid;gap:12px}
+.senior-sector-lead{margin:0;padding:10px 12px;border-radius:12px;background:rgba(95,165,180,.09)}
+.senior-sector-members{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line,#dbe6e8)}
+.senior-sector-people{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.senior-sector-people li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line,#dbe6e8);border-radius:10px;min-width:0}
+.senior-sector-people li span{overflow-wrap:anywhere}
+.senior-sector-lead-form,.senior-sector-assign-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;padding-top:10px;border-top:1px solid var(--line,#dbe6e8)}
+.senior-sector-lead-form label,.senior-sector-assign-form label{min-width:0}
+.senior-sector-card>button[data-sector-archive]{justify-self:start}
+@media(max-width:600px){.senior-sector-lead-form,.senior-sector-assign-form{grid-template-columns:1fr}.senior-sector-lead-form button,.senior-sector-assign-form button{justify-self:start}.senior-sector-people li{align-items:flex-start;flex-direction:column}}
