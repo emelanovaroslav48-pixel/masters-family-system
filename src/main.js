@@ -827,7 +827,7 @@ async function refreshSupportRequests(){
 function supportPage(){
  if(!adminUser)return '<section class="senior-staff-page"><div class="senior-staff-hero"><span>ПОМОЩЬ И ОБРАТНАЯ СВЯЗЬ</span><h1>Техническая поддержка</h1><p>Сообщи об ошибке, предложи улучшение или задай вопрос по работе сайта.</p></div><section class="senior-meeting-create"><p>Чтобы отправить обращение и отслеживать ответ, сначала войди в личный аккаунт.</p>'+accountAuth()+'</section></section>';
  const nickname=accountProfile?.nickname||myApplications.find(x=>x.status==="Одобрена")?.nickname||"Участник";
- const card=x=>'<article class="rank-request-card support-request-card"><div class="rank-request-top"><b>'+esc(x.request_type)+'</b><span class="application-status">'+esc(x.status)+'</span></div><p><b>От:</b> '+esc(x.nickname||"Участник")+' · <b>Раздел:</b> '+esc(x.page_name||"Не указан")+' · <b>Дата:</b> '+esc(new Date(x.created_at).toLocaleString("ru-RU"))+'</p><p class="support-request-text">'+esc(x.description).replace(/\n/g,"<br>")+'</p>'+(x.attachment_url?'<p><a href="'+esc(x.attachment_url)+'" target="_blank" rel="noopener noreferrer">Открыть скриншот / вложение ↗</a></p>':"")+(x.admin_reply?'<div class="support-admin-reply"><b>Ответ поддержки</b><p>'+esc(x.admin_reply).replace(/\n/g,"<br>")+'</p></div>':"")+(canManageSupport()&&x.status!=="Закрыто"?'<form class="family-form support-review-form" data-support-update="'+esc(x.id)+'"><label>Ответ пользователю<textarea name="admin_reply" rows="3" maxlength="2000">'+esc(x.admin_reply||"")+'</textarea></label><div class="support-actions"><button class="apply-button" type="submit">Сохранить ответ</button><button class="secondary-button" type="button" data-support-resolve="'+esc(x.id)+'">Решено</button><button class="secondary-button" type="button" data-support-close="'+esc(x.id)+'">Закрыть</button></div></form>':(x.status==="Закрыто"?'<p class="support-closed-note">Вопрос закрыт. Редактирование недоступно.</p>':""))+'</article>';
+ const card=x=>'<article class="rank-request-card support-request-card"><div class="rank-request-top"><b>'+esc(x.request_type)+'</b><span class="application-status">'+esc(x.status)+'</span></div><p><b>От:</b> '+esc(x.nickname||"Участник")+' · <b>Раздел:</b> '+esc(x.page_name||"Не указан")+' · <b>Дата:</b> '+esc(new Date(x.created_at).toLocaleString("ru-RU"))+'</p><p class="support-request-text">'+esc(x.description).replace(/\n/g,"<br>")+'</p>'+(x.attachment_url?'<p><a href="'+esc(x.attachment_url)+'" target="_blank" rel="noopener noreferrer">Открыть скриншот / вложение ↗</a></p>':"")+(x.admin_reply?'<div class="support-admin-reply"><b>Ответ поддержки</b><p>'+esc(x.admin_reply).replace(/\n/g,"<br>")+'</p></div>':"")+(canManageSupport()&&!["Решено","Закрыто"].includes(x.status)?'<form class="family-form support-review-form" data-support-update="'+esc(x.id)+'"><label>Ответ пользователю<textarea name="admin_reply" rows="3" maxlength="2000">'+esc(x.admin_reply||"")+'</textarea></label><div class="support-actions"><button class="apply-button" type="submit">Сохранить ответ</button><button class="secondary-button" type="button" data-support-resolve="'+esc(x.id)+'">Решено</button><button class="secondary-button" type="button" data-support-close="'+esc(x.id)+'">Закрыть</button></div></form>':(["Решено","Закрыто"].includes(x.status)?'<p class="support-closed-note">Обращение отмечено как решённое или закрыто. Редактирование недоступно.</p>':""))+'</article>';
  const own=supportRequests.filter(x=>x.user_id===adminUser.id);
  const list=canManageSupport()?supportRequests:own;
  const groups=["Новое","В работе","Решено","Закрыто"];
@@ -881,22 +881,22 @@ function render() {
   root.querySelectorAll("[data-support-update]").forEach(form=>form.addEventListener("submit",async event=>{
    event.preventDefault();
    if(!canManageSupport())return;
-   const v=Object.fromEntries(new FormData(form).entries()),r=await supabase.from("site_support_requests").update({admin_reply:String(v.admin_reply||"").trim(),updated_at:new Date().toISOString()}).eq("id",form.dataset.supportUpdate).neq("status","Закрыто").select("id").maybeSingle();
-   supportNotice=r.error?"Не удалось сохранить обращение: "+r.error.message:!r.data?"Вопрос уже закрыт или нет доступа.":"Ответ сохранён.";
+   const v=Object.fromEntries(new FormData(form).entries()),r=await supabase.from("site_support_requests").update({admin_reply:String(v.admin_reply||"").trim(),updated_at:new Date().toISOString()}).eq("id",form.dataset.supportUpdate).neq("status","Решено").neq("status","Закрыто").select("id").maybeSingle();
+   supportNotice=r.error?"Не удалось сохранить обращение: "+r.error.message:!r.data?"Обращение уже решено/закрыто или нет доступа.":"Ответ сохранён.";
    await refreshSupportRequests();render();
   }));
   root.querySelectorAll("[data-support-resolve]").forEach(button=>button.addEventListener("click",async()=>{
    if(!canManageSupport())return;
    button.disabled=true;
-   const r=await supabase.from("site_support_requests").update({status:"Решено",updated_at:new Date().toISOString()}).eq("id",button.dataset.supportResolve).neq("status","Закрыто").select("id").maybeSingle();
-   supportNotice=r.error?"Не удалось отметить вопрос решённым: "+r.error.message:!r.data?"Вопрос уже закрыт или не найден.":"Вопрос отмечен как решённый.";
+   const r=await supabase.from("site_support_requests").update({status:"Решено",updated_at:new Date().toISOString()}).eq("id",button.dataset.supportResolve).neq("status","Решено").neq("status","Закрыто").select("id").maybeSingle();
+   supportNotice=r.error?"Не удалось отметить вопрос решённым: "+r.error.message:!r.data?"Обращение уже решено/закрыто или не найдено.":"Вопрос отмечен как решённый.";
    await refreshSupportRequests();render();
   }));
   root.querySelectorAll("[data-support-close]").forEach(button=>button.addEventListener("click",async()=>{
    if(!canManageSupport()||!confirm("Закрыть вопрос? После закрытия редактирование будет недоступно."))return;
    button.disabled=true;
-   const r=await supabase.from("site_support_requests").update({status:"Закрыто",updated_at:new Date().toISOString()}).eq("id",button.dataset.supportClose).neq("status","Закрыто").select("id").maybeSingle();
-   supportNotice=r.error?"Не удалось закрыть вопрос: "+r.error.message:!r.data?"Вопрос уже закрыт или не найден.":"Вопрос закрыт. Редактирование отключено.";
+   const r=await supabase.from("site_support_requests").update({status:"Закрыто",updated_at:new Date().toISOString()}).eq("id",button.dataset.supportClose).neq("status","Решено").neq("status","Закрыто").select("id").maybeSingle();
+   supportNotice=r.error?"Не удалось закрыть вопрос: "+r.error.message:!r.data?"Обращение уже решено/закрыто или не найдено.":"Вопрос закрыт. Редактирование отключено.";
    await refreshSupportRequests();render();
   }));
 
