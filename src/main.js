@@ -406,6 +406,7 @@ async function loadMemberAccount() {
   await refreshApprovedMembers();
   await refreshNotifications();
   await refreshDisciplineData();
+  await refreshSeniorDistinctionAwards();
 }
 async function refreshApprovedMembers() {
   const result = await supabase.from("applications").select("id,user_id,nickname,game_rank,created_at").eq("status", "Одобрена").order("created_at", { ascending: false });
