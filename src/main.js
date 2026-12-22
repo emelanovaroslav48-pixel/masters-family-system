@@ -314,7 +314,7 @@ function personnelManagement(){
    const current=(data.members||[]).find(m=>!m.vacant&&String(m.nickname||"").toLowerCase()===String(p.nickname||"").toLowerCase());
    return '<option value="'+esc(p.authUserId)+'" data-nickname="'+esc(p.nickname)+'">'+esc(p.nickname)+' · '+esc(current?.position||p.position||"Член семьи")+' · '+esc(current?.rank||p.rank||"—")+'</option>';
  }).join("");
- const roleOptions=(data.members||[]).map((m,i)=>({m,i})).filter(({m})=>m.position!=="Лидер семьи · Главный Мастер").map(({m,i})=>'<option value="'+i+'">'+esc(m.position)+' · '+esc(m.group||"Подразделение не указано")+' · '+(m.vacant?"Вакантно":esc(m.nickname))+'</option>').join("");
+ const roleOptions=(data.members||[]).map((m,i)=>({m,i})).filter(({m})=>m.position!=="Лидер семьи · Главный Мастер"&&(isFamilyAdmin||(Number(String(m.rank||"").replace(/[^0-9.]/g,""))||0)<=9)).map(({m,i})=>'<option value="'+i+'">'+esc(m.position)+' · '+esc(m.group||"Подразделение не указано")+' · '+(m.vacant?"Вакантно":esc(m.nickname))+'</option>').join("");
  const form='<form class="family-form personnel-form" data-family-personnel-form>'+
  '<section class="rank-info"><b>Одно кадровое решение</b><p>Выбери участника, укажи должность и/или новый ранг. Система сама определит вид решения по действующему составу.</p></section>'+
  '<label>Участник<select name="target_user_id" required><option value="">Выбери участника</option>'+memberOptions+'</select></label>'+
@@ -1117,6 +1117,7 @@ function render() {
   root.querySelector("#admin-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email, password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); adminNotice = result.error ? "Не удалось создать аккаунт: " + result.error.message : "Аккаунт создан. Подтверди почту, затем сообщи мне email для выдачи доступа."; render(); });
   root.querySelector("[data-refresh-applications]")?.addEventListener("click", refreshAdminApplications);
   root.querySelectorAll("[data-review]").forEach(button => button.addEventListener("click", async () => {
+    if (!adminUser || (!isFamilyAdmin && seniorStaffRank() < 9.5)) return;
     const id = button.dataset.review;
     const note = root.querySelector('[data-decision-note="' + id + '"]')?.value || "";
     const app = adminApplications.find(item => item.id === id);
@@ -1227,12 +1228,28 @@ function render() {
     if (Number.isFinite(current) && next === current) { rankNotice = "У участника уже установлен этот ранг."; render(); return; }
     const button = form.querySelector('button[type="submit"]');
     if (button) { button.disabled = true; button.textContent = "Сохраняем решение…"; }
+    let deputyRequestId = null;
+    if (!isFamilyAdmin) {
+      const pendingInsert = await supabase.from("rank_requests").insert({ user_id: userId, nickname, current_rank: currentRank, requested_rank: requestedRank, reason, status: "На рассмотрении", criteria: { leadership_manual: true } }).select("id").maybeSingle();
+      if (pendingInsert.error || !pendingInsert.data) { rankNotice = "Не удалось создать запись кадрового решения: " + (pendingInsert.error?.message || "запись не создана"); render(); return; }
+      deputyRequestId = pendingInsert.data.id;
+    }
     const profileUpdate = await supabase.from("member_profiles").update({ game_rank: requestedRank, updated_at: new Date().toISOString() }).eq("user_id", userId).select("user_id,game_rank").maybeSingle();
-    if (profileUpdate.error || !profileUpdate.data) { rankNotice = "Не удалось изменить ранг в профиле. Проверь права руководства и наличие профиля участника." + (profileUpdate.error ? " " + profileUpdate.error.message : " Запись не была обновлена."); render(); return; }
+    if (profileUpdate.error || !profileUpdate.data) {
+      if (deputyRequestId) await supabase.from("rank_requests").update({ status: "Отклонена", admin_note: "Не удалось изменить профиль участника.", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", deputyRequestId);
+      rankNotice = "Не удалось изменить ранг в профиле. Проверь права руководства и наличие профиля участника." + (profileUpdate.error ? " " + profileUpdate.error.message : " Запись не была обновлена."); render(); return;
+    }
     const appUpdate = await supabase.from("applications").update({ game_rank: requestedRank }).eq("user_id", userId).eq("status", "Одобрена");
-    if (appUpdate.error) { rankNotice = "Не удалось обновить карточку участника: " + appUpdate.error.message; render(); return; }
-    const historyInsert = await supabase.from("rank_requests").insert({ user_id: userId, nickname, current_rank: currentRank, requested_rank: requestedRank, reason, status: "Одобрена", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id, criteria: { leadership_decision: true } });
-    if (historyInsert.error) rankNotice = "Ранг обновлён, но не удалось записать историю: " + historyInsert.error.message;
+    if (appUpdate.error) { rankNotice = "Ранг обновлён в профиле, но не удалось обновить карточку участника: " + appUpdate.error.message; render(); return; }
+    let historyError = null;
+    if (deputyRequestId) {
+      const historyUpdate = await supabase.from("rank_requests").update({ status: "Одобрена", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", deputyRequestId);
+      historyError = historyUpdate.error;
+    } else {
+      const historyInsert = await supabase.from("rank_requests").insert({ user_id: userId, nickname, current_rank: currentRank, requested_rank: requestedRank, reason, status: "Одобрена", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id, criteria: { leadership_decision: true } });
+      historyError = historyInsert.error;
+    }
+    if (historyError) rankNotice = "Ранг обновлён, но не удалось записать историю: " + historyError.message;
     else rankNotice = "Ранг участника успешно назначен решением руководства.";
     await recordPersonnelEvent({target_user_id:userId,target_nickname:nickname,event_type:"Изменение ранга",from_rank:currentRank,to_rank:requestedRank,reason,event_date:new Date().toISOString().slice(0,10),created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"});
     await sendNotification(userId, "Изменён игровой ранг", "Руководство изменило твой ранг: " + rankDisplay(currentRank) + " → " + rankDisplay(requestedRank) + ". Основание: " + reason, "rank", "profile");
