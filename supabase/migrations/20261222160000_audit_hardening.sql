@@ -2,6 +2,8 @@
 -- Safe to apply to an already-updated database: indexes, policies and triggers are idempotent.
 
 -- Atomic point award when a weekly report is approved.
+drop index if exists public.senior_point_transactions_one_report_award;
+
 create unique index if not exists senior_point_transactions_report_earned_uidx
   on public.senior_point_transactions(report_id)
   where transaction_type='earned' and report_id is not null;
