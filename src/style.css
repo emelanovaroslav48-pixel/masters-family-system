@@ -916,3 +916,18 @@ html[data-theme="winter"] .error-message{color:#8b2525}
 .senior-finance-amount.expense{color:#bd4b4b}
 .senior-finance-row small{display:block;color:var(--muted,#687780);line-height:1.5}
 @media(max-width:520px){.senior-finance-summary{grid-template-columns:1fr}}
+
+
+.site-menu-helper{border:1px solid #e1edf2;border-radius:14px;background:#f8fcfe;overflow:hidden}
+.site-menu-helper>button{display:flex;align-items:center;gap:13px;width:100%;padding:13px;border:0;background:transparent;color:#315b70;text-align:left;cursor:pointer}
+.site-menu-helper>button>span:first-child{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#e6f3f8;font-size:20px;flex:0 0 38px}
+.site-menu-helper>button>span:nth-child(2){display:grid;gap:3px;flex:1}
+.site-menu-helper b{font-size:14px}
+.site-menu-helper small{font-size:11px;color:#78909c}
+.site-menu-helper .helper-chevron{font-size:18px;color:#78909c}
+.site-menu-helper-items{display:grid;gap:5px;padding:0 10px 10px 61px}
+.site-menu-helper-items button{width:100%;padding:10px 11px;border:1px solid #dceaf0;border-radius:10px;background:#fff;color:#315b70;text-align:left;font-size:12px;cursor:pointer}
+html[data-theme="winter"] .site-menu-helper{background:#1b4652;border-color:#47717a}
+html[data-theme="winter"] .site-menu-helper>button{color:#edf7ef}
+html[data-theme="winter"] .site-menu-helper>button>span:first-child{background:#285b68}
+html[data-theme="winter"] .site-menu-helper-items button{background:#204b59;border-color:#47717a;color:#edf7ef}
