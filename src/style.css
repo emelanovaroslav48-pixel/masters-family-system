@@ -705,3 +705,111 @@ html[data-theme="winter"] .discipline-person>h2,html[data-theme="winter"] .disci
 html[data-theme="winter"] .discipline-warning-counter{background:#e8f7fa!important;border:1px solid #b9dce4;color:#214b58}
 html[data-theme="winter"] .discipline-warning-counter b{color:#214b58!important}
 html[data-theme="winter"] .discipline-warning-counter p{color:#426d78!important}
+
+
+/* Зимняя тема: повышенная контрастность текста и элементов управления */
+html[data-theme="winter"]{
+  color-scheme:light;
+  --winter-ink:#173747;
+  --winter-muted:#526f7b;
+  --winter-border:#b9d0d8;
+  --winter-surface:#fff;
+}
+html[data-theme="winter"] body,
+html[data-theme="winter"] main,
+html[data-theme="winter"] .content,
+html[data-theme="winter"] .page,
+html[data-theme="winter"] .section{color:var(--winter-ink)}
+html[data-theme="winter"] p,
+html[data-theme="winter"] .muted,
+html[data-theme="winter"] .description,
+html[data-theme="winter"] .subtitle,
+html[data-theme="winter"] .empty,
+html[data-theme="winter"] small{color:var(--winter-muted)}
+html[data-theme="winter"] h1,
+html[data-theme="winter"] h2,
+html[data-theme="winter"] h3,
+html[data-theme="winter"] h4,
+html[data-theme="winter"] label,
+html[data-theme="winter"] strong,
+html[data-theme="winter"] b{color:var(--winter-ink)}
+html[data-theme="winter"] .hero,
+html[data-theme="winter"] .hero h1,
+html[data-theme="winter"] .hero h2,
+html[data-theme="winter"] .hero h3,
+html[data-theme="winter"] .hero p,
+html[data-theme="winter"] .hero small,
+html[data-theme="winter"] .hero b{color:#fff}
+html[data-theme="winter"] .hero small{color:#f5e5b7}
+html[data-theme="winter"] .rank-info,
+html[data-theme="winter"] .rank-request-card,
+html[data-theme="winter"] .discipline-record,
+html[data-theme="winter"] .profile-card,
+html[data-theme="winter"] .council-intro,
+html[data-theme="winter"] .org-chart,
+html[data-theme="winter"] .meeting-card,
+html[data-theme="winter"] .vote-card,
+html[data-theme="winter"] .application-card,
+html[data-theme="winter"] .admin-card,
+html[data-theme="winter"] .document-card,
+html[data-theme="winter"] .notification-card,
+html[data-theme="winter"] .personnel-event-card{
+  color:var(--winter-ink);
+  background:#fff;
+  border-color:var(--winter-border);
+}
+html[data-theme="winter"] .rank-info p,
+html[data-theme="winter"] .rank-request-card p,
+html[data-theme="winter"] .discipline-record p,
+html[data-theme="winter"] .profile-card p,
+html[data-theme="winter"] .council-intro p,
+html[data-theme="winter"] .org-chart p,
+html[data-theme="winter"] .meeting-card p,
+html[data-theme="winter"] .vote-card p,
+html[data-theme="winter"] .application-card p,
+html[data-theme="winter"] .document-card p{color:var(--winter-muted)}
+html[data-theme="winter"] input,
+html[data-theme="winter"] select,
+html[data-theme="winter"] textarea{
+  color:#173747!important;
+  background:#fff!important;
+  border-color:#a9c5cf!important;
+}
+html[data-theme="winter"] input::placeholder,
+html[data-theme="winter"] textarea::placeholder{color:#667f89!important;opacity:1}
+html[data-theme="winter"] option{color:#173747;background:#fff}
+html[data-theme="winter"] button,
+html[data-theme="winter"] .secondary-button,
+html[data-theme="winter"] .apply-button,
+html[data-theme="winter"] .tab-button{
+  text-shadow:none;
+}
+html[data-theme="winter"] .secondary-button,
+html[data-theme="winter"] .tab-button,
+html[data-theme="winter"] .filter-button,
+html[data-theme="winter"] .accordion-trigger{
+  color:#24566a;
+  background:#f7fbfc;
+  border-color:#b9d0d8;
+}
+html[data-theme="winter"] .tab-button.active,
+html[data-theme="winter"] .tab-button.selected,
+html[data-theme="winter"] .filter-button.active{
+  color:#123c50;
+  background:#dceff3;
+  border-color:#75afbf;
+}
+html[data-theme="winter"] a{color:#17627d}
+html[data-theme="winter"] a:hover{color:#0d4056}
+html[data-theme="winter"] table,
+html[data-theme="winter"] th,
+html[data-theme="winter"] td{color:#173747;border-color:#c5d8de}
+html[data-theme="winter"] th{background:#e8f3f5}
+html[data-theme="winter"] .application-status,
+html[data-theme="winter"] .discipline-status,
+html[data-theme="winter"] .status-badge{color:#244b5a}
+html[data-theme="winter"] nav button{color:#45636d}
+html[data-theme="winter"] nav button.selected{color:#174c61}
+html[data-theme="winter"] .form-notice{color:#174e3c;background:#e8f6ed;border-color:#a8d4b8}
+html[data-theme="winter"] .error,
+html[data-theme="winter"] .error-message{color:#8b2525}
