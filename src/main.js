@@ -29,7 +29,7 @@ let adminPanelOpen = false;
 let menuOpen = false;
 let helperMenuOpen = false;
 let supportRequests = [];
-let supportNotice = "";let activeHelperSection = "members";
+let supportNotice = "";let activeHelperSection = "members";let profileEditOpen = false;
 let adminUser = null;
 let isFamilyAdmin = false;
 let accountProfile = null;
@@ -797,7 +797,7 @@ function registration() {
   const locked = latest && (latest.status === "На рассмотрении" || latest.status === "Одобрена");
   return '<h1>Регистрация в семье</h1><p class="muted">Заполни данные и отправь одну заявку. Telegram не требуется.</p>' +
     '<section class="account-card"><div class="account-kicker">ТВОЙ АККАУНТ</div><p>' + esc(adminUser.email || '') + '</p>' +
-    (locked ? '<div class="profile-row"><span>Статус заявки</span><b>' + esc(latest.status) + '</b></div><p class="muted">' + (latest.status === "Одобрена" ? 'Твоя заявка уже одобрена руководством.' : 'Заявка уже отправлена и ожидает решения руководства.') + '</p>' :
+    (locked ? '<div class="profile-row"><span>Статус заявки</span><b>' + esc(latest.status) + '</b></div><p class="muted">' + (latest.status === "Одобрена" ? 'Твоя заявка уже одобрена руководством.' : 'Заявка уже отправлена и ожидает решения руководства.') + '</p><button class="secondary-button" type="button" data-profile-edit-toggle>' + (profileEditOpen ? "Скрыть редактирование" : "Изменить личные данные") + '</button>' + (profileEditOpen ? '<form id="member-profile-edit" class="family-form"><label>Игровой никнейм<input name="nickname" required minlength="2" maxlength="40" value="' + esc(p.nickname || latest.nickname || "") + '" /></label><label>Telegram (необязательно)<input name="telegram" maxlength="80" value="' + esc(p.telegram && p.telegram !== "Не указан" ? p.telegram : "") + '" placeholder="@username" /></label><p class="muted">Игровой ранг изменяется только руководством.</p><button class="apply-button" type="submit">Сохранить изменения</button></form>' : "") :
     '<form id="member-application-form" class="family-form">' +
     '<label>Игровой никнейм<input name="nickname" required minlength="2" maxlength="40" value="' + esc(p.nickname || '') + '" placeholder="Например, Ярик Мастер"></label>' +
     '<label>Текущий игровой ранг<input name="game_rank" required maxlength="30" value="' + esc(p.game_rank || '') + '" placeholder="Например, 6"></label>' +
@@ -831,7 +831,7 @@ function supportPage(){
  return '<section class="senior-staff-page"><div class="senior-staff-hero"><span>ПОМОЩЬ И ОБРАТНАЯ СВЯЗЬ</span><h1>Техническая поддержка</h1><p>Сообщи об ошибке, предложи улучшение или задай вопрос по работе сайта.</p></div>'+(supportNotice?'<p class="form-notice">'+esc(supportNotice)+'</p>':"")+'<section class="senior-meeting-create"><h2>Оставить обращение</h2><p>Опиши, что произошло, на какой странице и что ты ожидал увидеть. Если ошибка повторяется, приложи ссылку на скриншот.</p><form class="family-form" data-support-form><label>Тип обращения<select name="request_type" required><option value="Ошибка на сайте">Сообщить об ошибке</option><option value="Предложение">Предложение по улучшению</option><option value="Вопрос">Вопрос по работе сайта</option></select></label><label>Раздел сайта<select name="page_name"><option value="">Не знаю / другой раздел</option><option>Главная</option><option>Состав</option><option>Совет</option><option>Указы</option><option>Документы</option><option>Взыскания</option><option>Регистрация и профиль</option><option>Кадровая система</option><option>Помощник по сайту</option><option>Кабинет Старшего состава</option><option>Другое</option></select></label><label>Описание<textarea name="description" rows="5" required minlength="10" maxlength="3000" placeholder="Например: при открытии личной карточки кнопка не реагирует. Происходит на телефоне после нажатия..."></textarea></label><label>Ссылка на скриншот (необязательно)<input type="url" name="attachment_url" maxlength="500" placeholder="https://..."></label><p class="muted">Обращение будет отправлено от имени: <b>'+esc(nickname)+'</b>.</p><button class="apply-button" type="submit">Отправить обращение</button></form></section><section class="senior-meeting-create"><h2>'+(isFamilyAdmin?"Все обращения":"Мои обращения")+' · '+(isFamilyAdmin?supportRequests.length:own.length)+'</h2><button class="secondary-button" type="button" data-support-refresh>Обновить список</button><div class="support-request-list">'+((isFamilyAdmin?supportRequests:own).map(card).join("")||'<p class="muted">Обращений пока нет.</p>')+'</div></section></section>';
 }
 
-function siteHelperPage(){function siteHelperPage(){
+function siteHelperPage(){
  const tabs='<div class="senior-section-tabs"><button type="button" class="'+(activeHelperSection==="senior"?"selected":"")+'" data-helper-section="senior">Старший состав</button><button type="button" class="'+(activeHelperSection==="members"?"selected":"")+'" data-helper-section="members">Члены семьи</button><button type="button" class="'+(activeHelperSection==="special"?"selected":"")+'" data-helper-section="special">Специализированные должности</button></div>';
  let content="";
  if(activeHelperSection==="senior"){
@@ -882,7 +882,7 @@ function render() {
    await refreshSupportRequests();render();
   }));
 
-  root.querySelector("[data-finance-entry]")?.addEventListener("submit",async event=>{  root.querySelector("[data-finance-entry]")?.addEventListener("submit",async event=>{
+  root.querySelector("[data-finance-entry]")?.addEventListener("submit",async event=>{
    event.preventDefault();
    const form=event.currentTarget,v=Object.fromEntries(new FormData(form).entries()),allowed=seniorFinanceAllowedSectors();
    const amount=Number(v.amount),sector=allowed.find(x=>x.id===v.sector_id);
@@ -925,7 +925,7 @@ function render() {
   root.querySelectorAll("[data-senior-cancel]").forEach(button=>button.addEventListener("click",async()=>{if(!canOpenSeniorStaff()||!confirm("Отменить это собрание?"))return;const r=await supabase.from("senior_staff_meetings").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",button.dataset.seniorCancel);if(r.error)seniorMeetingNotice="Не удалось отменить собрание: "+r.error.message;else await refreshSeniorMeetings();render();}));
   root.querySelector("[data-menu-close]")?.addEventListener("click", () => { menuOpen = false; render(); });
   root.querySelector("[data-menu-backdrop]")?.addEventListener("click", event => { if (event.target === event.currentTarget) { menuOpen = false; render(); } });
-  root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); if(active==="support"){supportNotice="";await refreshSupportRequests();} render(); }));root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); render(); }));
+  root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); if(active==="support"){supportNotice="";await refreshSupportRequests();} render(); }));
   root.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     siteTheme = siteTheme === "winter" ? "classic" : "winter";
     try { localStorage.setItem("masters-site-theme", siteTheme); } catch {}
@@ -1089,6 +1089,8 @@ function render() {
     render();
   });
   root.querySelector("[data-edit-profile]")?.addEventListener("click", () => { active = "registration"; render(); });
+  root.querySelector("[data-profile-edit-toggle]")?.addEventListener("click",()=>{profileEditOpen=!profileEditOpen;render();});
+  root.querySelector("#member-profile-edit")?.addEventListener("submit",async event=>{event.preventDefault();if(!adminUser)return;const v=Object.fromEntries(new FormData(event.currentTarget).entries()),nickname=String(v.nickname||"").trim(),telegram=String(v.telegram||"").trim()||"Не указан";if(nickname.length<2){applicationNotice="Никнейм должен содержать минимум 2 символа.";render();return;}const update=await supabase.from("member_profiles").update({nickname,telegram,updated_at:new Date().toISOString()}).eq("user_id",adminUser.id);if(update.error){applicationNotice="Не удалось сохранить данные: "+update.error.message;render();return;}const appUpdate=await supabase.from("applications").update({nickname,telegram}).eq("user_id",adminUser.id).in("status",["На рассмотрении","Одобрена"]);if(appUpdate.error){applicationNotice="Профиль обновлён, но карточка заявки не обновилась: "+appUpdate.error.message;}else{applicationNotice="Личные данные успешно обновлены.";profileEditOpen=false;}await loadMemberAccount();render();});
   root.querySelector("[data-account-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; isFamilyAdmin = false; accountProfile = null; myApplications = []; notifications = []; active = "profile"; render(); });
   root.querySelector("[data-admin-toggle]")?.addEventListener("click", () => { adminPanelOpen = !adminPanelOpen; render(); });
   root.querySelector("#admin-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email, password: values.password }); if (result.error) { adminNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await refreshAdminApplications(); });
