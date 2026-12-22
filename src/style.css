@@ -837,3 +837,18 @@ html[data-theme="winter"] .error-message{color:#8b2525}
 .senior-denied h2{margin:14px 0 8px}
 .senior-denied p{color:var(--muted,#687780);max-width:420px;margin:0 auto 20px}
 @media(max-width:520px){.senior-staff-hero{padding:20px}.senior-meeting-create{padding:14px}.senior-meeting-actions>*{width:100%}}
+
+
+/* Weekly report review: readable on narrow screens */
+.senior-report-review-card{min-width:0;overflow:hidden}
+.senior-report-review-card header{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.senior-report-review-card header span{color:var(--muted,#66777b);font-size:.92rem}
+.senior-report-details{display:grid;gap:8px;margin:14px 0}
+.senior-report-detail{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 11px;border:1px solid rgba(70,130,140,.18);border-radius:12px;background:rgba(125,190,195,.07);min-width:0}
+.senior-report-detail span{flex:1;min-width:0;color:var(--muted,#66777b);overflow-wrap:anywhere}
+.senior-report-detail b{text-align:right;max-width:48%;overflow-wrap:anywhere}
+.senior-report-details section{padding:12px;border:1px solid rgba(70,130,140,.2);border-radius:12px;background:rgba(125,190,195,.06)}
+.senior-report-details section p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.senior-report-review-card form{margin-top:14px}
+.senior-report-review-card form button{margin:4px 5px 4px 0}
+@media(max-width:600px){.senior-report-detail{flex-direction:column;gap:4px}.senior-report-detail b{text-align:left;max-width:100%}}
