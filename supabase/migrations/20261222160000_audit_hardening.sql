@@ -288,3 +288,120 @@ using (user_id=(select auth.uid()));
 drop policy if exists "Members can update own profile" on public.member_profiles;
 create policy "Members can update own profile" on public.member_profiles for update to authenticated
 using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
+
+ 
+-- Restrict point-shop requests to the actual report owner and implemented products.
+drop policy if exists "senior shop insert own" on public.senior_point_shop_orders;
+create policy "senior shop insert own" on public.senior_point_shop_orders
+for insert to authenticated
+with check (
+  user_id=(select auth.uid()) and status='pending'
+  and item_type in ('premium','award')
+  and (
+    (item_type='premium' and amount_virts>0 and amount_virts<=50000000
+      and amount_virts=points_cost*500000)
+    or (item_type='award' and points_cost=10 and amount_virts=0)
+  )
+  and exists (
+    select 1 from public.applications a
+    where a.user_id=(select auth.uid()) and a.status='Одобрена'
+      and nullif(regexp_replace(coalesce(a.game_rank,''),'[^0-9.]','','g'),'')::numeric
+        = any(array[7,8,9]::numeric[])
+  )
+  and exists (
+    select 1 from public.senior_weekly_reports r
+    where r.id=senior_point_shop_orders.report_id
+      and r.user_id=(select auth.uid()) and r.status='approved'
+      and r.week_start=senior_point_shop_orders.week_start
+      and lower(r.nickname)=lower(senior_point_shop_orders.nickname)
+      and (now() at time zone 'Europe/Moscow')::date<=r.week_end+7
+  )
+);
+
+-- Also verify report nickname and exact award price inside the privileged approval RPC.
+create or replace function public.review_senior_point_shop_order(
+  p_order_id uuid,p_approve boolean,p_reviewer_nickname text,p_note text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path='public','auth'
+as $$
+declare
+  o public.senior_point_shop_orders%rowtype;
+  r public.senior_weekly_reports%rowtype;
+  bal integer; spent integer; premium bigint; cnt integer; moscow_today date;
+begin
+  if not exists (
+    select 1 from public.applications a
+    where a.user_id=auth.uid() and a.status='Одобрена'
+      and nullif(regexp_replace(coalesce(a.game_rank,''),'[^0-9.]','','g'),'')::numeric>=9.5
+  ) then raise exception 'Недостаточно прав для проверки магазина'; end if;
+  select * into o from public.senior_point_shop_orders where id=p_order_id for update;
+  if not found or o.status<>'pending' then raise exception 'Заявка уже обработана или не найдена'; end if;
+  if not p_approve then
+    update public.senior_point_shop_orders
+    set status='rejected',reviewer_id=auth.uid(),reviewer_nickname=p_reviewer_nickname,
+        reviewer_note=coalesce(p_note,''),reviewed_at=now() where id=o.id;
+    return jsonb_build_object('status','rejected');
+  end if;
+  if o.item_type not in ('premium','award') then
+    raise exception 'Этот товар временно недоступен: его действие ещё не подключено. Баллы не списаны.';
+  end if;
+  select * into r from public.senior_weekly_reports
+  where id=o.report_id and user_id=o.user_id and status='approved' for update;
+  if not found then raise exception 'Нет одобренного отчёта для покупки'; end if;
+  if lower(trim(o.nickname))<>lower(trim(r.nickname)) then
+    raise exception 'Покупка не совпадает с участником отчёта';
+  end if;
+  moscow_today:=(now() at time zone 'Europe/Moscow')::date;
+  if moscow_today>r.week_end+7 then raise exception 'Срок действия баллов истёк'; end if;
+  select coalesce(sum(points_cost),0) into spent
+  from public.senior_point_shop_orders where report_id=o.report_id and status='approved';
+  bal:=greatest(0,coalesce(r.awarded_points,0)-10-spent);
+  if o.points_cost>bal then raise exception 'Недостаточно доступных баллов. Доступно: %',bal; end if;
+  if o.item_type='premium' then
+    if o.amount_virts<=0 or o.amount_virts>50000000
+       or o.amount_virts<>o.points_cost*500000 then raise exception 'Неверная сумма премии'; end if;
+    select coalesce(sum(amount_virts),0) into premium
+    from public.senior_point_shop_orders
+    where report_id=o.report_id and status='approved' and item_type='premium';
+    if premium+o.amount_virts>50000000 then raise exception 'Лимит премии 50 млн за отчёт'; end if;
+  elsif o.item_type='award' then
+    if o.points_cost<>10 or o.amount_virts<>0 then raise exception 'Неверная стоимость награды'; end if;
+    perform pg_advisory_xact_lock(hashtextextended(lower(trim(o.nickname)),0));
+    select count(*) into cnt from public.senior_distinction_awards
+    where lower(target_nickname)=lower(o.nickname) and status in ('Выдана','Ожидает исполнения');
+    if cnt>=3 then raise exception 'Лимит наград «За отличие» — 3 штуки'; end if;
+  end if;
+  update public.senior_point_shop_orders
+  set status='approved',reviewer_id=auth.uid(),reviewer_nickname=p_reviewer_nickname,
+      reviewer_note=coalesce(p_note,''),reviewed_at=now() where id=o.id;
+  insert into public.senior_point_transactions(
+    user_id,nickname,week_start,transaction_type,category,points,details,created_by
+  ) values (
+    o.user_id,o.nickname,o.week_start,'spent','Магазин баллов: '||o.item_type,
+    -o.points_cost,jsonb_build_object('order_id',o.id,'amount_virts',o.amount_virts),auth.uid()
+  );
+  if o.item_type='premium' then
+    insert into public.senior_premium_tasks(
+      target_user_id,target_nickname,amount_virts,reason,details,status,
+      created_by,created_by_nickname,source_shop_order_id
+    ) values (
+      o.user_id,o.nickname,o.amount_virts,'Покупка премии в магазине баллов',
+      'Назначена по одобренной заявке магазина. Требуется фактическая выплата.',
+      'Ожидает выплаты',auth.uid(),coalesce(p_reviewer_nickname,'Руководство'),o.id
+    );
+  elsif o.item_type='award' then
+    insert into public.senior_distinction_awards(
+      target_user_id,target_nickname,issued_by,issued_by_nickname,reason
+    ) values (
+      o.user_id,o.nickname,auth.uid(),coalesce(p_reviewer_nickname,'Руководство'),
+      'Приобретена в магазине баллов'
+    );
+  end if;
+  return jsonb_build_object('status','approved','remaining_points',bal-o.points_cost);
+end;
+$$;
+revoke all on function public.review_senior_point_shop_order(uuid,boolean,text,text) from public,anon;
+grant execute on function public.review_senior_point_shop_order(uuid,boolean,text,text) to authenticated;
