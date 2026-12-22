@@ -868,3 +868,13 @@ html[data-theme="winter"] .error-message{color:#8b2525}
 .senior-award-card{margin:12px 0}
 .senior-award-action-form{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#dbe6e8)}
 .senior-award-action-form .secondary-button{justify-self:start}
+
+.profile-awards-details>summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none}
+.profile-awards-details>summary::-webkit-details-marker{display:none}
+.profile-awards-details>summary::after{content:"＋";margin-left:auto;font-size:1.15em;color:var(--accent,#2f8fa8)}
+.profile-awards-details[open]>summary::after{content:"−"}
+.profile-awards-details ul{margin-top:14px}
+.senior-premium-action-form{display:grid;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#dbe6e8)}
+.senior-premium-action-form textarea{min-height:84px}
+.senior-award-form{display:grid;gap:12px}
+.senior-award-form textarea{min-height:80px}
