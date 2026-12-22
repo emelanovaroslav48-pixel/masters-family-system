@@ -486,7 +486,14 @@ async function refreshApprovedMembers() {
   }
   data.members=roster;
 }
-async function refreshRankRequests() {\n  if (!adminUser) { rankRequests = []; return; }\n  let query = supabase.from("rank_requests").select("*");\n  if (!isFamilyAdmin) query = query.eq("user_id", adminUser.id);\n  const result = await query.order("created_at", { ascending: false });\n  if (result.error) { rankNotice = "Не удалось загрузить кадровые заявки: " + result.error.message; rankRequests = []; return; }\n  rankRequests = result.data || [];\n}
+async function refreshRankRequests() {
+  if (!adminUser) { rankRequests = []; return; }
+  let query = supabase.from("rank_requests").select("*");
+  if (!isFamilyAdmin) query = query.eq("user_id", adminUser.id);
+  const result = await query.order("created_at", { ascending: false });
+  if (result.error) { rankNotice = "Не удалось загрузить кадровые заявки: " + result.error.message; rankRequests = []; return; }
+  rankRequests = result.data || [];
+}
 async function refreshAdminApplications() {
   const result = await supabase.from("applications").select("*").order("created_at", { ascending: false });
   if (result.error) { adminNotice = "Нет доступа: аккаунт ещё не назначен администратором."; adminApplications = []; } else { adminApplications = result.data || []; adminNotice = ""; }
