@@ -401,7 +401,7 @@ function members() {
       people.map(m => `
         <article class="item member-card ${m.vacant ? "vacant" : ""}" ${m.vacant ? "" : `data-profile="${data.members.indexOf(m)}"`}>
           <div class="avatar">${m.vacant ? "—" : esc((m.nickname || "?").slice(0,1))}</div>
-          <div class="member-info"><b>${esc(m.position)} ${m.rank ? esc(rankDisplay(m.rank)) : ""}</b>
+          <div class="member-info"><b>${esc(m.position)} ${m.rank ? esc((m.position === "Председатель Совета" || m.position === "Член Совета") ? "[9]" : rankDisplay(m.rank)) : ""}</b>
             <p>${esc(m.nickname)}</p>
           </div>
           ${m.vacant ? '<span class="vacancy">Вакантно</span>' : ""}
@@ -458,7 +458,7 @@ function adminPanel() {
   const adminTabs = ["Заявки", "Управление рангами", "Взыскания", "Журнал действий"];
   const adminMembers = (data.familyMembers || []).filter(person => person.authUserId);
   const assignableRanks = isFamilyAdmin ? ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]","[9.5]","[10]"] : ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]"];
-  const adminManualForm = '<section class="rank-admin-queue"><h2>Изменение ранга участника</h2><p class="muted">Выбери участника и установи ему новый ранг.</p><form id="manual-rank-form" class="family-form"><label>Участник<select name="user_id" required><option value="">Выбери участника</option>' + adminMembers.map(person => '<option value="' + esc(person.authUserId) + '" data-nickname="' + esc(person.nickname) + '" data-rank="' + esc(person.rank || "") + '">' + esc(person.nickname) + ' — ' + esc(rankDisplay(person.rank || "")) + '</option>').join("") + '</select></label><label>Новый ранг<select name="requested_rank" required><option value="">Выбери ранг</option>' + assignableRanks.map(rank => '<option value="' + rank + '">' + esc(rankDisplay(rank)) + '</option>').join("") + '</select></label><label>Основание<textarea name="reason" minlength="10" maxlength="1000" required rows="3"></textarea></label><button class="apply-button" type="submit">Сохранить новый ранг</button></form></section>';
+  const adminManualForm = '<section class="rank-admin-queue"><h2>Изменение ранга участника</h2><p class="muted">Выбери участника и установи ему новый ранг.</p><form id="manual-rank-form" class="family-form"><label>Участник<select name="user_id" required><option value="">Выбери участника</option>' + adminMembers.map(person => '<option value="' + esc(person.authUserId) + '" data-nickname="' + esc(person.nickname) + '" data-rank="' + esc(person.rank || "") + '">' + esc(person.nickname) + ' — ' + esc(rankDisplay(person.rank || "")) + '</option>').join("") + '</select></label><label>Новый ранг<select name="requested_rank" required><option value="">Выбери ранг</option>' + assignableRanks.flatMap(rank => rank === "[9]" ? ['<option value="[9]">Член Совета [9]</option>','<option value="[9]">Председатель Совета [9]</option>'] : ['<option value="' + rank + '">' + esc(rankDisplay(rank)) + '</option>']).join("") + '</select></label><label>Основание<textarea name="reason" minlength="10" maxlength="1000" required rows="3"></textarea></label><button class="apply-button" type="submit">Сохранить новый ранг</button></form></section>';
   const rankQueue = rankRequests.filter(r => r.status === "На рассмотрении" && (isFamilyAdmin || (Number(String(r.requested_rank || "").replace(/[^0-9.]/g, "")) <= 9 && Number(String(r.current_rank || "").replace(/[^0-9.]/g, "")) <= 9)));
   const adminRankQueue = '<section class="rank-admin-queue"><h2>Заявки на повышение</h2>' + (rankQueue.length ? rankQueue.map(r => '<article class="rank-request-card"><div class="rank-request-top"><b>' + esc(r.nickname) + '</b><span class="application-status">На рассмотрении</span></div><div class="rank-transition"><strong>' + esc(rankDisplay(r.current_rank)) + '</strong><span>→</span><strong>' + esc(rankDisplay(r.requested_rank)) + '</strong></div><p>' + esc(r.reason) + '</p>' + (r.criteria?.tasks?.length ? '<ul>' + r.criteria.tasks.map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : '') + (r.criteria?.alternative ? '<p>Альтернатива: ' + esc(r.criteria.alternative) + '</p>' : '') + (r.criteria?.evidence ? '<p>Подтверждение: ' + esc(r.criteria.evidence) + '</p>' : '') + '<label>Комментарий<textarea data-rank-note="' + r.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-rank-review="' + r.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-rank-review="' + r.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Заявок на повышение нет.</div>') + '<button class="secondary-button" type="button" data-refresh-ranks>Обновить заявки</button></section>';
   let adminContent = "";
@@ -739,7 +739,7 @@ function rankDisplay(value) {
   const names = {
     1: "Печенюшки", 2: "Обычный чел", 3: "Падаван", 4: "Страж",
     5: "Подмастерье", 6: "Младший Мастер", 7: "Старший Мастер",
-    8: "Мастер Наставник", 8.5: "Советник Семьи", 9: "Ранг Совета",
+    8: "Мастер Наставник", 8.5: "Советник Семьи", 9: "Ранг",
     9.5: "Главный Заместитель", 10: "Главный Мастер"
   };
   if (!Number.isFinite(number) || !names[number]) return raw || "Ранг не указан";
