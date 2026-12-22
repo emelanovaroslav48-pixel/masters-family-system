@@ -18,31 +18,15 @@
       "group": "Руководящий состав",
       "position": "Глав.Зам.Мастер",
       "rank": "[9.5]",
-      "nickname": "Фантом Мастер",
-      "vacant": false,
-      "profile": {
-        "status": "Действующий",
-        "telegram": "@A1488dolf228",
-        "appointmentDate": "17.12.2025",
-        "positionHistory": [],
-        "promotionsTransfers": "Зам.Глав.Мастер [9], Мастер Наставник [8], Старший Мастер [7]",
-        "displayPosition": "Главный Заместитель"
-      }
+      "nickname": "Вакантно",
+      "vacant": true
     },
     {
       "group": "Совет семьи",
       "position": "Председатель Совета",
       "rank": "[9]",
-      "nickname": "Ник Мастер",
-      "vacant": false,
-      "profile": {
-        "status": "Действующий",
-        "telegram": "@Purplent",
-        "appointmentDate": "22.10.2026",
-        "positionHistory": [],
-        "promotionsTransfers": "Старший Мастер [7], Мастер Наставник [8], Зам.Глав.Мастер [9], Глав.Зам.Мастер [9.5], Советник Семьи [9], Председатель Совета [9]",
-        "displayPosition": "Председатель Совета"
-      }
+      "nickname": "Вакантно",
+      "vacant": true
     },
     {
       "group": "Совет семьи",
