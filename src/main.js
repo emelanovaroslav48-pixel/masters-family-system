@@ -882,7 +882,7 @@ function render() {
    event.preventDefault();
    if(!canManageSupport())return;
    const v=Object.fromEntries(new FormData(form).entries()),r=await supabase.from("site_support_requests").update({admin_reply:String(v.admin_reply||"").trim(),updated_at:new Date().toISOString()}).eq("id",form.dataset.supportUpdate).neq("status","Закрыто").select("id").maybeSingle();
-   supportNotice=r.error?"Не удалось сохранить обращение: "+r.error.message:!r.data?"Вопрос уже закрыт или нет доступа.":"Ответ и статус сохранены.";
+   supportNotice=r.error?"Не удалось сохранить обращение: "+r.error.message:!r.data?"Вопрос уже закрыт или нет доступа.":"Ответ сохранён.";
    await refreshSupportRequests();render();
   }));
   root.querySelectorAll("[data-support-resolve]").forEach(button=>button.addEventListener("click",async()=>{
@@ -893,7 +893,7 @@ function render() {
    await refreshSupportRequests();render();
   }));
   root.querySelectorAll("[data-support-close]").forEach(button=>button.addEventListener("click",async()=>{
-   if(!isFamilyAdmin||!confirm("Закрыть вопрос? После закрытия редактирование будет недоступно."))return;
+   if(!canManageSupport()||!confirm("Закрыть вопрос? После закрытия редактирование будет недоступно."))return;
    button.disabled=true;
    const r=await supabase.from("site_support_requests").update({status:"Закрыто",updated_at:new Date().toISOString()}).eq("id",button.dataset.supportClose).neq("status","Закрыто").select("id").maybeSingle();
    supportNotice=r.error?"Не удалось закрыть вопрос: "+r.error.message:!r.data?"Вопрос уже закрыт или не найден.":"Вопрос закрыт. Редактирование отключено.";
