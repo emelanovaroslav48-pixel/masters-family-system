@@ -899,3 +899,8 @@ html[data-theme="winter"] .error-message{color:#8b2525}
 .senior-sector-lead-form label,.senior-sector-assign-form label{min-width:0}
 .senior-sector-card>button[data-sector-archive]{justify-self:start}
 @media(max-width:600px){.senior-sector-lead-form,.senior-sector-assign-form{grid-template-columns:1fr}.senior-sector-lead-form button,.senior-sector-assign-form button{justify-self:start}.senior-sector-people li{align-items:flex-start;flex-direction:column}}
+
+
+.senior-sector-edit-form{display:grid;gap:10px;padding:12px;border:1px solid var(--line,#dbe6e8);border-radius:12px;background:rgba(95,165,180,.06)}
+.senior-sector-edit-form textarea{min-height:72px}
+.senior-sector-edit-form button{justify-self:start}
