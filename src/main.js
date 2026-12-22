@@ -368,7 +368,7 @@ async function refreshApprovedMembers() {
   events.forEach(e=>{
     if(!e.target_user_id)return;
     if(["Назначение","Перевод","Освобождение от должности"].includes(e.event_type))latestPosition.set(e.target_user_id,e);
-    if(e.to_rank&&["Изменение ранга","Назначение","Перевод"].includes(e.event_type))latestRank.set(e.target_user_id,e);
+    if(e.to_rank&&["Изменение ранга","Назначение","Перевод","Освобождение от должности"].includes(e.event_type))latestRank.set(e.target_user_id,e);
   });
   const approved=(result.data||[]).map(app=>{
     const pe=latestPosition.get(app.user_id),re=latestRank.get(app.user_id);
