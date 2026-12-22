@@ -455,17 +455,17 @@ function disciplineAdminPanel(){
 function adminPanel() {
   if (!adminUser) return '<section class="admin-panel"><button class="admin-panel-toggle" type="button" data-admin-toggle><span>⚙ Панель руководства</span><span>' + (adminPanelOpen ? "−" : "+") + '</span></button>' + (adminPanelOpen ? '<div class="admin-auth"><h2>Вход для руководства</h2><p>Доступ предоставляется только заранее назначенным администраторам.</p><form id="admin-login-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="apply-button" type="submit">Войти</button></form><details class="admin-signup"><summary>Первичная регистрация аккаунта руководителя</summary><p>Создай аккаунт на свою почту. После подтверждения адреса сообщи мне email — я добавлю его в список администраторов.</p><form id="admin-signup-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="secondary-button" type="submit">Создать аккаунт</button></form></details><p class="form-notice">' + esc(adminNotice) + '</p></div>' : "") + '</section>';
   if (!isFamilyAdmin && seniorStaffRank() >= 9.5 && activeAdminSection === "Заявки") activeAdminSection = "Заявки на повышение";
-  const adminTabs = isFamilyAdmin ? ["Заявки", "Управление рангами", "Взыскания", "Журнал действий"] : ["Заявки на повышение", "Взыскания"];
+  const adminTabs = ["Заявки", "Управление рангами", "Взыскания", "Журнал действий"];
   const adminMembers = (data.familyMembers || []).filter(person => person.authUserId);
-  const adminManualForm = '<section class="rank-admin-queue"><h2>Изменение ранга участника</h2><p class="muted">Выбери участника и установи ему новый ранг.</p><form id="manual-rank-form" class="family-form"><label>Участник<select name="user_id" required><option value="">Выбери участника</option>' + adminMembers.map(person => '<option value="' + esc(person.authUserId) + '" data-nickname="' + esc(person.nickname) + '" data-rank="' + esc(person.rank || "") + '">' + esc(person.nickname) + ' — ' + esc(rankDisplay(person.rank || "")) + '</option>').join("") + '</select></label><label>Новый ранг<select name="requested_rank" required><option value="">Выбери ранг</option>' + ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]","[9.5]","[10]"].map(rank => '<option value="' + rank + '">' + esc(rankDisplay(rank)) + '</option>').join("") + '</select></label><label>Основание<textarea name="reason" minlength="10" maxlength="1000" required rows="3"></textarea></label><button class="apply-button" type="submit">Сохранить новый ранг</button></form></section>';
-  const rankQueue = rankRequests.filter(r => r.status === "На рассмотрении" && (isFamilyAdmin || Number(String(r.requested_rank || "").replace(/[^0-9.]/g, "")) <= 7));
+  const assignableRanks = isFamilyAdmin ? ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]","[9.5]","[10]"] : ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[8.5]","[9]"];
+  const adminManualForm = '<section class="rank-admin-queue"><h2>Изменение ранга участника</h2><p class="muted">Выбери участника и установи ему новый ранг.</p><form id="manual-rank-form" class="family-form"><label>Участник<select name="user_id" required><option value="">Выбери участника</option>' + adminMembers.map(person => '<option value="' + esc(person.authUserId) + '" data-nickname="' + esc(person.nickname) + '" data-rank="' + esc(person.rank || "") + '">' + esc(person.nickname) + ' — ' + esc(rankDisplay(person.rank || "")) + '</option>').join("") + '</select></label><label>Новый ранг<select name="requested_rank" required><option value="">Выбери ранг</option>' + assignableRanks.map(rank => '<option value="' + rank + '">' + esc(rankDisplay(rank)) + '</option>').join("") + '</select></label><label>Основание<textarea name="reason" minlength="10" maxlength="1000" required rows="3"></textarea></label><button class="apply-button" type="submit">Сохранить новый ранг</button></form></section>';
+  const rankQueue = rankRequests.filter(r => r.status === "На рассмотрении" && (isFamilyAdmin || Number(String(r.requested_rank || "").replace(/[^0-9.]/g, "")) <= 9));
   const adminRankQueue = '<section class="rank-admin-queue"><h2>Заявки на повышение</h2>' + (rankQueue.length ? rankQueue.map(r => '<article class="rank-request-card"><div class="rank-request-top"><b>' + esc(r.nickname) + '</b><span class="application-status">На рассмотрении</span></div><div class="rank-transition"><strong>' + esc(rankDisplay(r.current_rank)) + '</strong><span>→</span><strong>' + esc(rankDisplay(r.requested_rank)) + '</strong></div><p>' + esc(r.reason) + '</p>' + (r.criteria?.tasks?.length ? '<ul>' + r.criteria.tasks.map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : '') + (r.criteria?.alternative ? '<p>Альтернатива: ' + esc(r.criteria.alternative) + '</p>' : '') + (r.criteria?.evidence ? '<p>Подтверждение: ' + esc(r.criteria.evidence) + '</p>' : '') + '<label>Комментарий<textarea data-rank-note="' + r.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-rank-review="' + r.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-rank-review="' + r.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Заявок на повышение нет.</div>') + '<button class="secondary-button" type="button" data-refresh-ranks>Обновить заявки</button></section>';
   let adminContent = "";
-  if (!isFamilyAdmin && activeAdminSection === "Заявки на повышение") adminContent = adminRankQueue;
-  else if (isFamilyAdmin && activeAdminSection === "Заявки") adminContent = '<div class="admin-application-groups"><section class="rank-admin-queue"><h2>Заявки на вступление</h2>' + (adminApplications.filter(app => app.status === "На рассмотрении").length ? adminApplications.filter(app => app.status === "На рассмотрении").map(app => '<article class="admin-application"><div class="admin-application-top"><b>' + esc(app.nickname) + '</b><span class="application-status">На рассмотрении</span></div><p>Заявленный ранг: ' + esc(rankDisplay(app.game_rank)) + '</p><p>' + esc(app.message || "") + '</p><small>' + new Date(app.created_at).toLocaleString("ru-RU") + '</small><label>Комментарий<textarea data-decision-note="' + app.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-review="' + app.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-review="' + app.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Новых заявок на вступление нет.</div>') + '<button class="secondary-button" type="button" data-refresh-applications>Обновить заявки</button></section>' + adminRankQueue + '</div>';
-  else if (isFamilyAdmin && activeAdminSection === "Управление рангами") adminContent = adminManualForm;
+  if (activeAdminSection === "Заявки") adminContent = '<div class="admin-application-groups"><section class="rank-admin-queue"><h2>Заявки на вступление</h2>' + (adminApplications.filter(app => app.status === "На рассмотрении").length ? adminApplications.filter(app => app.status === "На рассмотрении").map(app => '<article class="admin-application"><div class="admin-application-top"><b>' + esc(app.nickname) + '</b><span class="application-status">На рассмотрении</span></div><p>Заявленный ранг: ' + esc(rankDisplay(app.game_rank)) + '</p><p>' + esc(app.message || "") + '</p><small>' + new Date(app.created_at).toLocaleString("ru-RU") + '</small><label>Комментарий<textarea data-decision-note="' + app.id + '" rows="2"></textarea></label><div class="admin-actions"><button type="button" data-review="' + app.id + '" data-status="Одобрена">Одобрить</button><button type="button" data-review="' + app.id + '" data-status="Отклонена">Отклонить</button></div></article>').join("") : '<div class="empty">Новых заявок на вступление нет.</div>') + '<button class="secondary-button" type="button" data-refresh-applications>Обновить заявки</button></section>' + adminRankQueue + '</div>';
+  else if (activeAdminSection === "Управление рангами") adminContent = adminManualForm;
   else if (activeAdminSection === "Взыскания") adminContent = disciplineAdminPanel();
-  else if (isFamilyAdmin) adminContent = '<section class="admin-audit"><div class="notifications-toolbar"><b>Последние действия руководства</b><button type="button" class="secondary-button" data-refresh-audit>Обновить журнал</button></div>' + (adminActionLogs.length ? adminActionLogs.map(log => '<article class="audit-card"><div class="audit-card-top"><b>' + esc(log.action) + '</b><small>' + new Date(log.created_at).toLocaleString("ru-RU") + '</small></div><p><strong>Кто:</strong> ' + esc(log.actor_email || "Руководство") + '</p><p><strong>Участник:</strong> ' + esc(log.target_nickname || "—") + '</p>' + (log.details?.reason ? '<p><strong>Основание:</strong> ' + esc(log.details.reason) + '</p>' : '') + (log.details?.from_rank || log.details?.to_rank ? '<p><strong>Изменение:</strong> ' + esc(log.details.from_rank || "—") + ' → ' + esc(log.details.to_rank || "—") + '</p>' : '') + '</article>').join("") : '<div class="empty">Записей пока нет.</div>') + '</section>';;
+  else if (activeAdminSection === "Журнал действий") adminContent = '<section class="admin-audit"><div class="notifications-toolbar"><b>Последние действия руководства</b><button type="button" class="secondary-button" data-refresh-audit>Обновить журнал</button></div>' + (adminActionLogs.length ? adminActionLogs.map(log => '<article class="audit-card"><div class="audit-card-top"><b>' + esc(log.action) + '</b><small>' + new Date(log.created_at).toLocaleString("ru-RU") + '</small></div><p><strong>Кто:</strong> ' + esc(log.actor_email || "Руководство") + '</p><p><strong>Участник:</strong> ' + esc(log.target_nickname || "—") + '</p>' + (log.details?.reason ? '<p><strong>Основание:</strong> ' + esc(log.details.reason) + '</p>' : '') + (log.details?.from_rank || log.details?.to_rank ? '<p><strong>Изменение:</strong> ' + esc(log.details.from_rank || "—") + ' → ' + esc(log.details.to_rank || "—") + '</p>' : '') + '</article>').join("") : '<div class="empty">Записей пока нет.</div>') + '</section>';;
   return '<section class="admin-panel"><div class="admin-panel-head"><div><small>ЗАКРЫТЫЙ РАЗДЕЛ</small><h2>Инструменты Старшего состава</h2><p>' + esc(adminUser.email || "") + '</p><p class="form-notice">' + esc(adminNotice || rankNotice) + '</p></div></div><div class="council-tabs admin-tools-tabs">' + adminTabs.map(name => '<button type="button" data-admin-section="' + name + '" class="' + (activeAdminSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div>' + adminContent + '</section>';
 }
 async function loadMemberAccount() {
@@ -549,7 +549,7 @@ async function refreshNotifications() {
   notificationNotice = "";
 }
 async function refreshAdminActionLogs() {
-  if (!isFamilyAdmin) { adminActionLogs = []; return; }
+  if (!adminUser || (!isFamilyAdmin && seniorStaffRank() < 9.5)) { adminActionLogs = []; return; }
   const result = await supabase.from("admin_action_logs").select("*").order("created_at", { ascending: false }).limit(200);
   if (result.error) { adminNotice = "Не удалось загрузить журнал: " + result.error.message; return; }
   adminActionLogs = result.data || [];
@@ -560,7 +560,7 @@ async function sendNotification(userId, title, body, kind = "info", href = "prof
   return result;
 }
 async function writeAdminLog(action, targetUserId, targetNickname, details = {}) {
-  if (!adminUser || !isFamilyAdmin) return null;
+  if (!adminUser || (!isFamilyAdmin && seniorStaffRank() < 9.5)) return null;
   return await supabase.from("admin_action_logs").insert({
     actor_id: adminUser.id, actor_email: adminUser.email || "",
     action, target_user_id: targetUserId || null, target_nickname: targetNickname || "", details
@@ -763,7 +763,7 @@ function rankSystem() {
   const availableTargets = [2, 3, 4, 5, 6].filter(rank => rank > current);
   if (!availableTargets.includes(selectedRankTarget)) selectedRankTarget = availableTargets[0] || 2;
   const stage = stages[selectedRankTarget - 1];
-  const sections = ["Подать заявку", "Мои заявки", "История повышений", ...(isFamilyAdmin ? ["Кадровые решения"] : [])];
+  const sections = ["Подать заявку", "Мои заявки", "История повышений", ...(isFamilyAdmin || seniorStaffRank() >= 9.5 ? ["Кадровые решения"] : [])];
   const criteriaView = c => {
     if (!c || typeof c !== "object") return "";
     const tasks = Array.isArray(c.tasks) ? c.tasks : [];
@@ -1135,7 +1135,7 @@ function render() {
   const personnelForm=root.querySelector("[data-family-personnel-form]");
   if(personnelForm){
     personnelForm.addEventListener("submit",async event=>{
-      event.preventDefault();if(!isFamilyAdmin||!adminUser)return;
+      event.preventDefault();if(!adminUser||(!isFamilyAdmin&&seniorStaffRank()<9.5))return;
       const values=Object.fromEntries(new FormData(personnelForm).entries()),option=personnelForm.querySelector('[name="target_user_id"] option:checked'),nickname=option?.dataset.nickname||"",reason=String(values.reason||"").trim();
       const person=(data.familyMembers||[]).find(p=>p.authUserId===values.target_user_id);
       const currentIndex=(data.members||[]).findIndex(m=>!m.vacant&&String(m.nickname||"").toLowerCase()===nickname.toLowerCase());
@@ -1143,10 +1143,14 @@ function render() {
       const roleIndex=values.target_role===""||values.target_role===undefined?-2:Number(values.target_role),role=roleIndex>=0?data.members[roleIndex]:null;
       if(!person||!nickname||reason.length<5){personnelNotice="Проверь участника и основание решения.";render();return;}
       if(roleIndex>=0&&!role){personnelNotice="Выбранная должность не найдена в действующей структуре.";render();return;}
+      const roleRank=Number(String(role?.rank||"").replace(/[^0-9.]/g,""))||0;
+      if(!isFamilyAdmin&&role&&roleRank>9){personnelNotice="Ранг 9.5 может назначать только на должности до [9] включительно.";render();return;}
       if(role&&!role.vacant&&String(role.nickname||"").toLowerCase()!==nickname.toLowerCase()){personnelNotice="Эта должность уже занята другим участником. Выбери вакантную должность.";render();return;}
       if(role&&current&&currentIndex===roleIndex){personnelNotice="Участник уже занимает эту должность.";render();return;}
       if(roleIndex===-1&&!current){personnelNotice="У участника нет действующей должности, от которой можно освободить.";render();return;}
       const requestedRank=String(values.to_rank||"").trim();
+      const requestedRankNumber=Number(requestedRank.replace(/[^0-9.]/g,""))||0;
+      if(!isFamilyAdmin&&requestedRank&&requestedRankNumber>9){personnelNotice="Ранг 9.5 может назначать ранги только до [9] включительно.";render();return;}
       const nextPosition=role?role.position:(roleIndex===-1?"":"");
       const nextGroup=role?role.group||"":(roleIndex===-1?"":"");
       const positionChanged=roleIndex===-1||(role&&(!current||current.position!==nextPosition||String(current.group||"")!==String(nextGroup)));
@@ -1164,7 +1168,7 @@ function render() {
     });
   }
   root.querySelector("#rank-target-select")?.addEventListener("change", event => { selectedRankTarget = Number(event.currentTarget.value); rankNotice = ""; render(); });
-  root.querySelectorAll("[data-admin-section]").forEach(button => button.addEventListener("click", async () => { activeAdminSection = button.dataset.adminSection; if (activeAdminSection === "Журнал действий") await refreshAdminActionLogs(); if (activeAdminSection === "Заявки") { await refreshAdminApplications(); await refreshRankRequests(); } if (activeAdminSection === "Заявки на повышение") await refreshRankRequests(); if (activeAdminSection === "Взыскания") await refreshDisciplineData(); render(); }));
+  root.querySelectorAll("[data-admin-section]").forEach(button => button.addEventListener("click", async () => { activeAdminSection = button.dataset.adminSection; if (activeAdminSection === "Журнал действий") await refreshAdminActionLogs(); if (activeAdminSection === "Заявки") { await refreshAdminApplications(); await refreshRankRequests(); } if (activeAdminSection === "Взыскания") await refreshDisciplineData(); render(); }));
   root.querySelector("[data-refresh-audit]")?.addEventListener("click", async () => { await refreshAdminActionLogs(); render(); });
   root.querySelector("[data-refresh-notifications]")?.addEventListener("click", async () => { await refreshNotifications(); render(); });
   root.querySelectorAll("[data-read-notification]").forEach(button => button.addEventListener("click", async () => { const result = await supabase.from("notifications").update({ is_read: true }).eq("id", button.dataset.readNotification).eq("user_id", adminUser.id); if (result.error) notificationNotice = "Не удалось отметить уведомление."; await refreshNotifications(); render(); }));
@@ -1207,7 +1211,7 @@ function render() {
   });
   root.querySelector("#manual-rank-form")?.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!isFamilyAdmin || !adminUser) return;
+    if (!adminUser || (!isFamilyAdmin && seniorStaffRank() < 9.5)) return;
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
     const option = form.querySelector('select[name="user_id"] option:checked');
@@ -1219,6 +1223,7 @@ function render() {
     if (!userId || !requestedRank || reason.length < 10) { rankNotice = "Укажи основание изменения ранга (не менее 10 символов)."; render(); return; }
     const next = Number(requestedRank.replace(/[^0-9.]/g, ""));
     const current = Number(currentRank.replace(/[^0-9.]/g, ""));
+    if (!isFamilyAdmin && next > 9) { rankNotice = "Ранг 9.5 может повышать участников только до [9] включительно."; render(); return; }
     if (Number.isFinite(current) && next === current) { rankNotice = "У участника уже установлен этот ранг."; render(); return; }
     const button = form.querySelector('button[type="submit"]');
     if (button) { button.disabled = true; button.textContent = "Сохраняем решение…"; }
@@ -1242,7 +1247,7 @@ function render() {
     if (!adminUser) return;
     const id = button.dataset.rankReview;
     const request = rankRequests.find(item => item.id === id);
-    if (!request || (!isFamilyAdmin && !(seniorStaffRank() >= 9.5 && Number(String(request.requested_rank || "").replace(/[^0-9.]/g, "")) <= 7))) return;
+    if (!request || (!isFamilyAdmin && !(seniorStaffRank() >= 9.5 && Number(String(request.requested_rank || "").replace(/[^0-9.]/g, "")) <= 9))) return;
     const note = root.querySelector("[data-rank-note=\"" + id + "\"]")?.value?.trim() || "";
     button.disabled = true;
     if (button.dataset.status === "Одобрена") {
