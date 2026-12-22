@@ -772,7 +772,7 @@ function rankSystem() {
   };
   const requestCard = r => '<article class="rank-request-card"><div class="rank-request-top"><b>' + esc(r.nickname) + '</b><span class="application-status">' + esc(r.status) + '</span></div><div class="rank-transition"><strong>' + esc(rankDisplay(r.current_rank)) + '</strong><span>→</span><strong>' + esc(rankDisplay(r.requested_rank)) + '</strong></div>' + criteriaView(r.criteria) + '<p>' + esc(r.reason) + '</p><small>Подано: ' + new Date(r.created_at).toLocaleString("ru-RU") + '</small>' + (r.admin_note ? '<div class="rank-admin-note"><b>Комментарий руководства</b><p>' + esc(r.admin_note) + '</p></div>' : "") + '</article>';
   let content = "";
-  if (activeRankSection === "Кадровые решения" && isFamilyAdmin) { content = personnelManagement(); }
+  if (activeRankSection === "Кадровые решения" && (isFamilyAdmin || seniorStaffRank() >= 9.5)) { content = personnelManagement(); }
    else if (activeRankSection === "Подать заявку") {
     if (!isMember) content = '<div class="empty"><b>Повышение доступно действующим членам семьи</b><p>Сначала дождись одобрения заявки на вступление.</p></div>';
     else if (pending) content = '<div class="empty"><b>Заявка уже находится на рассмотрении</b><p>Дождись решения руководства. Одновременно можно иметь только одну активную заявку.</p></div>' + requestCard(pending);
