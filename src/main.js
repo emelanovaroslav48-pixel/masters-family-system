@@ -1165,11 +1165,32 @@ function render() {
       const silentSync=values.silent_sync==="yes";
       const eventType=silentSync?"Синхронизация должности":positionChanged?(roleIndex===-1?"Освобождение от должности":current?"Перевод":"Назначение"):"Изменение ранга";
       const payload={target_user_id:values.target_user_id,target_nickname:nickname,event_type:eventType,from_position:current?.position||"",to_position:positionChanged?nextPosition:(current?.position||""),from_group:current?.group||"",to_group:positionChanged?nextGroup:(current?.group||""),from_rank:currentRank,to_rank:rankChanged||positionChanged?nextRank:"",event_date:values.event_date,decree_number:String(values.decree_number||"").trim(),reason,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
-      const button=personnelForm.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent="Сохраняем решение…";}
-      const result=await supabase.from("family_personnel_events").insert(payload).select("id").maybeSingle();
-      if(result.error)personnelNotice="Не удалось зарегистрировать кадровое решение: "+result.error.message;
-      else{personnelNotice=silentSync?"Должность восстановлена в составе сайта без нового указа и публичной записи.":"Кадровое решение зарегистрировано. Состав и личное дело обновлены.";if(!silentSync)await sendNotification(values.target_user_id,"Кадровое решение внесено в личное дело",eventType+" · "+reason,"info","profile");await writeAdminLog(silentSync?"Техническое восстановление должности":"Кадровое решение: "+eventType,values.target_user_id,nickname,{from_position:payload.from_position,to_position:payload.to_position,from_rank:payload.from_rank,to_rank:payload.to_rank,reason,decree_number:payload.decree_number});await refreshAdminActionLogs();}
-      await refreshPersonnelData();await refreshApprovedMembers();render();
+      const button=personnelForm.querySelector('button[type="submit"]');
+      if(button){button.disabled=true;button.textContent="Сохраняем решение…";}
+      try{
+        // Не запрашиваем RETURNING: для кадрового INSERT достаточно подтверждения API,
+        // а дополнительный SELECT не должен блокировать само назначение.
+        const result=await supabase.from("family_personnel_events").insert(payload).abortSignal(AbortSignal.timeout(20000));
+        if(result.error){
+          personnelNotice="Не удалось сохранить кадровое решение: "+result.error.message+(result.error.code?" ["+result.error.code+"]":"");
+        }else{
+          personnelNotice=silentSync?"Должность восстановлена в составе сайта без нового указа и публичной записи.":"Назначение сохранено. Ранг участника не изменён.";
+          // Уведомления и журнал действий — дополнительные операции; их сбой
+          // не должен отменять отображение результата кадрового INSERT.
+          if(!silentSync){
+            try{await sendNotification(values.target_user_id,"Кадровое решение внесено в личное дело",eventType+" · "+reason,"info","profile");}catch(notificationError){console.warn("Personnel notification failed",notificationError);}
+          }
+          try{await writeAdminLog(silentSync?"Техническое восстановление должности":"Кадровое решение: "+eventType,values.target_user_id,nickname,{from_position:payload.from_position,to_position:payload.to_position,from_rank:payload.from_rank,to_rank:payload.to_rank,reason,decree_number:payload.decree_number});}catch(logError){console.warn("Personnel audit log failed",logError);}
+          try{await refreshAdminActionLogs();}catch(logRefreshError){console.warn("Personnel audit refresh failed",logRefreshError);}
+          await refreshPersonnelData();
+          await refreshApprovedMembers();
+        }
+      }catch(saveError){
+        console.error("Personnel decision save failed",saveError);
+        personnelNotice="Сохранение прервано: "+(saveError?.message||String(saveError));
+      }finally{
+        render();
+      }
     });
   }
   root.querySelector("#rank-target-select")?.addEventListener("change", event => { selectedRankTarget = Number(event.currentTarget.value); rankNotice = ""; render(); });
