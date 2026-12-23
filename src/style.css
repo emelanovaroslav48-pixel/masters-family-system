@@ -968,3 +968,62 @@ html[data-theme="winter"] .personnel-form .inline-check{color:#315b6b;background
  .personnel-form input:not([type="checkbox"]),.personnel-form select,.personnel-form textarea{font-size:16px;padding:12px}
  .personnel-form .inline-check{font-size:13px}
 }
+
+
+/* Жёсткая защита мобильной ширины для формы кадровых решений */
+html,body,#root,.app,main{max-width:100%;min-width:0}
+html,body{overflow-x:hidden}
+.app{width:100%;min-width:0}
+main{width:100%;min-width:0}
+form.personnel-form{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:13px!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ margin:14px 0!important;
+ padding:0!important;
+}
+form.personnel-form>section,
+form.personnel-form>label,
+form.personnel-form>button{
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ margin-left:0!important;
+ margin-right:0!important;
+}
+form.personnel-form>label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important}
+form.personnel-form input:not([type=checkbox]),
+form.personnel-form select,
+form.personnel-form textarea{
+ display:block!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ flex:0 1 auto!important;
+}
+form.personnel-form .inline-check{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:flex-start!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+}
+form.personnel-form .inline-check input[type=checkbox]{flex:0 0 20px!important;width:20px!important;max-width:20px!important}
+form.personnel-form .apply-button{
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+}
+@media(max-width:760px){
+ .app{padding-left:14px!important;padding-right:14px!important}
+ form.personnel-form{overflow:hidden}
+}
