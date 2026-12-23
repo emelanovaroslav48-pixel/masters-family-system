@@ -931,3 +931,40 @@ html[data-theme="winter"] .site-menu-helper{background:#1b4652;border-color:#477
 html[data-theme="winter"] .site-menu-helper>button{color:#edf7ef}
 html[data-theme="winter"] .site-menu-helper>button>span:first-child{background:#285b68}
 html[data-theme="winter"] .site-menu-helper-items button{background:#204b59;border-color:#47717a;color:#edf7ef}
+
+
+/* Адаптация формы кадровых решений для узких экранов */
+.personnel-form,
+.personnel-form *{box-sizing:border-box}
+.personnel-form{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0;gap:14px}
+.personnel-form>*{min-width:0;max-width:100%}
+.personnel-form label{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;gap:7px;overflow-wrap:anywhere;line-height:1.4}
+.personnel-form input:not([type="checkbox"]),
+.personnel-form select,
+.personnel-form textarea{
+ display:block;width:100%;min-width:0;max-width:100%;margin:0;padding:12px 14px;
+ border:1px solid #bfd2dc;border-radius:12px;background:#fff;color:#17384b;
+ font:inherit;font-size:16px;line-height:1.35
+}
+.personnel-form select{white-space:normal;text-overflow:ellipsis}
+.personnel-form textarea{min-height:92px;resize:vertical;overflow-wrap:anywhere}
+.personnel-form .inline-check{
+ display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #d5e5eb;
+ border-radius:12px;background:#f7fbfd;line-height:1.45
+}
+.personnel-form .inline-check input[type="checkbox"]{
+ width:20px;height:20px;min-width:20px;max-width:20px;flex:0 0 20px;margin:1px 0 0;padding:0;accent-color:#279bb8
+}
+.personnel-form button[type="submit"]{
+ display:block;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:14px 16px;line-height:1.35
+}
+.personnel-form .rank-info{width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+.personnel-form + .form-notice,.personnel-form ~ .form-notice{overflow-wrap:anywhere}
+html[data-theme="winter"] .personnel-form label{color:#315b6b}
+html[data-theme="winter"] .personnel-form .inline-check{color:#315b6b;background:#eaf5f7;border-color:#c5dce2}
+@media(max-width:600px){
+ .personnel-form{gap:12px}
+ .personnel-form label{font-size:14px}
+ .personnel-form input:not([type="checkbox"]),.personnel-form select,.personnel-form textarea{font-size:16px;padding:12px}
+ .personnel-form .inline-check{font-size:13px}
+}
