@@ -587,6 +587,7 @@ function notificationsPage() {
 function documentCanCreate(type){
  if(!adminUser)return false;
  const rank=seniorStaffRank();
+ if(type==="Постановление")return rank>=9&&councilRole()==="Председатель Совета";
  if(isFamilyAdmin)return true;
  if(type==="Указ"||type==="Приказ")return rank>=10;
  if(type==="Распоряжение")return rank>=9.5||(rank>=9&&councilRole()==="Председатель Совета");
@@ -919,7 +920,8 @@ function render() {
    event.preventDefault();
    if(!documentCanCreate(activeDocumentType))return;
    const form=event.currentTarget,v=Object.fromEntries(new FormData(form).entries());
-   if((activeDocumentType==="Постановление"||(activeDocumentType==="Распоряжение"&&seniorStaffRank()<9.5&&councilRole()==="Председатель Совета"))&&(!v.council_meeting_id||(!isFamilyAdmin&&councilRole()!=="Председатель Совета"))){documentNotice="Документ Совета оформляется Председателем после утверждения решения Главным Мастером.";render();return;}
+   if(activeDocumentType==="Постановление"&&(!v.council_meeting_id||councilRole()!=="Председатель Совета")){documentNotice="Постановление оформляет только Председатель Совета после утверждения решения Главным Мастером.";render();return;}
+   if(activeDocumentType==="Распоряжение"&&seniorStaffRank()<9.5&&councilRole()==="Председатель Совета"&&!v.council_meeting_id){documentNotice="Для оформления решения Совета выбери утверждённое заседание.";render();return;}
    const result=await supabase.rpc("create_family_document",{p_document_type:activeDocumentType,p_document_date:v.document_date,p_title:String(v.title||"").trim(),p_basis:String(v.basis||"").trim(),p_body:String(v.body||"").trim(),p_scope:v.scope,p_signer_nickname:accountProfile?.nickname||"Главный Мастер",p_signer_rank:accountProfile?.game_rank||"Главный Мастер [10]",p_creator_nickname:accountProfile?.nickname||"Руководство",p_council_meeting_id:v.council_meeting_id||null});
    if(result.error){documentNotice="Не удалось сохранить документ: "+result.error.message;render();return;}
    documentNotice=activeDocumentType+" №"+(result.data?.document_number||"") +" успешно сохранён.";
