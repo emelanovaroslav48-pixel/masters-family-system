@@ -23,11 +23,12 @@ export function attachDocumentPreview(previewWindow, documentData) {
 
       await doc.fonts?.ready;
       const canvas = await html2canvas(paper, {
-        scale: Math.max(2, Math.min(3, previewWindow.devicePixelRatio || 2)),
+        scale: 3,
         backgroundColor: "#fbf8f0",
+        width: Math.round(paper.getBoundingClientRect().width),
         useCORS: true,
         logging: false,
-        windowWidth: Math.max(paper.scrollWidth, 794)
+        windowWidth: Math.max(320, Math.round(previewWindow.innerWidth || paper.getBoundingClientRect().width))
       });
 
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
