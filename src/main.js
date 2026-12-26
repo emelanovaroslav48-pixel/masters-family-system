@@ -404,7 +404,7 @@ function members() {
     if (!people.length) return "";
     return `<section class="member-group"><h2>${esc(group.label)}</h2><div class="cards">` +
       people.map(m => `
-        <article class="item member-card ${m.vacant ? "vacant" : ""}" ${m.vacant ? "" : `data-profile="${data.members.indexOf(m)}"`}>
+        <article class="item member-card ${m.vacant ? "vacant" : ""}" data-roster-card data-search-text="${esc([m.nickname,m.position,m.rank,m.group].filter(Boolean).join(" "))}" ${m.vacant ? "" : `data-profile="${data.members.indexOf(m)}"`}>
           <div class="avatar">${m.vacant ? "—" : esc((m.nickname || "?").slice(0,1))}</div>
           <div class="member-info"><b>${esc(m.position)} ${m.rank ? esc((m.position === "Председатель Совета" || m.position === "Член Совета") ? "[9]" : rankDisplay(m.rank)) : ""}</b>
             <p>${esc(m.nickname)}</p>
