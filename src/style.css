@@ -1027,3 +1027,24 @@ form.personnel-form .apply-button{
  .app{padding-left:14px!important;padding-right:14px!important}
  form.personnel-form{overflow:hidden}
 }
+
+
+/* Поиск по составу семьи */
+.roster-search{
+ display:flex;align-items:center;gap:10px;width:100%;min-width:0;
+ margin:14px 0 16px;padding:0 12px;border:1px solid #cfe2eb;
+ border-radius:14px;background:#fff;box-shadow:0 4px 14px #28617a0a;
+}
+.roster-search>span{flex:0 0 auto;color:#5b9bb0;font-size:23px;line-height:1}
+.roster-search input{
+ display:block;flex:1 1 auto;width:100%;min-width:0;height:46px;
+ padding:10px 0;border:0!important;outline:0!important;box-shadow:none!important;
+ background:transparent!important;color:#17384b;font:inherit;font-size:14px;
+}
+.roster-search input::placeholder{color:#91aab4;opacity:1}
+.roster-search button{
+ flex:0 0 30px;width:30px;height:30px;padding:0;border:0;border-radius:50%;
+ background:#edf7fa;color:#477b8d;font-size:21px;line-height:1;cursor:pointer
+}
+.roster-search button[hidden],[data-roster-card][hidden],.member-group[hidden]{display:none!important}
+.roster-search-empty{margin-top:12px}
