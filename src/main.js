@@ -22,6 +22,7 @@ let homeSection = "overview";
 const familyVehicles = ["Volvo FH16 460","Cargobob нефтевоз","BMW M5 g90","Peterbilt 579","Bugatti Atlantic","MB 6x6","Trans-AM 20000","Seymoor Creeps School Bus","Scania Chimera","Фура Зверя Tier 2"];
 let activeLeadershipGroup = "Все";
 let activeRosterSection = "Члены семьи";
+let rosterSearchQuery = "";
 let selectedMember = null;
 let selectedFamilyMember = null;
 let applicationPanelOpen = false;
@@ -383,20 +384,23 @@ function members() {
   ];
 
   const familyMembers = data.familyMembers || [];
-  const familyContent = (familyMembers.length
-    ? '<div class="cards">' + familyMembers.map(m => `
-        <article class="item member-card" data-family-profile="${familyMembers.indexOf(m)}">
+  const normalizeRosterText = value => String(value || "").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
+  const rosterQuery = normalizeRosterText(rosterSearchQuery);
+  const filteredFamilyMembers = familyMembers.filter(m => !rosterQuery || normalizeRosterText([m.nickname,m.position,m.rank,m.status,m.telegram].join(" ")).includes(rosterQuery));
+  const familyContent = (filteredFamilyMembers.length
+    ? '<div class="cards">' + filteredFamilyMembers.map(m => `
+        <article class="item member-card" data-family-profile="${familyMembers.indexOf(m)}" data-roster-card data-search-text="${esc([m.nickname,m.position,m.rank,m.status,m.telegram].filter(Boolean).join(" "))}">
           <div class="avatar">${esc((m.nickname || "?").slice(0,1))}</div>
           <div class="member-info"><b>${esc(m.nickname || "Участник")}</b>
             <p>${esc([m.position, m.rank && m.rank !== "Нет" && m.rank !== "Не указан" ? ((m.position === "Председатель Совета" || m.position === "Член Совета") && Number(String(m.rank).replace(/[^0-9.]/g,"")) === 9 ? "" : rankDisplay(m.rank)) : ""].filter(Boolean).join(" · ") + ((m.position === "Председатель Совета" || m.position === "Член Совета") && Number(String(m.rank||"").replace(/[^0-9.]/g,"")) === 9 ? " [9]" : "") || "Член семьи")}</p>
             <p>${esc(m.status || "Действующий")}${m.telegram && m.telegram !== "Не указан" ? " · " + esc(m.telegram) : ""}</p>
           </div>
         </article>`).join("") + '</div>'
-    : '<div class="empty"><b>Пока нет опубликованных карточек</b><p>Одобренные карточки участников будут отображаться здесь.</p></div>');
+    : '<div class="empty"><b>'+(rosterQuery?'Ничего не найдено':'Пока нет опубликованных карточек')+'</b><p>'+(rosterQuery?'Попробуй изменить запрос или проверить написание никнейма.':'Одобренные карточки участников будут отображаться здесь.')+'</p></div>');
 
   const sections = groups.map(group => {
     if (activeLeadershipGroup !== "Все" && activeLeadershipGroup !== group.key) return "";
-    const people = data.members.filter(m => m.group === group.key);
+    const people = data.members.filter(m => m.group === group.key && (!rosterQuery || normalizeRosterText([m.nickname,m.position,m.rank,m.group].join(" ")).includes(rosterQuery)));
     if (!people.length) return "";
     return `<section class="member-group"><h2>${esc(group.label)}</h2><div class="cards">` +
       people.map(m => `
@@ -424,6 +428,7 @@ function members() {
       <button data-roster-section="Члены семьи" class="${activeRosterSection === "Члены семьи" ? "selected" : ""}">Члены семьи</button>
       <button data-roster-section="Руководство" class="${activeRosterSection === "Руководство" ? "selected" : ""}">Руководство</button>
     </div>
+    ${activeLeadershipGroup === "Структура" && activeRosterSection === "Руководство" ? "" : `<div class="roster-search"><span aria-hidden="true">⌕</span><input id="roster-search-input" type="search" value="${esc(rosterSearchQuery)}" placeholder="${activeRosterSection === "Члены семьи" ? "Поиск по никнейму, должности или рангу" : "Поиск по должности, никнейму или рангу"}" autocomplete="off"><button type="button" data-clear-roster-search ${rosterSearchQuery ? "" : "hidden"} aria-label="Очистить поиск">×</button></div>`}
     ${activeRosterSection === "Члены семьи" ? familyContent : leadershipContent}`;
 }
 
@@ -1032,6 +1037,28 @@ function render() {
     await refreshDisciplineData();render();
   }));
 
+  const rosterSearchInput = root.querySelector("#roster-search-input");
+  rosterSearchInput?.addEventListener("input", () => {
+    rosterSearchQuery = rosterSearchInput.value;
+    const q = rosterSearchQuery.toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
+    root.querySelectorAll("[data-roster-card]").forEach(card => {
+      const haystack = String(card.dataset.searchText || "").toLocaleLowerCase("ru").replace(/ё/g,"е");
+      card.hidden = !!q && !haystack.includes(q);
+    });
+    root.querySelectorAll(".member-group").forEach(group => {
+      group.hidden = !group.querySelector("[data-roster-card]:not([hidden])");
+    });
+    root.querySelectorAll(".roster-search [data-clear-roster-search]").forEach(button => button.hidden = !q);
+    let empty = root.querySelector(".roster-search-empty");
+    const hasVisible = !!root.querySelector("[data-roster-card]:not([hidden])");
+    if (!hasVisible && q) {
+      if (!empty) { empty = document.createElement("div"); empty.className = "empty roster-search-empty"; empty.innerHTML = "<b>Ничего не найдено</b><p>Попробуй изменить запрос или проверить написание.</p>"; root.querySelector(".roster-search")?.after(empty); }
+    } else empty?.remove();
+  });
+  root.querySelector("[data-clear-roster-search]")?.addEventListener("click", () => {
+    rosterSearchQuery = "";
+    render();
+  });
   root.querySelectorAll("[data-roster-section]").forEach(button => button.addEventListener("click", () => {
     activeRosterSection = button.dataset.rosterSection;
     selectedMember = null;
