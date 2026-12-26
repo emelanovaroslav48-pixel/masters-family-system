@@ -513,7 +513,7 @@ async function refreshApprovedMembers() {
     const pe=latestPosition.get(app.user_id),re=latestRank.get(app.user_id);
     const position=pe?(pe.event_type==="Освобождение от должности"?"Член семьи":pe.to_position||"Член семьи"):"Член семьи";
     const group=pe&&pe.event_type!=="Освобождение от должности"?(pe.to_group||""):"";
-    return {requestId:"supabase-"+app.id,nickname:app.nickname,rank:re?.to_rank||app.game_rank,position,group,status:"Действующий",authUserId:app.user_id||null};
+    return {requestId:"supabase-"+app.id,nickname:app.nickname,rank:app.game_rank,position,group,status:"Действующий",authUserId:app.user_id||null};
   });
   const approvedIds=new Set(approved.map(p=>p.authUserId).filter(Boolean));
   const approvedNames=new Set(approved.map(p=>String(p.nickname||"").trim().toLowerCase()));
@@ -1287,7 +1287,7 @@ function render() {
       const nextPosition=role?role.position:(roleIndex===-1?"":"");
       const nextGroup=role?role.group||"":(roleIndex===-1?"":"");
       const positionChanged=roleIndex===-1||(role&&(!current||current.position!==nextPosition||String(current.group||"")!==String(nextGroup)));
-      const currentRank=String(current?.rank||person.rank||"").trim();
+      const currentRank=String(person.rank||current?.rank||"").trim();
       const currentRankNumber=Number(currentRank.replace(/[^0-9.]/g,""))||0;
       if(!isFamilyAdmin&&currentRankNumber>9){personnelNotice="Ранг 9.5 не может изменять должности участников рангов [9.5] и [10].";render();return;}
       const nextRank=requestedRank||(role?.rank?String(role.rank):currentRank);
