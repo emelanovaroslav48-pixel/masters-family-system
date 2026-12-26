@@ -629,7 +629,7 @@ function documentPrintHtml(d){
  const title=esc(d.title||"Без названия");
  const basis=d.basis?'<p class="basis"><b>Основание:</b> '+nl(d.basis)+'</p>':"";
  const bodyText=String(d.body||"").trim();
- const numberedMarkers=[...bodyText.matchAll(/(?:^|\\s)(\\d+)[.)]\\s+/g)];
+ const numberedMarkers=[...bodyText.matchAll(/(?:^|\s)(\d+)[.)]\s+/g)];
  let paragraphs="";
  if(numberedMarkers.length>1){
   const firstStart=numberedMarkers[0].index+(bodyText[numberedMarkers[0].index]===" "?1:0);
