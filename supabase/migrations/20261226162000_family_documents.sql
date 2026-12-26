@@ -31,7 +31,22 @@ with check (
   and (
     exists (select 1 from public.family_admins fa where fa.user_id = (select auth.uid()))
     or (document_type in ('Указ','Приказ') and public.current_member_rank() >= 10)
-    or (document_type = 'Распоряжение' and public.current_member_rank() >= 9.5)
+    or (
+      document_type = 'Распоряжение'
+      and (
+        public.current_member_rank() >= 9.5
+        or (
+          public.current_member_rank() >= 9
+          and council_meeting_id is not null
+          and exists (
+            select 1 from public.council_meetings cm
+            where cm.id = council_meeting_id
+              and cm.status = 'approved'
+              and cm.approval_status = 'approved'
+          )
+        )
+      )
+    )
     or (
       document_type = 'Постановление'
       and public.current_member_rank() >= 9
@@ -85,7 +100,22 @@ begin
   if not (
     v_admin
     or (p_document_type in ('Указ','Приказ') and v_rank >= 10)
-    or (p_document_type = 'Распоряжение' and v_rank >= 9.5)
+    or (
+      p_document_type = 'Распоряжение'
+      and (
+        v_rank >= 9.5
+        or (
+          v_rank >= 9
+          and p_council_meeting_id is not null
+          and exists (
+            select 1 from public.council_meetings cm
+            where cm.id = p_council_meeting_id
+              and cm.status = 'approved'
+              and cm.approval_status = 'approved'
+          )
+        )
+      )
+    )
     or (
       p_document_type = 'Постановление' and v_rank >= 9
       and p_council_meeting_id is not null
