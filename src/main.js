@@ -1291,16 +1291,35 @@ function render() {
       const currentRankNumber=Number(currentRank.replace(/[^0-9.]/g,""))||0;
       if(!isFamilyAdmin&&currentRankNumber>9){personnelNotice="Ранг 9.5 не может изменять должности участников рангов [9.5] и [10].";render();return;}
       const nextRank=requestedRank||(role?.rank?String(role.rank):currentRank);
-      const rankChanged=!!requestedRank&&requestedRank!==currentRank;
+      // Назначенный ранг должности тоже должен синхронизироваться с профилем.
+      const rankChanged=!!nextRank&&nextRank!==currentRank;
       if(!positionChanged&&!rankChanged){personnelNotice="Изменений нет. Выбери новую должность, освобождение или укажи другой ранг.";render();return;}
       const silentSync=values.silent_sync==="yes";
       const eventType=silentSync?"Синхронизация должности":positionChanged?(roleIndex===-1?"Освобождение от должности":current?"Перевод":"Назначение"):"Изменение ранга";
-      const payload={target_user_id:values.target_user_id,target_nickname:nickname,event_type:eventType,from_position:current?.position||"",to_position:positionChanged?nextPosition:(current?.position||""),from_group:current?.group||"",to_group:positionChanged?nextGroup:(current?.group||""),from_rank:currentRank,to_rank:rankChanged||positionChanged?nextRank:"",event_date:values.event_date,decree_number:String(values.decree_number||"").trim(),reason,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
+      const payload={target_user_id:values.target_user_id,target_nickname:nickname,event_type:eventType,from_position:current?.position||"",to_position:positionChanged?nextPosition:(current?.position||""),from_group:current?.group||"",to_group:positionChanged?nextGroup:(current?.group||""),from_rank:currentRank,to_rank:rankChanged?nextRank:"",event_date:values.event_date,decree_number:String(values.decree_number||"").trim(),reason,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
+      let personnelRankRequestId=null;
       if(rankChanged){
+        // Триггер БД требует предварительную кадровую заявку для ранга [9.5].
+        if(!isFamilyAdmin){
+          const pending=await supabase.from("rank_requests").insert({user_id:values.target_user_id,nickname,current_rank:currentRank||"Не указан",requested_rank:nextRank,reason,status:"На рассмотрении",criteria:{leadership_personnel:true}}).select("id").maybeSingle();
+          if(pending.error||!pending.data){personnelNotice="Не удалось подготовить изменение ранга: "+(pending.error?.message||"кадровая запись не создана");render();return;}
+          personnelRankRequestId=pending.data.id;
+        }
         const profileSync=await supabase.from("member_profiles").update({game_rank:nextRank,updated_at:new Date().toISOString()}).eq("user_id",values.target_user_id).select("user_id,game_rank").maybeSingle();
-        if(profileSync.error||!profileSync.data){personnelNotice="Не удалось обновить игровой ранг в профиле: "+(profileSync.error?.message||"профиль участника не найден");render();return;}
+        if(profileSync.error||!profileSync.data){
+          if(personnelRankRequestId)await supabase.from("rank_requests").update({status:"Отклонена",admin_note:"Не удалось обновить профиль участника.",reviewed_at:new Date().toISOString(),reviewed_by:adminUser.id}).eq("id",personnelRankRequestId);
+          personnelNotice="Не удалось обновить игровой ранг в профиле: "+(profileSync.error?.message||"профиль участника не найден");render();return;
+        }
         const applicationSync=await supabase.from("applications").update({game_rank:nextRank}).eq("user_id",values.target_user_id).eq("status","Одобрена");
-        if(applicationSync.error){personnelNotice="Ранг обновлён в профиле, но не удалось синхронизировать карточку состава: "+applicationSync.error.message;render();return;}
+        if(applicationSync.error){
+          await supabase.from("member_profiles").update({game_rank:currentRank,updated_at:new Date().toISOString()}).eq("user_id",values.target_user_id);
+          if(personnelRankRequestId)await supabase.from("rank_requests").update({status:"Отклонена",admin_note:"Не удалось синхронизировать заявку участника.",reviewed_at:new Date().toISOString(),reviewed_by:adminUser.id}).eq("id",personnelRankRequestId);
+          personnelNotice="Не удалось синхронизировать ранг с карточкой состава: "+applicationSync.error.message;render();return;
+        }
+        if(personnelRankRequestId){
+          const approved=await supabase.from("rank_requests").update({status:"Одобрена",reviewed_at:new Date().toISOString(),reviewed_by:adminUser.id}).eq("id",personnelRankRequestId);
+          if(approved.error){personnelNotice="Ранг обновлён, но не удалось закрыть кадровую запись: "+approved.error.message;render();return;}
+        }
       }
       const button=personnelForm.querySelector('button[type="submit"]');
       if(button){button.disabled=true;button.textContent="Сохраняем решение…";}
