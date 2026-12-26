@@ -33,7 +33,8 @@ with check (
       document_type <> 'Постановление'
       and exists (select 1 from public.family_admins fa where fa.user_id = (select auth.uid()))
     )
-    or (document_type in ('Указ','Приказ') and public.current_member_rank() >= 10)
+    or (document_type = 'Указ' and public.current_member_rank() >= 10)
+    or (document_type = 'Приказ' and public.current_member_rank() >= 9.5)
     or (
       document_type = 'Распоряжение'
       and (
@@ -120,7 +121,8 @@ begin
 
   if not (
     (v_admin and p_document_type <> 'Постановление')
-    or (p_document_type in ('Указ','Приказ') and v_rank >= 10)
+    or (p_document_type = 'Указ' and v_rank >= 10)
+    or (p_document_type = 'Приказ' and v_rank >= 9.5)
     or (p_document_type = 'Распоряжение' and (v_rank >= 9.5 or (v_rank >= 9 and v_is_chair and v_meeting_approved)))
     or (p_document_type = 'Постановление' and v_rank >= 9 and v_is_chair and v_meeting_approved)
   ) then raise exception 'Недостаточно полномочий для создания документа этого вида'; end if;
