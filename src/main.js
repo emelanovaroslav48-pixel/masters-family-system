@@ -591,7 +591,7 @@ function documentCanCreate(type){
  const chair=councilRole()==="Председатель Совета";
  if(type==="Указ")return rank>=10;
  if(type==="Приказ")return rank>=9.5&&rank<=10;
- if(type==="Распоряжение")return rank>=9&&rank<=10;
+ if(type==="Распоряжение")return (rank>=9&&rank<=10)||chair;
  if(type==="Постановление")return rank>=10||chair;
  return false;
 }
@@ -666,7 +666,7 @@ async function refreshCouncilData(){
  const rs=await Promise.all([supabase.from("council_meetings").select("*").order("scheduled_at",{ascending:false}),supabase.from("council_votes").select("*"),supabase.from("council_guest_requests").select("*"),supabase.from("council_guest_approvals").select("*"),supabase.from("council_attendance").select("*"),supabase.from("member_roster").select("user_id,nickname,status").eq("status","Одобрена")]);
  councilMeetings=rs[0].data||[];councilVotes=rs[1].data||[];councilGuestRequests=rs[2].data||[];councilGuestApprovals=rs[3].data||[];councilAttendance=rs[4].data||[];councilCandidates=rs[5].data||[];councilNotice=rs.slice(0,5).find(x=>x.error)?.error?.message||"";
 }
-function councilRole(){const n=String(accountProfile?.nickname||"").toLowerCase();return (data.members||[]).find(m=>!m.vacant&&m.group==="Совет семьи"&&String(m.nickname||"").toLowerCase()===n)?.position||"";}
+function councilRole(){const n=String(accountProfile?.nickname||"").toLowerCase();const roster=(data.members||[]).find(m=>!m.vacant&&m.group==="Совет семьи"&&String(m.nickname||"").toLowerCase()===n)?.position;if(roster)return roster;const events=personnelEvents.filter(e=>String(e.target_user_id||"")===String(adminUser?.id||"")).sort((a,b)=>new Date(b.created_at||b.event_date||0)-new Date(a.created_at||a.event_date||0));return events.find(e=>e.to_position||e.from_position)?.to_position||"";}
 function councilIds(){const names=new Set((data.members||[]).filter(m=>m.group==="Совет семьи"&&!m.vacant).map(m=>String(m.nickname||"").toLowerCase()));return councilCandidates.filter(a=>names.has(String(a.nickname||"").toLowerCase())).map(a=>a.user_id);}
 function councilCanCall(){return !!adminUser&&(isFamilyAdmin||councilRole()==="Председатель Совета"||String(accountProfile?.game_rank||"").includes("[9.5]")||String(accountProfile?.game_rank||"").includes("[10]"));}
 function councilStatusLabel(value){
@@ -1448,7 +1448,7 @@ function render() {
   root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", async () => {
     active = button.dataset.tab;
     if (active === "council" && adminUser) await refreshCouncilData();
-    if (active === "decrees") { if (adminUser) await refreshCouncilData(); await refreshFamilyDocuments(); }
+    if (active === "decrees") { if (adminUser) { await refreshCouncilData(); await refreshPersonnelData(); } await refreshFamilyDocuments(); }
     if (active === "discipline" && adminUser) await refreshDisciplineData();
     if (active === "ranks" && adminUser) await refreshPersonnelData();
     render();
