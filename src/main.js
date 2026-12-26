@@ -208,7 +208,7 @@ function home() {
       <div class="stats">
         <div><strong>${(data.familyMembers || []).length}</strong><span>зарегистрировано на сайте</span></div>
         <div><strong>337</strong><span>всего членов семьи</span></div>
-        <div><strong>${data.decrees.length}</strong><span>указов</span></div>
+        <div><strong>${familyDocuments.length || data.decrees.length}</strong><span>документов</span></div>
       </div>
     </section>
     <section class="new-year-banner">
@@ -1431,5 +1431,5 @@ function render() {
 render();
 fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
-  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
+  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); await refreshFamilyDocuments(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
   .catch(() => { loadError = true; render(); });
