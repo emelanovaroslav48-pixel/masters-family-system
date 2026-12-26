@@ -178,6 +178,9 @@ let personnelNotice = "";
 let disciplineNotice = "";
 let notificationNotice = "";
 let data = { members: [], decrees: [] };
+let familyDocuments = [];
+let documentNotice = "";
+let activeDocumentType = "Указ";
 let loadError = false;
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -580,12 +583,55 @@ function notificationsPage() {
     '<p class="form-notice">' + esc(notificationNotice) + '</p>' +
     (notifications.length ? '<div class="notification-list">' + notifications.map(item => '<article class="notification-card ' + (item.is_read ? 'is-read' : 'is-unread') + '"><div class="notification-card-top"><b>' + esc(item.title) + '</b><small>' + new Date(item.created_at).toLocaleString("ru-RU") + '</small></div><p>' + esc(item.body) + '</p><div class="notification-card-actions">' + (!item.is_read ? '<button type="button" data-read-notification="' + item.id + '">Отметить прочитанным</button>' : '<span>Прочитано</span>') + '</div></article>').join('') + '</div>' : '<div class="empty"><b>Пока уведомлений нет</b><p>Здесь появятся сообщения об одобрении заявок, повышениях и решениях руководства.</p></div>');
 }
-function decrees() {
-  return '<h1>Указы семьи</h1>' + (data.decrees.length
-    ? '<div class="cards">' + data.decrees.slice().sort((a,b) => b.number-a.number).map(d => `
-      <article class="item decree"><div class="number">№ ${esc(d.number)}</div><div><b>${esc(d.title)}</b><p>${esc(d.date || "Дата не указана")}</p><p class="detail">${esc(d.summary || "")}</p></div></article>`).join("") + '</div>'
-    : '<div class="empty">Архив пока пуст.</div>');
+
+function documentCanCreate(type){
+ if(!adminUser)return false;
+ const rank=seniorStaffRank();
+ if(isFamilyAdmin)return true;
+ if(type==="Указ"||type==="Приказ")return rank>=10;
+ if(type==="Распоряжение")return rank>=9.5;
+ if(type==="Постановление")return rank>=9&&councilRole()==="Председатель Совета";
+ return false;
 }
+function documentCanDelete(){return !!adminUser&&(isFamilyAdmin||seniorStaffRank()>=9.5);}
+async function refreshFamilyDocuments(){
+ const r=await supabase.from("family_documents").select("*").order("document_date",{ascending:false}).order("document_number",{ascending:false});
+ if(r.error){documentNotice="Не удалось загрузить документы: "+r.error.message;return;}
+ familyDocuments=r.data||[];documentNotice="";
+}
+function documentDate(value){
+ if(!value)return "Дата не указана";
+ const p=String(value).slice(0,10).split("-");
+ return p.length===3?p[2]+"."+p[1]+"."+p[0]:String(value);
+}
+function documentTypeInfo(type){
+ const info={
+  "Указ":{icon:"✦",subtitle:"Стратегические и кадровые решения",issuer:"Главный Мастер [10]",purpose:"Изменение структуры семьи, кадровые назначения и освобождения, утверждение и изменение правил и положений, амнистии и иные решения высшего руководства.",basis:"Положение «О Старшем Составе», раздел II: высшая власть, управление правилами и кадровые решения."},
+  "Приказ":{icon:"▤",subtitle:"Обязательные поручения и организационные решения",issuer:"Главный Мастер [10]. В СОК — Верховный Главнокомандующий и Главнокомандующий в пределах компетенции.",purpose:"Установление обязательных задач, назначение ответственных, организация мероприятий, проверок и исполнения решений руководства.",basis:"Положение «О Семейном Отряде Каптов», разделы IV–V: полномочия Верховного Главнокомандующего и Главнокомандующего СОК."},
+  "Распоряжение":{icon:"➤",subtitle:"Оперативные и текущие задачи",issuer:"Главный Мастер [10] и Главный Заместитель Мастера [9.5] в пределах полномочий. Председатель Совета — для оформления утверждённых решений Совета.",purpose:"Оперативная организация работы, доведение поручений, определение порядка исполнения, ответственных лиц и сроков.",basis:"Положение «О Совете Семьи», раздел IX, пункты 5–7; Положение «О Старшем Составе», раздел III."},
+  "Постановление":{icon:"⚖",subtitle:"Оформление коллегиального решения Совета Семьи",issuer:"Председатель Совета [9] после голосования Совета и утверждения решения Главным Мастером [10].",purpose:"Официальная фиксация принятого Советом решения, порядка его исполнения, ответственных лиц и установленных сроков. Председатель не принимает такое решение единолично.",basis:"Положение «О Совете Семьи», разделы VIII–IX, пункты 1–7 раздела IX."}
+ };
+ return info[type]||info["Указ"];
+}
+function documentPrintHtml(d){
+ const nl=s=>esc(s||"").replace(/\n/g,"<br>");
+ const type=esc(d.document_type||"Документ");
+ return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+type+' №'+esc(d.document_number)+'</title><style>'+
+ '@page{size:A4;margin:22mm 20mm}*{box-sizing:border-box}body{font-family:"Times New Roman",serif;color:#172c3a;font-size:14pt;line-height:1.55;margin:0}.paper{position:relative;min-height:250mm;border:1.5px solid #9ab5c2;padding:16mm 15mm}.top{text-align:center;border-bottom:1px solid #b7cbd4;padding-bottom:12px;margin-bottom:24px}.emblem{font-size:25pt;color:#397f98;letter-spacing:5px}.brand{font-size:12pt;letter-spacing:2px;font-weight:bold}.doc-type{font-size:19pt;font-weight:bold;letter-spacing:1px;margin:22px 0 5px;text-align:center}.doc-no{text-align:center;font-size:14pt;margin:0}.date{text-align:center;color:#526b77;margin:5px 0 28px}.title{text-align:center;font-size:16pt;font-weight:bold;margin:0 0 22px}.basis{margin:0 0 18px;font-style:italic}.body{white-space:normal;text-align:justify;line-height:1.7}.sign{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-top:55px}.signer{min-width:55%}.sign-line{display:inline-block;min-width:130px;border-bottom:1px solid #294c5b;margin-left:12px}.seal{width:90px;height:90px;border:3px double #b64b4b;border-radius:50%;display:grid;place-items:center;text-align:center;color:#a33d3d;font-size:9pt;font-weight:bold;transform:rotate(-12deg)}.footer{margin-top:30px;text-align:center;color:#71838b;font-size:9pt}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.paper{min-height:250mm}}</style></head><body><main class="paper"><header class="top"><div class="emblem">✦ М ✦</div><div class="brand">СЕМЬЯ «МАСТЕРА»</div></header><div class="doc-type">'+type.toUpperCase()+'</div><p class="doc-no">№ '+esc(d.document_number)+'</p><p class="date">'+esc(documentDate(d.document_date))+'</p><h1 class="title">'+esc(d.title)+'</h1>'+(d.basis?'<p class="basis"><b>Основание:</b> '+nl(d.basis)+'</p>':'')+'<section class="body">'+nl(d.body)+'</section><div class="sign"><div class="signer"><b>'+esc(d.signer_rank||"Уполномоченное лицо")+'</b><br>'+esc(d.signer_nickname||"Руководство семьи")+'<span class="sign-line"></span><br><small>Подпись</small></div><div class="seal">СЕМЬЯ<br>«МАСТЕРА»<br>ОФИЦИАЛЬНО</div></div><div class="footer">Электронный документ семьи «Мастера» · Документооборот</div></main><script>window.onload=()=>setTimeout(()=>window.print(),250)</script></body></html>';
+}
+function documentsArchivePage(){
+ const types=["Указ","Приказ","Распоряжение","Постановление"];
+ const info=documentTypeInfo(activeDocumentType);
+ const items=familyDocuments.filter(d=>d.document_type===activeDocumentType).sort((a,b)=>Number(b.document_number)-Number(a.document_number));
+ const approvedMeetings=(councilMeetings||[]).filter(m=>m.status==="approved"&&m.approval_status==="approved");
+ const canCreate=documentCanCreate(activeDocumentType);
+ const createForm=canCreate?'<section class="document-create-card"><div class="document-create-head"><span class="document-create-icon">'+info.icon+'</span><div><h2>Создать '+activeDocumentType.toLowerCase()+'</h2><p>Номер присвоится автоматически при сохранении.</p></div></div><form class="family-form document-create-form" data-family-document-form><label>Заголовок документа<input name="title" required minlength="3" maxlength="180" placeholder="Кратко сформулируй решение"></label><label>Дата документа<input name="document_date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></label><label>Основание / ссылка на решение<textarea name="basis" rows="2" maxlength="1500" placeholder="Положение, пункт, протокол или причина издания"></textarea></label><label>Текст документа<textarea name="body" rows="7" required minlength="3" maxlength="12000" placeholder="Изложи решение, поручения, ответственных и сроки..."></textarea></label><label>Для какого направления<select name="scope"><option value="Семья">Вся семья</option><option value="Совет Семьи">Совет Семьи</option><option value="Семейный Отряд Каптов">Семейный Отряд Каптов (СОК)</option></select></label>'+(activeDocumentType==="Постановление"?'<label>Утверждённое заседание Совета<select name="council_meeting_id" required><option value="">Выбери утверждённое заседание</option>'+approvedMeetings.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.title)+' · '+esc(documentDate(m.scheduled_at))+'</option>').join("")+'</select></label>'+(approvedMeetings.length?"":'<p class="document-warning">Нет утверждённых заседаний Совета. Сначала заверши голосование и получи утверждение Главного Мастера.</p>'):"")+'<p class="document-signer">Подписант: <b>'+esc(accountProfile?.nickname||"Главный Мастер")+'</b> · '+esc(accountProfile?.game_rank||"Ранг не указан")+'</p><button class="apply-button" type="submit">Сохранить документ</button></form></section>':'<section class="document-permission-note"><b>Создание этого документа недоступно твоему аккаунту.</b><p>Полномочия: '+esc(info.issuer)+'.</p></section>';
+ const cards=items.map(d=>'<article class="family-document-card"><div class="family-document-top"><div class="family-document-number">'+info.icon+' № '+esc(d.document_number)+'</div><span class="family-document-date">'+esc(documentDate(d.document_date))+'</span></div><h3>'+esc(d.title)+'</h3><p class="family-document-body">'+esc(d.body||"").replace(/\n/g,"<br>")+'</p>'+(d.basis?'<p class="family-document-basis"><b>Основание:</b> '+esc(d.basis)+'</p>':'')+'<div class="family-document-meta"><span>Подписант: <b>'+esc(d.signer_nickname||"Не указан")+'</b></span><span>'+esc(d.scope||"Семья")+'</span></div><div class="family-document-actions"><button type="button" class="secondary-button" data-document-print="'+esc(d.id)+'">Печать / PDF</button>'+(documentCanDelete()?'<button type="button" class="document-delete-button" data-document-delete="'+esc(d.id)+'">Удалить</button>':"")+'</div></article>').join("");
+ const guide=types.map(type=>{const x=documentTypeInfo(type);return '<article class="document-rule-card"><div class="document-rule-icon">'+x.icon+'</div><div><b>'+type+'</b><p>'+esc(x.subtitle)+'</p><small><b>Кто издаёт:</b> '+esc(x.issuer)+'</small><small><b>Для чего:</b> '+esc(x.purpose)+'</small><small class="document-rule-basis">'+esc(x.basis)+'</small></div></article>';}).join("");
+ return '<section class="document-management-page"><div class="document-management-hero"><span>ОФИЦИАЛЬНЫЕ АКТЫ · СЕМЬЯ «МАСТЕРА»</span><h1>Документооборот</h1><p>Указы, приказы, распоряжения и постановления. Каждый документ имеет собственную нумерацию и официальный печатный вид.</p><div class="document-hero-stats"><div><b>'+familyDocuments.length+'</b><span>документов в архиве</span></div><div><b>4</b><span>вида документов</span></div></div></div><section class="document-rules-section"><h2>Порядок издания документов</h2><p class="muted">Полномочия распределены по действующим положениям семьи. Документы Совета оформляются только после коллегиального решения и утверждения, когда оно требуется.</p><div class="document-rules-grid">'+guide+'</div></section><div class="document-type-tabs">'+types.map(type=>'<button type="button" data-document-type="'+type+'" class="'+(activeDocumentType===type?"selected":"")+'"><span>'+documentTypeInfo(type).icon+'</span>'+type+' <small>'+familyDocuments.filter(d=>d.document_type===type).length+'</small></button>').join("")+'</div><section class="document-current-info"><div><span>'+info.icon+'</span><div><h2>'+activeDocumentType+'</h2><p>'+esc(info.purpose)+'</p></div></div><small><b>Издаёт:</b> '+esc(info.issuer)+'</small></section>'+(documentNotice?'<p class="form-notice">'+esc(documentNotice)+'</p>':"")+createForm+'<section class="family-document-archive"><div class="family-document-archive-head"><h2>Архив: '+activeDocumentType+'</h2><span>'+items.length+' документов</span></div>'+(cards||'<div class="empty"><b>Документов пока нет</b><p>В этом разделе появятся сохранённые '+activeDocumentType.toLowerCase()+'.</p></div>')+'</section></section>';
+}
+
+function decrees(){ return documentsArchivePage(); }
 
 async function refreshCouncilData(){
  if(!adminUser){councilMeetings=[];councilVotes=[];councilGuestRequests=[];councilGuestApprovals=[];councilAttendance=[];councilCandidates=[];return;}
@@ -867,6 +913,36 @@ function render() {
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
+
+  root.querySelectorAll("[data-document-type]").forEach(button=>button.addEventListener("click",()=>{activeDocumentType=button.dataset.documentType;render();}));
+  root.querySelector("[data-family-document-form]")?.addEventListener("submit",async event=>{
+   event.preventDefault();
+   if(!documentCanCreate(activeDocumentType))return;
+   const form=event.currentTarget,v=Object.fromEntries(new FormData(form).entries());
+   if(activeDocumentType==="Постановление"&&(!v.council_meeting_id||!councilRole()&&!isFamilyAdmin)){documentNotice="Постановление может оформить Председатель Совета после утверждения решения Главным Мастером.";render();return;}
+   const result=await supabase.rpc("create_family_document",{p_document_type:activeDocumentType,p_document_date:v.document_date,p_title:String(v.title||"").trim(),p_basis:String(v.basis||"").trim(),p_body:String(v.body||"").trim(),p_scope:v.scope,p_signer_nickname:accountProfile?.nickname||"Главный Мастер",p_signer_rank:accountProfile?.game_rank||"Главный Мастер [10]",p_creator_nickname:accountProfile?.nickname||"Руководство",p_council_meeting_id:v.council_meeting_id||null});
+   if(result.error){documentNotice="Не удалось сохранить документ: "+result.error.message;render();return;}
+   documentNotice=activeDocumentType+" №"+(result.data?.document_number||"") +" успешно сохранён.";
+   await refreshFamilyDocuments();
+   await writeAdminLog("Создание документа: "+activeDocumentType,null,accountProfile?.nickname||"Руководство",{document_number:result.data?.document_number,title:v.title,scope:v.scope});
+   render();
+  });
+  root.querySelectorAll("[data-document-print]").forEach(button=>button.addEventListener("click",()=>{
+   const doc=familyDocuments.find(d=>d.id===button.dataset.documentPrint);if(!doc)return;
+   const win=window.open("","_blank");if(!win){documentNotice="Разреши всплывающие окна, чтобы открыть документ для печати.";render();return;}
+   win.document.open();win.document.write(documentPrintHtml(doc));win.document.close();
+  }));
+  root.querySelectorAll("[data-document-delete]").forEach(button=>button.addEventListener("click",async()=>{
+   if(!documentCanDelete())return;
+   const doc=familyDocuments.find(d=>d.id===button.dataset.documentDelete);if(!doc)return;
+   if(!window.confirm("Удалить "+doc.document_type.toLowerCase()+" №"+doc.document_number+"? Это действие нельзя отменить."))return;
+   button.disabled=true;
+   const result=await supabase.from("family_documents").delete().eq("id",doc.id).select("id").maybeSingle();
+   if(result.error||!result.data){documentNotice="Не удалось удалить документ: "+(result.error?.message||"нет прав или документ уже удалён");}
+   else{documentNotice="Документ №"+doc.document_number+" удалён.";await writeAdminLog("Удаление документа: "+doc.document_type,null,accountProfile?.nickname||"Руководство",{document_number:doc.document_number,title:doc.title});}
+   await refreshFamilyDocuments();render();
+  }));
+
   root.querySelector("[data-notifications-open]")?.addEventListener("click", async () => { active = "notifications"; await refreshNotifications(); render(); });
   root.querySelector("[data-menu-toggle]")?.addEventListener("click", () => { menuOpen = !menuOpen; render(); });
   root.querySelector("[data-helper-menu-toggle]")?.addEventListener("click",()=>{helperMenuOpen=!helperMenuOpen;render();});
@@ -1344,6 +1420,7 @@ function render() {
   root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", async () => {
     active = button.dataset.tab;
     if (active === "council" && adminUser) await refreshCouncilData();
+    if (active === "decrees") { if (adminUser) await refreshCouncilData(); await refreshFamilyDocuments(); }
     if (active === "discipline" && adminUser) await refreshDisciplineData();
     if (active === "ranks" && adminUser) await refreshPersonnelData();
     render();
