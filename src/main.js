@@ -1296,6 +1296,12 @@ function render() {
       const silentSync=values.silent_sync==="yes";
       const eventType=silentSync?"Синхронизация должности":positionChanged?(roleIndex===-1?"Освобождение от должности":current?"Перевод":"Назначение"):"Изменение ранга";
       const payload={target_user_id:values.target_user_id,target_nickname:nickname,event_type:eventType,from_position:current?.position||"",to_position:positionChanged?nextPosition:(current?.position||""),from_group:current?.group||"",to_group:positionChanged?nextGroup:(current?.group||""),from_rank:currentRank,to_rank:rankChanged||positionChanged?nextRank:"",event_date:values.event_date,decree_number:String(values.decree_number||"").trim(),reason,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||adminUser.email||"Руководство"};
+      if(rankChanged){
+        const profileSync=await supabase.from("member_profiles").update({game_rank:nextRank,updated_at:new Date().toISOString()}).eq("user_id",values.target_user_id).select("user_id,game_rank").maybeSingle();
+        if(profileSync.error||!profileSync.data){personnelNotice="Не удалось обновить игровой ранг в профиле: "+(profileSync.error?.message||"профиль участника не найден");render();return;}
+        const applicationSync=await supabase.from("applications").update({game_rank:nextRank}).eq("user_id",values.target_user_id).eq("status","Одобрена");
+        if(applicationSync.error){personnelNotice="Ранг обновлён в профиле, но не удалось синхронизировать карточку состава: "+applicationSync.error.message;render();return;}
+      }
       const button=personnelForm.querySelector('button[type="submit"]');
       if(button){button.disabled=true;button.textContent="Сохраняем решение…";}
       try{
@@ -1305,7 +1311,7 @@ function render() {
         if(result.error){
           personnelNotice="Не удалось сохранить кадровое решение: "+result.error.message+(result.error.code?" ["+result.error.code+"]":"");
         }else{
-          personnelNotice=silentSync?"Должность восстановлена в составе сайта без нового указа и публичной записи.":"Назначение сохранено. Ранг участника не изменён.";
+          personnelNotice=silentSync?"Должность восстановлена в составе сайта без нового указа и публичной записи.":rankChanged?"Кадровое решение сохранено. Новый ранг обновлён в профиле и составе участника.":"Назначение сохранено. Игровой ранг не изменён.";
           // Уведомления и журнал действий — дополнительные операции; их сбой
           // не должен отменять отображение результата кадрового INSERT.
           if(!silentSync){
