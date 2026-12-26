@@ -29,7 +29,10 @@ on public.family_documents for insert to authenticated
 with check (
   created_by = (select auth.uid())
   and (
-    exists (select 1 from public.family_admins fa where fa.user_id = (select auth.uid()))
+    (
+      document_type <> 'Постановление'
+      and exists (select 1 from public.family_admins fa where fa.user_id = (select auth.uid()))
+    )
     or (document_type in ('Указ','Приказ') and public.current_member_rank() >= 10)
     or (
       document_type = 'Распоряжение'
@@ -38,11 +41,14 @@ with check (
         or (
           public.current_member_rank() >= 9
           and council_meeting_id is not null
+          and exists (select 1 from public.council_meetings cm where cm.id=council_meeting_id and cm.status='approved' and cm.approval_status='approved')
           and exists (
-            select 1 from public.council_meetings cm
-            where cm.id = council_meeting_id
-              and cm.status = 'approved'
-              and cm.approval_status = 'approved'
+            select 1 from public.family_personnel_events e
+            where e.target_user_id=(select auth.uid()) and e.to_position='Председатель Совета'
+              and not exists (
+                select 1 from public.family_personnel_events later
+                where later.target_user_id=e.target_user_id and later.created_at>e.created_at and later.from_position='Председатель Совета'
+              )
           )
         )
       )
@@ -51,11 +57,14 @@ with check (
       document_type = 'Постановление'
       and public.current_member_rank() >= 9
       and council_meeting_id is not null
+      and exists (select 1 from public.council_meetings cm where cm.id=council_meeting_id and cm.status='approved' and cm.approval_status='approved')
       and exists (
-        select 1 from public.council_meetings cm
-        where cm.id = council_meeting_id
-          and cm.status = 'approved'
-          and cm.approval_status = 'approved'
+        select 1 from public.family_personnel_events e
+        where e.target_user_id=(select auth.uid()) and e.to_position='Председатель Совета'
+          and not exists (
+            select 1 from public.family_personnel_events later
+            where later.target_user_id=e.target_user_id and later.created_at>e.created_at and later.from_position='Председатель Совета'
+          )
       )
     )
   )
@@ -94,38 +103,26 @@ declare
   v_row public.family_documents;
   v_rank numeric := public.current_member_rank();
   v_admin boolean := exists (select 1 from public.family_admins fa where fa.user_id = (select auth.uid()));
+  v_is_chair boolean := exists (
+    select 1 from public.family_personnel_events e
+    where e.target_user_id=(select auth.uid()) and e.to_position='Председатель Совета'
+      and not exists (
+        select 1 from public.family_personnel_events later
+        where later.target_user_id=e.target_user_id and later.created_at>e.created_at and later.from_position='Председатель Совета'
+      )
+  );
+  v_meeting_approved boolean := exists (
+    select 1 from public.council_meetings cm
+    where cm.id=p_council_meeting_id and cm.status='approved' and cm.approval_status='approved'
+  );
 begin
   if auth.uid() is null then raise exception 'Необходимо войти в аккаунт'; end if;
 
   if not (
-    v_admin
+    (v_admin and p_document_type <> 'Постановление')
     or (p_document_type in ('Указ','Приказ') and v_rank >= 10)
-    or (
-      p_document_type = 'Распоряжение'
-      and (
-        v_rank >= 9.5
-        or (
-          v_rank >= 9
-          and p_council_meeting_id is not null
-          and exists (
-            select 1 from public.council_meetings cm
-            where cm.id = p_council_meeting_id
-              and cm.status = 'approved'
-              and cm.approval_status = 'approved'
-          )
-        )
-      )
-    )
-    or (
-      p_document_type = 'Постановление' and v_rank >= 9
-      and p_council_meeting_id is not null
-      and exists (
-        select 1 from public.council_meetings cm
-        where cm.id = p_council_meeting_id
-          and cm.status = 'approved'
-          and cm.approval_status = 'approved'
-      )
-    )
+    or (p_document_type = 'Распоряжение' and (v_rank >= 9.5 or (v_rank >= 9 and v_is_chair and v_meeting_approved)))
+    or (p_document_type = 'Постановление' and v_rank >= 9 and v_is_chair and v_meeting_approved)
   ) then raise exception 'Недостаточно полномочий для создания документа этого вида'; end if;
 
   perform pg_advisory_xact_lock(hashtextextended(p_document_type, 0));
