@@ -589,7 +589,8 @@ function documentCanCreate(type){
  const rank=seniorStaffRank();
  if(type==="Постановление")return rank>=9&&councilRole()==="Председатель Совета";
  if(isFamilyAdmin)return true;
- if(type==="Указ"||type==="Приказ")return rank>=10;
+ if(type==="Указ")return rank>=10;
+ if(type==="Приказ")return rank>=9.5;
  if(type==="Распоряжение")return rank>=9.5||(rank>=9&&councilRole()==="Председатель Совета");
  if(type==="Постановление")return rank>=9&&councilRole()==="Председатель Совета";
  return false;
