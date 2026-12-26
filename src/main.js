@@ -644,7 +644,7 @@ save.addEventListener("click",async()=>{
  }catch(error){note.textContent="Не удалось сформировать PDF. Проверь подключение к интернету и попробуй ещё раз.";save.disabled=false;save.textContent="↓　Повторить сохранение";}
 });
 document.getElementById("close-window").addEventListener("click",()=>window.close());
-</script></body></html>';
+<\\/script></body></html>';
 }
 function documentsArchivePage(){
  const types=["Указ","Приказ","Распоряжение","Постановление"];
