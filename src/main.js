@@ -255,12 +255,12 @@ function home() {
       <button class="estate-shortcut apartment-shortcut" data-home-section="apartment"><span class="shortcut-icon">▦</span><span><small>НЕДВИЖИМОСТЬ</small><b>Наша квартира</b><em>№ 69 · ЖК «Аксиома»</em></span><i>↗</i></button>
     </section>
     <section class="family-announcements">
-      <div class="family-announcements-head"><div><span>ЖИЗНЬ СЕМЬИ</span><h2>Доска объявлений</h2><p>Новости, события и важные сообщения семьи «Мастера».</p></div><div class="announcement-head-icon">✉</div></div>
-      <div class="announcement-categories">${["Все","Новости","Акции","Объявления","Важное","Конкурсы","Поздравления"].map(cat=>'<button type="button" class="'+(announcementCategory===cat?"selected":"")+'" data-announcement-category="'+esc(cat)+'">'+esc(cat)+'</button>').join("")}</div>
-      ${announcementNotice?'<p class="form-notice">'+esc(announcementNotice)+'</p>':""}
-      <div class="announcement-feed">${familyAnnouncements.filter(a=>announcementCategory==="Все"||a.category===announcementCategory).slice(0,4).map(a=>'<article class="announcement-card '+(a.is_pinned?"announcement-pinned":"")+'"><div class="announcement-card-top"><span class="announcement-category">'+(a.is_pinned?"📌 ":"")+esc(a.category)+'</span><time>'+esc(documentDate(a.created_at))+'</time></div><h3>'+esc(a.title)+'</h3><p>'+esc(a.body)+'</p><div class="announcement-card-bottom"><span>Опубликовал: '+esc(a.created_by_nickname||"Руководство")+'</span>'+(canManageAnnouncements()?'<div><button type="button" data-announcement-pin="'+a.id+'">'+(a.is_pinned?"Открепить":"Закрепить")+'</button><button type="button" class="announcement-remove" data-announcement-delete="'+a.id+'">Удалить</button></div>':"")+'</div></article>').join("")||'<div class="announcement-empty"><span>✦</span><b>Пока нет публикаций</b><small>Новые новости и объявления появятся здесь.</small></div>'}</div>
-      ${familyAnnouncements.filter(a=>announcementCategory==="Все"||a.category===announcementCategory).length>4?'<p class="announcement-more">Показаны последние 4 публикации</p>':""}
-      ${canManageAnnouncements()?'<details class="announcement-create"><summary>＋ Опубликовать объявление</summary><form class="announcement-form" id="announcement-create-form"><label>Заголовок<input name="title" required minlength="3" maxlength="120" placeholder="Например, Семейная акция"></label><label>Раздел<select name="category"><option>Новости</option><option>Акции</option><option>Объявления</option><option>Важное</option><option>Конкурсы</option><option>Поздравления</option></select></label><label>Текст публикации<textarea name="body" required minlength="3" maxlength="5000" rows="4" placeholder="Напиши, что должны узнать участники семьи…"></textarea></label><label class="announcement-check"><input type="checkbox" name="is_pinned"> Закрепить публикацию сверху</label><label>Срок отображения (необязательно)<input type="date" name="expires_at" min="'+new Date().toISOString().slice(0,10)+'"></label><button class="apply-button" type="submit">Опубликовать</button></form></details>':""}
+      <div class="family-announcements-head"><div><span>ЖИЗНЬ СЕМЬИ</span><h2>Доска объявлений</h2><p>Главное из жизни семьи — в одном месте.</p></div><div class="announcement-head-icon">✉</div></div>
+      <div class="announcement-toolbar"><label class="announcement-filter"><span>Раздел</span><select data-announcement-category">${["Все","Новости","Акции","Объявления","Важное","Конкурсы","Поздравления"].map(cat=>'<option value="'+cat+'" '+(announcementCategory===cat?"selected":"")+'>'+cat+'</option>').join("")${</select></label><span class="announcement-count">${familyAnnouncements.length${ публикаций</span></div>
+      ${announcementNotice?'<p class="form-notice">'+esc(announcementNotice)+'</p>':""${
+      <div class="announcement-feed">${familyAnnouncements.filter(a=>announcementCategory==="Все"||a.category===announcementCategory).slice(0,3).map(a=>'<article class="announcement-card '+(a.is_pinned?"announcement-pinned":"")+'">'+(a.image_url?'<img class="announcement-photo" src="'+esc(a.image_url)+'" alt="Фото к публикации" loading="lazy">':"")+'<div class="announcement-card-content"><div class="announcement-card-top"><span class="announcement-category">'+(a.is_pinned?"📌 ":"")+esc(a.category)+'</span><time>'+esc(documentDate(a.created_at))+'</time></div><h3>'+esc(a.title)+'</h3><p>'+esc(a.body)+'</p><div class="announcement-card-bottom"><span>'+esc(a.created_by_nickname||"Руководство")+'</span>'+(canManageAnnouncements()?'<div><button type="button" data-announcement-pin="'+a.id+'">'+(a.is_pinned?"Открепить":"Закрепить")+'</button><button type="button" class="announcement-remove" data-announcement-delete="'+a.id+'">Удалить</button></div>':"")+'</div></div></article>').join("")||'<div class="announcement-empty"><b>Пока нет публикаций</b><small>Здесь появятся новости и события семьи.</small></div>'${</div>
+      ${familyAnnouncements.filter(a=>announcementCategory==="Все"||a.category===announcementCategory).length>3?'<p class="announcement-more">Показаны 3 последние публикации</p>':""${
+      ${canManageAnnouncements()?'<details class="announcement-create"><summary>＋ Новая публикация</summary><form class="announcement-form" id="announcement-create-form"><label>Заголовок<input name="title" required minlength="3" maxlength="120" placeholder="Заголовок новости"></label><label>Раздел<select name="category"><option>Новости</option><option>Акции</option><option>Объявления</option><option>Важное</option><option>Конкурсы</option><option>Поздравления</option></select></label><label>Текст<textarea name="body" required minlength="3" maxlength="5000" rows="3" placeholder="Текст публикации…"></textarea></label><label class="announcement-photo-picker">Фото к публикации <small>JPG, PNG, WEBP или GIF · до 5 МБ</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif"><span class="announcement-photo-preview" id="announcement-photo-preview">Фото не выбрано</span></label><label class="announcement-check"><input type="checkbox" name="is_pinned"> Закрепить сверху</label><label>Показывать до (необязательно)<input type="date" name="expires_at" min="'+new Date().toISOString().slice(0,10)+'"></label><button class="apply-button" type="submit">Опубликовать</button></form></details>':""${
     </section>
     <section class="social-links">
       <b>Мы в социальных сетях</b>
@@ -1203,13 +1203,28 @@ function render() {
     activeLeadershipGroup = button.dataset.group;
     render();
   }));
-  root.querySelectorAll("[data-announcement-category]").forEach(button=>button.addEventListener("click",()=>{announcementCategory=button.dataset.announcementCategory;render();}));
+  root.querySelector("[data-announcement-category]")?.addEventListener("change",event=>{announcementCategory=event.target.value;render();});
+  root.querySelector('input[name="photo"]')?.addEventListener("change",event=>{
+    const file=event.target.files?.[0],preview=root.querySelector("#announcement-photo-preview");if(!preview)return;
+    if(!file){preview.textContent="Фото не выбрано";return;}
+    if(file.size>5*1024*1024){event.target.value="";preview.textContent="Файл больше 5 МБ";return;}
+    preview.textContent=file.name;
+  });
   root.querySelector("#announcement-create-form")?.addEventListener("submit",async event=>{
     event.preventDefault();if(!canManageAnnouncements())return;
-    const values=Object.fromEntries(new FormData(event.currentTarget).entries());
-    const submit=event.currentTarget.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="Публикуем…";}
-    const result=await supabase.from("family_announcements").insert({title:String(values.title||"").trim(),category:values.category,body:String(values.body||"").trim(),is_pinned:values.is_pinned==="on",expires_at:values.expires_at||null,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||"Руководство"});
-    if(result.error)announcementNotice="Не удалось опубликовать: "+result.error.message;else announcementNotice="Публикация добавлена.";
+    const form=event.currentTarget,values=Object.fromEntries(new FormData(form).entries()),file=form.querySelector('input[name="photo"]').files?.[0];
+    const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="Публикуем…";}
+    let imageUrl=null,imagePath=null;
+    if(file){
+      if(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){announcementNotice="Выбери изображение JPG, PNG, WEBP или GIF до 5 МБ.";render();return;}
+      const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[file.type];
+      imagePath=adminUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+      const uploaded=await supabase.storage.from("family-announcements").upload(imagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+      if(uploaded.error){announcementNotice="Не удалось загрузить фото: "+uploaded.error.message;await refreshFamilyAnnouncements();render();return;}
+      imageUrl=supabase.storage.from("family-announcements").getPublicUrl(imagePath).data.publicUrl;
+    }
+    const result=await supabase.from("family_announcements").insert({title:String(values.title||"").trim(),category:values.category,body:String(values.body||"").trim(),is_pinned:values.is_pinned==="on",expires_at:values.expires_at||null,image_url:imageUrl,image_path:imagePath,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||"Руководство"});
+    if(result.error){if(imagePath)await supabase.storage.from("family-announcements").remove([imagePath]);announcementNotice="Не удалось опубликовать: "+result.error.message;}else announcementNotice="Публикация добавлена.";
     await refreshFamilyAnnouncements();render();
   });
   root.querySelectorAll("[data-announcement-pin]").forEach(button=>button.addEventListener("click",async()=>{
@@ -1219,9 +1234,11 @@ function render() {
     await refreshFamilyAnnouncements();render();
   }));
   root.querySelectorAll("[data-announcement-delete]").forEach(button=>button.addEventListener("click",async()=>{
-    if(!canManageAnnouncements()||!confirm("Удалить эту публикацию?"))return;
-    const result=await supabase.from("family_announcements").delete().eq("id",button.dataset.announcementDelete);
+    if(!canManageAnnouncements()||!confirm("Удалить эту публикацию вместе с фото?"))return;
+    const item=familyAnnouncements.find(a=>a.id===button.dataset.announcementDelete);if(!item)return;
+    const result=await supabase.from("family_announcements").delete().eq("id",item.id);
     if(result.error)announcementNotice="Не удалось удалить публикацию: "+result.error.message;
+    else if(item.image_path){const removed=await supabase.storage.from("family-announcements").remove([item.image_path]);if(removed.error)announcementNotice="Публикация удалена, но фото не удалось удалить из хранилища: "+removed.error.message;}
     await refreshFamilyAnnouncements();render();
   }));
   root.querySelectorAll("[data-home-section]").forEach(button => button.addEventListener("click", () => {
