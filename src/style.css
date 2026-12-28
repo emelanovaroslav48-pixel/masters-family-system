@@ -1122,3 +1122,41 @@ html[data-theme="winter"] .family-document-body{color:#435f6b}
  .family-document-actions{display:grid;grid-template-columns:1fr 1fr}
  .family-document-actions button{width:100%}
 }
+
+
+/* Family announcements board */
+.family-announcements{margin:22px 0;padding:clamp(16px,3vw,25px);border:1px solid #d3e6ec;border-radius:22px;background:linear-gradient(145deg,#f5fbfd,#fff 68%);box-shadow:0 12px 30px #245a6b0c}
+.family-announcements-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:17px}
+.family-announcements-head>div:first-child>span{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#39849a}
+.family-announcements-head h2{margin:4px 0;color:#204e62;font-size:clamp(21px,4vw,27px)}
+.family-announcements-head p{margin:0;color:#6b8791;font-size:12px;line-height:1.5}
+.announcement-head-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:16px;background:#e3f3f7;color:#287a91;font-size:24px}
+.announcement-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin}
+.announcement-categories button{flex:0 0 auto;padding:8px 12px;border:1px solid #d7e6eb;border-radius:30px;background:#fff;color:#54717c;font-size:11px;font-weight:700;cursor:pointer}
+.announcement-categories button.selected{border-color:#4c9bb0;background:#e8f6f9;color:#1f647a}
+.announcement-feed{display:grid;gap:10px}
+.announcement-card{padding:15px 16px;border:1px solid #dce9ed;border-radius:15px;background:#fff}
+.announcement-card.announcement-pinned{border-color:#9fcbd6;background:linear-gradient(120deg,#f4fbfd,#fff)}
+.announcement-card-top,.announcement-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.announcement-category{color:#2e8096;font-size:10px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}
+.announcement-card time{color:#82969e;font-size:10px}
+.announcement-card h3{margin:9px 0 6px;color:#244f61;font-size:16px}
+.announcement-card>p{margin:0;color:#526d78;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.announcement-card-bottom{margin-top:13px;padding-top:10px;border-top:1px solid #edf2f4;color:#83969e;font-size:10px}
+.announcement-card-bottom>div{display:flex;gap:6px;flex-wrap:wrap}
+.announcement-card-bottom button{padding:6px 9px;border:1px solid #cfe1e7;border-radius:8px;background:#f7fbfc;color:#386b7b;font-size:10px;font-weight:700;cursor:pointer}
+.announcement-card-bottom button.announcement-remove{border-color:#edd4d4;background:#fff8f8;color:#a44c4c}
+.announcement-empty{display:grid;justify-items:center;gap:5px;padding:24px 12px;border:1px dashed #cbdfe5;border-radius:14px;color:#6f8993;text-align:center}
+.announcement-empty>span{font-size:24px;color:#5a9caf}.announcement-empty b{color:#416575;font-size:13px}.announcement-empty small{font-size:11px}
+.announcement-more{margin:10px 0 0;text-align:center;color:#7a929b;font-size:11px}
+.announcement-create{margin-top:14px;border-top:1px solid #e3edf0;padding-top:12px}
+.announcement-create>summary{color:#2c788e;font-size:12px;font-weight:800;cursor:pointer;list-style:none}
+.announcement-create>summary::-webkit-details-marker{display:none}
+.announcement-form{display:grid;gap:10px;margin-top:13px}
+.announcement-form label{display:grid;gap:5px;color:#365f6e;font-size:11px;font-weight:700}
+.announcement-form input:not([type=checkbox]),.announcement-form select,.announcement-form textarea{width:100%;box-sizing:border-box;padding:10px 11px;border:1px solid #cbdfe6;border-radius:10px;background:#fff;color:#244b5b;font:inherit;font-size:13px;font-weight:400}
+.announcement-form textarea{resize:vertical;line-height:1.5}
+.announcement-form label.announcement-check{display:flex;align-items:center;gap:8px;font-weight:600}
+.announcement-form .apply-button{width:100%;padding:12px}
+html[data-theme="winter"] .family-announcements{background:linear-gradient(145deg,#edf7fa,#fff);border-color:#bdd5dc}
+@media(max-width:600px){.family-announcements{padding:15px;border-radius:17px}.announcement-card{padding:13px}.announcement-card-bottom{align-items:flex-start}.announcement-card-bottom>span{width:100%}}
