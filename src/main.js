@@ -20,6 +20,9 @@ const tabs = [
 let active = "home";
 let siteTheme = (() => { try { return localStorage.getItem("masters-site-theme") === "winter" ? "winter" : "classic"; } catch { return "classic"; } })();
 let homeSection = "overview";
+let familyAnnouncements = [];
+let announcementNotice = "";
+let announcementCategory = "Все";
 const familyVehicles = ["Volvo FH16 460","Cargobob нефтевоз","BMW M5 g90","Peterbilt 579","Bugatti Atlantic","MB 6x6","Trans-AM 20000","Seymoor Creeps School Bus","Scania Chimera","Фура Зверя Tier 2"];
 let activeLeadershipGroup = "Все";
 let activeRosterSection = "Члены семьи";
@@ -250,6 +253,14 @@ function home() {
       <button class="estate-shortcut fleet-shortcut" data-home-section="fleet"><span class="shortcut-icon">✦</span><span><small>ТРАНСПОРТ</small><b>Наш автопарк</b><em>10 единиц техники</em></span><i>↗</i></button>
       <button class="estate-shortcut house-shortcut" data-home-section="house"><span class="shortcut-icon">⌂</span><span><small>НЕДВИЖИМОСТЬ</small><b>Наш дом</b><em>Семейный дом № 1864</em></span><i>↗</i></button>
       <button class="estate-shortcut apartment-shortcut" data-home-section="apartment"><span class="shortcut-icon">▦</span><span><small>НЕДВИЖИМОСТЬ</small><b>Наша квартира</b><em>№ 69 · ЖК «Аксиома»</em></span><i>↗</i></button>
+    </section>
+    <section class="family-announcements">
+      <div class="family-announcements-head"><div><span>ЖИЗНЬ СЕМЬИ</span><h2>Доска объявлений</h2><p>Новости, события и важные сообщения семьи «Мастера».</p></div><div class="announcement-head-icon">✉</div></div>
+      <div class="announcement-categories">${["Все","Новости","Акции","Объявления","Важное","Конкурсы","Поздравления"].map(cat=>'<button type="button" class="'+(announcementCategory===cat?"selected":"")+'" data-announcement-category="'+esc(cat)+'">'+esc(cat)+'</button>').join("")}</div>
+      ${announcementNotice?'<p class="form-notice">'+esc(announcementNotice)+'</p>':""}
+      <div class="announcement-feed">${familyAnnouncements.filter(a=>announcementCategory==="Все"||a.category===announcementCategory).slice(0,4).map(a=>'<article class="announcement-card '+(a.is_pinned?"announcement-pinned":"")+'"><div class="announcement-card-top"><span class="announcement-category">'+(a.is_pinned?"📌 ":"")+esc(a.category)+'</span><time>'+esc(documentDate(a.created_at))+'</time></div><h3>'+esc(a.title)+'</h3><p>'+esc(a.body)+'</p><div class="announcement-card-bottom"><span>Опубликовал: '+esc(a.created_by_nickname||"Руководство")+'</span>'+(canManageAnnouncements()?'<div><button type="button" data-announcement-pin="'+a.id+'">'+(a.is_pinned?"Открепить":"Закрепить")+'</button><button type="button" class="announcement-remove" data-announcement-delete="'+a.id+'">Удалить</button></div>':"")+'</div></article>').join("")||'<div class="announcement-empty"><span>✦</span><b>Пока нет публикаций</b><small>Новые новости и объявления появятся здесь.</small></div>'}</div>
+      ${familyAnnouncements.filter(a=>announcementCategory==="Все"||a.category===announcementCategory).length>4?'<p class="announcement-more">Показаны последние 4 публикации</p>':""}
+      ${canManageAnnouncements()?'<details class="announcement-create"><summary>＋ Опубликовать объявление</summary><form class="announcement-form" id="announcement-create-form"><label>Заголовок<input name="title" required minlength="3" maxlength="120" placeholder="Например, Семейная акция"></label><label>Раздел<select name="category"><option>Новости</option><option>Акции</option><option>Объявления</option><option>Важное</option><option>Конкурсы</option><option>Поздравления</option></select></label><label>Текст публикации<textarea name="body" required minlength="3" maxlength="5000" rows="4" placeholder="Напиши, что должны узнать участники семьи…"></textarea></label><label class="announcement-check"><input type="checkbox" name="is_pinned"> Закрепить публикацию сверху</label><label>Срок отображения (необязательно)<input type="date" name="expires_at" min="'+new Date().toISOString().slice(0,10)+'"></label><button class="apply-button" type="submit">Опубликовать</button></form></details>':""}
     </section>
     <section class="social-links">
       <b>Мы в социальных сетях</b>
@@ -596,6 +607,13 @@ function documentCanCreate(type){
  return false;
 }
 function documentCanDelete(){return !!adminUser&&(isFamilyAdmin||seniorStaffRank()>=9.5);}
+async function refreshFamilyAnnouncements(){
+ const r=await supabase.from("family_announcements").select("*").order("is_pinned",{ascending:false}).order("created_at",{ascending:false}).limit(100);
+ if(r.error){announcementNotice="Не удалось загрузить объявления: "+r.error.message;return;}
+ const today=new Date().toISOString().slice(0,10);
+ familyAnnouncements=(r.data||[]).filter(a=>!a.expires_at||a.expires_at>=today);announcementNotice="";
+}
+function canManageAnnouncements(){return !!adminUser&&(isFamilyAdmin||seniorStaffRank()>=9.5);}
 async function refreshFamilyDocuments(){
  const r=await supabase.from("family_documents").select("*").order("document_date",{ascending:false}).order("document_number",{ascending:false});
  if(r.error){documentNotice="Не удалось загрузить документы: "+r.error.message;return;}
@@ -1185,6 +1203,27 @@ function render() {
     activeLeadershipGroup = button.dataset.group;
     render();
   }));
+  root.querySelectorAll("[data-announcement-category]").forEach(button=>button.addEventListener("click",()=>{announcementCategory=button.dataset.announcementCategory;render();}));
+  root.querySelector("#announcement-create-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();if(!canManageAnnouncements())return;
+    const values=Object.fromEntries(new FormData(event.currentTarget).entries());
+    const submit=event.currentTarget.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="Публикуем…";}
+    const result=await supabase.from("family_announcements").insert({title:String(values.title||"").trim(),category:values.category,body:String(values.body||"").trim(),is_pinned:values.is_pinned==="on",expires_at:values.expires_at||null,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||"Руководство"});
+    if(result.error)announcementNotice="Не удалось опубликовать: "+result.error.message;else announcementNotice="Публикация добавлена.";
+    await refreshFamilyAnnouncements();render();
+  });
+  root.querySelectorAll("[data-announcement-pin]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!canManageAnnouncements())return;const item=familyAnnouncements.find(a=>a.id===button.dataset.announcementPin);if(!item)return;
+    const result=await supabase.from("family_announcements").update({is_pinned:!item.is_pinned,updated_at:new Date().toISOString()}).eq("id",item.id);
+    if(result.error)announcementNotice="Не удалось изменить закрепление: "+result.error.message;
+    await refreshFamilyAnnouncements();render();
+  }));
+  root.querySelectorAll("[data-announcement-delete]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!canManageAnnouncements()||!confirm("Удалить эту публикацию?"))return;
+    const result=await supabase.from("family_announcements").delete().eq("id",button.dataset.announcementDelete);
+    if(result.error)announcementNotice="Не удалось удалить публикацию: "+result.error.message;
+    await refreshFamilyAnnouncements();render();
+  }));
   root.querySelectorAll("[data-home-section]").forEach(button => button.addEventListener("click", () => {
     homeSection = button.dataset.homeSection;
     render();
@@ -1484,5 +1523,5 @@ function render() {
 render();
 fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
-  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); await refreshFamilyDocuments(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
+  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); await refreshFamilyDocuments(); await refreshFamilyAnnouncements(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
   .catch(() => { loadError = true; render(); });
