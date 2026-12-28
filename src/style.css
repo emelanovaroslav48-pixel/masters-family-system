@@ -1197,3 +1197,9 @@ html[data-theme="winter"] .family-announcements{background:linear-gradient(145de
 .announcement-photo-picker input[type=file]{font-size:11px;color:#617d87}
 .announcement-photo-preview{padding:8px 10px;border:1px dashed #cbdfe5;border-radius:8px;color:#80959d;font-size:10px;font-weight:400}
 @media(max-width:600px){.family-announcements{padding:15px;margin:15px 0}.family-announcements-head h2{font-size:21px}.announcement-photo{width:88px;min-width:88px;max-height:145px}.announcement-card-content{padding:10px}.announcement-card-bottom{align-items:center}.announcement-card-bottom>span{width:auto}.announcement-filter select{max-width:145px}}
+
+/* Expandable announcement text */
+.announcement-body{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.announcement-body.announcement-body-expanded{display:block;-webkit-line-clamp:unset;overflow:visible}
+.announcement-read-more{display:inline-flex;align-items:center;margin-top:7px;padding:0;border:0;background:transparent;color:#367f91;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.announcement-read-more:focus-visible{outline:2px solid #5aa7b7;outline-offset:3px;border-radius:3px}
