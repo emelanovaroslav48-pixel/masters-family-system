@@ -235,9 +235,10 @@ function lotteryPage(){
         ${canManage?`<div class="lottery-admin-tools">
           ${draw.status==="open"?'<button type="button" data-lottery-close>Закрыть приём заявок</button>':""}
           ${draw.status!=="drawn"?'<label>Количество победителей<input type="number" min="1" max="50" value="1" data-lottery-winner-count></label><button type="button" data-lottery-draw>Завершить розыгрыш</button>':""}
+          ${draw.status==="drawn"?'<button type="button" class="lottery-delete-button" data-lottery-delete>Удалить из истории</button>':""}
         </div>`:""}
       </section>`}
-    ${canManage&&!draw?`<form class="lottery-create-form" data-lottery-create-form><h3>Создать новогодний розыгрыш</h3><label>Название<input name="title" maxlength="120" required value="Новогодняя лотерея 2027"></label><label>Описание<textarea name="description" rows="2">Один участник — один именной билет. Удачи!</textarea></label><button type="submit">Открыть регистрацию</button></form>`:""}
+    ${canManage&&(!draw||draw.status==="drawn")?`<form class="lottery-create-form" data-lottery-create-form><h3>Создать новогодний розыгрыш</h3><label>Название<input name="title" maxlength="120" required value="Новогодняя лотерея 2027"></label><label>Описание<textarea name="description" rows="2">Один участник — один именной билет. Удачи!</textarea></label><button type="submit">Открыть регистрацию</button></form>`:""}
     ${canManage&&draw?.status==="drawn"?'<p class="lottery-closed-note">Розыгрыш завершён. Результаты сохранены и доступны участникам.</p>':""}
   `;
 }
@@ -1331,6 +1332,17 @@ function render() {
     const result=await supabase.rpc("family_lottery_draw",{p_lottery_id:draw.id,p_winner_count:count});
     if(result.error)lotteryNotice="Не удалось завершить розыгрыш: "+result.error.message;
     else lotteryNotice="Розыгрыш завершён. Победители определены и сохранены.";
+    await refreshFamilyLotteries();render();
+  });
+  root.querySelector("[data-lottery-delete]")?.addEventListener("click",async()=>{
+    const draw=familyLotteries[0];
+    if(!draw||draw.status!=="drawn"||!canManageAnnouncements())return;
+    if(!confirm("Удалить завершённый розыгрыш «"+draw.title+"» из истории? Все его билеты и результаты будут удалены без возможности восстановления."))return;
+    const button=root.querySelector("[data-lottery-delete]");
+    if(button){button.disabled=true;button.textContent="Удаляем…";}
+    const result=await supabase.rpc("family_lottery_delete",{p_lottery_id:draw.id});
+    if(result.error)lotteryNotice="Не удалось удалить завершённый розыгрыш: "+result.error.message;
+    else lotteryNotice="Завершённый розыгрыш удалён из истории вместе с билетами и результатами.";
     await refreshFamilyLotteries();render();
   });
   root.querySelector("[data-home-back]")?.addEventListener("click", () => {
