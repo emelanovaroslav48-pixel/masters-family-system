@@ -2516,3 +2516,46 @@ html[data-theme="special"] .site-menu-helper-items button{
   background:#302535!important;
   color:#ead9c8!important;
 }
+
+
+/* Special theme: complete styling for the disciplinary registry */
+html[data-theme="special"] .discipline-registry-stats>div,
+html[data-theme="special"] .discipline-person{
+  background:linear-gradient(145deg,#302535,#251e2a)!important;
+  border:1px solid #76545b!important;
+  color:#f0e5d7!important;
+  box-shadow:0 7px 20px #100b1438;
+}
+html[data-theme="special"] .discipline-registry-stats b{
+  color:#e2b96f!important;
+}
+html[data-theme="special"] .discipline-registry-stats span{
+  color:#c8b7aa!important;
+}
+html[data-theme="special"] .discipline-person>h2{
+  color:#e2b96f!important;
+}
+html[data-theme="special"] .discipline-person>h3{
+  color:#f0dfc9!important;
+}
+html[data-theme="special"] .discipline-person>.muted{
+  color:#c8b7aa!important;
+}
+html[data-theme="special"] .discipline-history{
+  border-top:1px solid #624957!important;
+}
+html[data-theme="special"] .discipline-history>summary{
+  display:block;
+  padding:10px 12px;
+  border:1px solid #76545b;
+  border-radius:10px;
+  background:#493342!important;
+  color:#f0d39a!important;
+}
+html[data-theme="special"] .discipline-history>summary::marker{
+  color:#e2b96f;
+}
+html[data-theme="special"] .discipline-history .discipline-record{
+  background:#28202d!important;
+  border-color:#624957!important;
+}
