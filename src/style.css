@@ -2257,7 +2257,7 @@ html[data-theme="winter"] .penalty-item{border:1px solid #d6e5e1;border-radius:1
 /* Mobile layout pass: keep all six primary destinations readable and separated */
 .app nav{
   display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-columns:repeat(7,minmax(0,1fr));
   justify-content:stretch;
   align-items:stretch;
   gap:2px;
@@ -5785,3 +5785,93 @@ html[data-theme="special"] .app .admin-overview-head>span{color:#c5b2c1}
 html[data-theme="special"] .app .admin-overview-grid>button{border-color:#665269;background:#302638;color:#e0d1dc}
 html[data-theme="special"] .app .admin-overview-grid>button>span{color:#cbbac8}
 html[data-theme="special"] .app .admin-overview-grid>button>strong{color:#e8c58b}
+
+
+/* Family events */
+.app .family-events-page{display:grid;gap:14px;min-width:0}
+.app .family-events-hero{position:relative;overflow:hidden;padding:24px 22px;border:1px solid #cfe5eb;border-radius:20px;background:linear-gradient(125deg,#f5fcfd,#e5f4f7);color:#28596a}
+.app .family-events-hero>span,.app .family-event-review-head>span{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#438ca2}
+.app .family-events-hero h1{position:relative;z-index:1;margin:8px 0;font-size:clamp(25px,6vw,36px);line-height:1.1;color:#28566a}
+.app .family-events-hero p{position:relative;z-index:1;max-width:470px;margin:0;color:#668491;font-size:12px;line-height:1.6}
+.app .family-events-hero-mark{position:absolute;right:22px;top:10px;font-size:86px;line-height:1;color:#c5e5eb;opacity:.7}
+.app .family-events-toolbar{display:flex;gap:7px;flex-wrap:wrap}
+.app .family-events-toolbar button{min-width:0;padding:8px 12px;border:1px solid #d6e7eb;border-radius:10px;background:#fff;color:#5e7d89;font-size:10px;font-weight:800}
+.app .family-events-toolbar button.selected{border-color:#77b7c8;background:#e8f6f8;color:#286e82}
+.app .family-event-card,.app .family-event-proposal{min-width:0;padding:16px;border:1px solid #dce9ec;border-radius:17px;background:#fff;box-shadow:0 5px 16px rgba(49,93,109,.045)}
+.app .family-event-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.app .family-event-number{font-size:9px;font-weight:900;letter-spacing:1px;color:#42899e}
+.app .family-event-status{padding:5px 9px;border-radius:20px;background:#edf5f6;color:#65818a;font-size:9px;font-weight:800}
+.app .family-event-status.active,.app .family-event-status.done{background:#e8f5ed;color:#347653}
+.app .family-event-status.cancelled{background:#fff0ed;color:#a95748}
+.app .family-event-status.pending{background:#fff5e7;color:#9c7037}
+.app .family-event-card h2{margin:11px 0 7px;color:#28566a;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.app .family-event-description,.app .family-event-proposal>p{margin:0;color:#607b85;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.app .family-event-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;padding:12px;border-radius:12px;background:#f5fafb}
+.app .family-event-details>div{display:grid;gap:4px;min-width:0}
+.app .family-event-details small{font-size:8px;font-weight:900;letter-spacing:.7px;color:#78939b}
+.app .family-event-details b{font-size:11px;line-height:1.45;color:#315d6c;overflow-wrap:anywhere}
+.app .family-event-registration-open,.app .family-event-registration-closed{margin:8px 0;color:#39815e;font-size:10px;font-weight:800}
+.app .family-event-registration-closed{color:#8c7770}
+.app .family-event-participants{margin:9px 0;border-top:1px solid #e8eff1;padding-top:9px}
+.app .family-event-participants summary{cursor:pointer;color:#477a89;font-size:11px;font-weight:800}
+.app .family-event-participants ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 16px;padding-left:18px;color:#607b85;font-size:10px}
+.app .family-event-author{display:block;margin-top:12px;color:#91a5aa;font-size:9px}
+.app .family-event-admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.app .family-event-admin-actions button{min-width:0;flex:1 1 130px}
+.app .event-danger-button{padding:9px 12px;border:1px solid #efd6d1;border-radius:10px;background:#fff6f4;color:#a65d50;font-size:10px;font-weight:800;cursor:pointer}
+.app .family-event-form-panel{padding:14px;border:1px solid #d6e8ec;border-radius:16px;background:#f8fcfd}
+.app .family-event-form-panel>summary{cursor:pointer;color:#2d7185;font-size:13px;font-weight:900}
+.app .family-event-form-panel>p{margin:9px 0;color:#718a92;font-size:10px;line-height:1.5}
+.app .family-event-form-panel .family-form{margin-top:12px}
+.app .family-event-form-panel label small{display:block;margin-top:3px;color:#82979d;font-size:9px;font-weight:500}
+.app .event-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app .family-event-review{display:grid;gap:10px}
+.app .family-event-review-head h2{margin:4px 0;color:#315d6c;font-size:17px}
+.app .family-event-proposal h3{margin:10px 0 7px;color:#315d6c;font-size:15px;overflow-wrap:anywhere}
+.app .family-event-proposal-meta{display:grid;gap:5px;margin-top:10px;color:#758b92;font-size:10px}
+.app .family-event-proposal-meta b{color:#426d7a}
+.app .family-event-review-note{margin-top:10px!important;padding:9px;border-radius:9px;background:#f6f8f8;color:#647a80!important}
+.app .family-events-empty,.app .family-event-hint{display:grid;gap:6px;padding:22px;border:1px dashed #cbdfe4;border-radius:15px;background:#f9fcfd;text-align:center;color:#64818b}
+.app .family-events-empty b,.app .family-event-hint b{font-size:13px;color:#396d7d}
+.app .family-events-empty span,.app .family-event-hint p{margin:0;font-size:10px;line-height:1.5}
+html[data-theme="winter"] .app .family-events-hero{border-color:#c5d8e4;background:linear-gradient(125deg,#f8fcff,#e6f0f7)}
+html[data-theme="winter"] .app .family-events-hero h1,html[data-theme="winter"] .app .family-event-card h2,html[data-theme="winter"] .app .family-event-review-head h2{color:#294f6b}
+html[data-theme="winter"] .app .family-events-hero-mark{color:#c6dce9}
+html[data-theme="winter"] .app .family-event-card,html[data-theme="winter"] .app .family-event-proposal{border-color:#cbdce6;background:#fbfdff}
+html[data-theme="winter"] .app .family-event-details{background:#edf4f8}
+html[data-theme="winter"] .app .family-event-details b,html[data-theme="winter"] .app .family-event-proposal h3{color:#365f79}
+html[data-theme="winter"] .app .family-event-form-panel,html[data-theme="winter"] .app .family-events-empty,html[data-theme="winter"] .app .family-event-hint{border-color:#c7d9e5;background:#f5f9fc}
+html[data-theme="winter"] .app .family-events-toolbar button{border-color:#cbdce6;background:#fafdff;color:#55768c}
+html[data-theme="winter"] .app .family-events-toolbar button.selected{background:#e4eff6;color:#315f7d}
+html[data-theme="special"] .app .family-events-hero{border-color:#665269;background:linear-gradient(125deg,#3b2e42,#2c2333);color:#e8c58b}
+html[data-theme="special"] .app .family-events-hero>span,html[data-theme="special"] .app .family-event-review-head>span{color:#d1a878}
+html[data-theme="special"] .app .family-events-hero h1,html[data-theme="special"] .app .family-event-card h2,html[data-theme="special"] .app .family-event-review-head h2{color:#e8c58b}
+html[data-theme="special"] .app .family-events-hero p{color:#c5b2c1}
+html[data-theme="special"] .app .family-events-hero-mark{color:#69556b}
+html[data-theme="special"] .app .family-event-card,html[data-theme="special"] .app .family-event-proposal{border-color:#665269;background:#302638}
+html[data-theme="special"] .app .family-event-description,html[data-theme="special"] .app .family-event-proposal>p{color:#d0c0cf}
+html[data-theme="special"] .app .family-event-details{background:#3a2e40}
+html[data-theme="special"] .app .family-event-details small{color:#bda9bd}
+html[data-theme="special"] .app .family-event-details b,html[data-theme="special"] .app .family-event-proposal h3{color:#e2c99f}
+html[data-theme="special"] .app .family-event-form-panel,html[data-theme="special"] .app .family-events-empty,html[data-theme="special"] .app .family-event-hint{border-color:#665269;background:#302638;color:#d0c0cf}
+html[data-theme="special"] .app .family-events-toolbar button{border-color:#665269;background:#302638;color:#d0c0cf}
+html[data-theme="special"] .app .family-events-toolbar button.selected{background:#4b394e;color:#e8c58b}
+html[data-theme="special"] .app .family-event-status{background:#49384a;color:#e0d1dc}
+html[data-theme="special"] .app .family-event-status.active,html[data-theme="special"] .app .family-event-status.done{background:#29483b;color:#b9e2c7}
+html[data-theme="special"] .app .family-event-status.cancelled{background:#563b35;color:#f0c1a8}
+html[data-theme="special"] .app .family-event-status.pending{background:#59482f;color:#f0d39b}
+html[data-theme="special"] .app .family-event-registration-open{color:#a7d9b8}
+html[data-theme="special"] .app .family-event-registration-closed{color:#d0b1a7}
+html[data-theme="special"] .app .family-event-review-note{background:#49384a;color:#e0d1dc!important}
+html[data-theme="special"] .app .event-danger-button{border-color:#75514d;background:#493532;color:#f0c1a8}
+@media(max-width:600px){
+ .app .family-events-hero{padding:19px 16px}
+ .app .family-event-card,.app .family-event-proposal{padding:13px}
+ .app .family-event-details{gap:9px;padding:10px}
+ .app .event-form-grid{grid-template-columns:1fr}
+ .app .family-event-admin-actions{display:grid;grid-template-columns:1fr}
+ .app .family-event-admin-actions button{width:100%}
+ .app .family-event-participants ul{grid-template-columns:1fr}
+ .app nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .app nav button{font-size:8px}
+}
