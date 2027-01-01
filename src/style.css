@@ -2257,7 +2257,7 @@ html[data-theme="winter"] .penalty-item{border:1px solid #d6e5e1;border-radius:1
 /* Mobile layout pass: keep all six primary destinations readable and separated */
 .app nav{
   display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-template-columns:repeat(6,minmax(0,1fr));
   justify-content:stretch;
   align-items:stretch;
   gap:2px;
