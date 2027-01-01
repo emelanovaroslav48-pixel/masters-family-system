@@ -1820,3 +1820,249 @@ html[data-theme="special"] .document-management-page .empty p{color:#b8a99a}
  html[data-theme="special"] .document-hero-stats>div{min-width:0;flex:1;padding:10px}
  html[data-theme="special"] .document-type-tabs button{font-size:12px;padding:10px 5px}
 }
+
+
+/* Сквозная проверка остальных разделов: единая палитра Special */
+html[data-theme="special"] .member-card,
+html[data-theme="special"] .profile-section,
+html[data-theme="special"] .social-links,
+html[data-theme="special"] .org-person,
+html[data-theme="special"] .org-branch,
+html[data-theme="special"] .discipline-record,
+html[data-theme="special"] .discipline-history,
+html[data-theme="special"] .discipline-appeal-state,
+html[data-theme="special"] .rank-request-card,
+html[data-theme="special"] .rank-transition,
+html[data-theme="special"] .rank-content,
+html[data-theme="special"] .rank-checklist,
+html[data-theme="special"] .rank-alternative,
+html[data-theme="special"] .rank-bonus,
+html[data-theme="special"] .support-request-card,
+html[data-theme="special"] .support-request-text,
+html[data-theme="special"] .support-admin-reply,
+html[data-theme="special"] .notification-card,
+html[data-theme="special"] .audit-card,
+html[data-theme="special"] .admin-panel,
+html[data-theme="special"] .admin-tools,
+html[data-theme="special"] .admin-auth,
+html[data-theme="special"] .admin-signup,
+html[data-theme="special"] .rank-admin-queue,
+html[data-theme="special"] .admin-application-groups,
+html[data-theme="special"] .admin-audit,
+html[data-theme="special"] .senior-report-review-card,
+html[data-theme="special"] .senior-award-card,
+html[data-theme="special"] .senior-sector-card,
+html[data-theme="special"] .senior-meeting-card,
+html[data-theme="special"] .senior-finance-row,
+html[data-theme="special"] .senior-points-shop,
+html[data-theme="special"] .senior-shop-items,
+html[data-theme="special"] .lottery-panel,
+html[data-theme="special"] .lottery-ticket-list,
+html[data-theme="special"] .my-lottery-ticket,
+html[data-theme="special"] .lottery-result-banner,
+html[data-theme="special"] .vehicle-card,
+html[data-theme="special"] .house-hero,
+html[data-theme="special"] .apartment-hero,
+html[data-theme="special"] .family-announcements,
+html[data-theme="special"] .announcement-card,
+html[data-theme="special"] .announcement-create,
+html[data-theme="special"] .announcement-empty,
+html[data-theme="special"] .discipline-admin,
+html[data-theme="special"] .discipline-registry-stats,
+html[data-theme="special"] .application-panel,
+html[data-theme="special"] .notifications-toolbar,
+html[data-theme="special"] .notification-list,
+html[data-theme="special"] .site-menu-helper-items{
+ background:linear-gradient(145deg,#2b2230,#211b27);
+ border-color:#594354;color:#f0e5d7;
+ box-shadow:0 8px 22px #09070c38
+}
+html[data-theme="special"] .member-info b,
+html[data-theme="special"] .org-person>b,
+html[data-theme="special"] .org-branch h3,
+html[data-theme="special"] .org-special h3,
+html[data-theme="special"] .profile-position,
+html[data-theme="special"] .profile-row b,
+html[data-theme="special"] .rank-stage-label,
+html[data-theme="special"] .support-request-card b,
+html[data-theme="special"] .notification-card b,
+html[data-theme="special"] .audit-card b,
+html[data-theme="special"] .senior-staff-page h2,
+html[data-theme="special"] .senior-staff-page h3,
+html[data-theme="special"] .lottery-panel h2,
+html[data-theme="special"] .lottery-result-banner b,
+html[data-theme="special"] .announcement-card h3,
+html[data-theme="special"] .family-announcements-head h2{
+ color:#e2b96f
+}
+html[data-theme="special"] .member-info p,
+html[data-theme="special"] .org-person small,
+html[data-theme="special"] .org-branch>p,
+html[data-theme="special"] .profile-row,
+html[data-theme="special"] .profile-section span,
+html[data-theme="special"] .discipline-record p,
+html[data-theme="special"] .support-request-card p,
+html[data-theme="special"] .support-request-text,
+html[data-theme="special"] .support-admin-reply,
+html[data-theme="special"] .notification-card p,
+html[data-theme="special"] .audit-card p,
+html[data-theme="special"] .senior-staff-page .muted,
+html[data-theme="special"] .lottery-panel p,
+html[data-theme="special"] .lottery-ticket-list p,
+html[data-theme="special"] .announcement-card p,
+html[data-theme="special"] .family-announcements-head p{
+ color:#b8a99a
+}
+html[data-theme="special"] .leadership-filters button,
+html[data-theme="special"] .roster-tabs button,
+html[data-theme="special"] .admin-tools-tabs button,
+html[data-theme="special"] .rank-tabs button,
+html[data-theme="special"] .announcement-categories button,
+html[data-theme="special"] .announcement-card-bottom button,
+html[data-theme="special"] .notifications-toolbar button{
+ background:#302535;border:1px solid #624957;color:#d0bca9
+}
+html[data-theme="special"] .leadership-filters button.selected,
+html[data-theme="special"] .roster-tabs button.selected,
+html[data-theme="special"] .admin-tools-tabs button.selected,
+html[data-theme="special"] .rank-tabs button.selected,
+html[data-theme="special"] .announcement-categories button.selected{
+ background:linear-gradient(135deg,#79505a,#513649);border-color:#d4a866;color:#fff0d6
+}
+html[data-theme="special"] .family-form input,
+html[data-theme="special"] .family-form select,
+html[data-theme="special"] .family-form textarea,
+html[data-theme="special"] .announcement-form input,
+html[data-theme="special"] .announcement-form select,
+html[data-theme="special"] .announcement-form textarea,
+html[data-theme="special"] .support-review-form input,
+html[data-theme="special"] .support-review-form select,
+html[data-theme="special"] .support-review-form textarea,
+html[data-theme="special"] .rank-form input,
+html[data-theme="special"] .rank-form select,
+html[data-theme="special"] .rank-form textarea,
+html[data-theme="special"] .discipline-appeal-form input,
+html[data-theme="special"] .discipline-appeal-form select,
+html[data-theme="special"] .discipline-appeal-form textarea,
+html[data-theme="special"] .admin-auth input,
+html[data-theme="special"] .admin-signup input{
+ background:#1c1721;border:1px solid #75545b;color:#f3e7d8
+}
+html[data-theme="special"] .family-form label,
+html[data-theme="special"] .announcement-form label,
+html[data-theme="special"] .support-review-form label,
+html[data-theme="special"] .rank-form label,
+html[data-theme="special"] .discipline-appeal-form label{color:#e0cdb8}
+html[data-theme="special"] .rank-check,
+html[data-theme="special"] .rank-checklist label,
+html[data-theme="special"] .senior-sector-edit-details,
+html[data-theme="special"] .senior-sector-edit-form,
+html[data-theme="special"] .senior-sector-lead-form,
+html[data-theme="special"] .senior-sector-assign-form,
+html[data-theme="special"] .senior-award-form,
+html[data-theme="special"] .senior-award-action-form,
+html[data-theme="special"] .senior-premium-action-form,
+html[data-theme="special"] .senior-meeting-actions,
+html[data-theme="special"] .senior-meeting-finish{
+ background:#302535;border-color:#594354;color:#e8d9c9
+}
+html[data-theme="special"] .announcement-photo-preview,
+html[data-theme="special"] .announcement-photo-picker,
+html[data-theme="special"] .notice,
+html[data-theme="special"] .field-hint,
+html[data-theme="special"] .hint,
+html[data-theme="special"] .save-note,
+html[data-theme="special"] .discipline-confirm,
+html[data-theme="special"] .discipline-appeal-state{
+ background:#352737;border-color:#594354;color:#cbb9aa
+}
+html[data-theme="special"] .lottery-hero,
+html[data-theme="special"] .estate-hero,
+html[data-theme="special"] .fleet-hero,
+html[data-theme="special"] .house-hero,
+html[data-theme="special"] .apartment-hero{
+ background:linear-gradient(125deg,#302333,#513447 62%,#76504f);
+ border:1px solid #9a6b60;color:#f4e9d8
+}
+html[data-theme="special"] .lottery-hero h1,
+html[data-theme="special"] .estate-hero h1,
+html[data-theme="special"] .house-hero h1,
+html[data-theme="special"] .apartment-hero h1{color:#fff0d9}
+html[data-theme="special"] .lottery-hero p,
+html[data-theme="special"] .estate-hero p,
+html[data-theme="special"] .house-hero p,
+html[data-theme="special"] .apartment-hero p{color:#d5c2b3}
+html[data-theme="special"] .estate-count,
+html[data-theme="special"] .estate-shortcuts,
+html[data-theme="special"] .estate-property{
+ background:#2b2230;border-color:#594354;color:#f0e5d7
+}
+html[data-theme="special"] .estate-count strong,
+html[data-theme="special"] .estate-shortcut b{color:#e2b96f}
+html[data-theme="special"] .lottery-big-ticket,
+html[data-theme="special"] .lottery-ticket,
+html[data-theme="special"] .my-lottery-ticket{
+ background:linear-gradient(145deg,#493342,#2b2230);border-color:#9a6b60;color:#f4e9d8
+}
+html[data-theme="special"] .lottery-big-ticket b,
+html[data-theme="special"] .lottery-ticket b{color:#edc77f}
+html[data-theme="special"] .family-announcements-head>div:first-child>span,
+html[data-theme="special"] .announcement-category{color:#e2b96f}
+html[data-theme="special"] .announcement-card-bottom{border-color:#594354;color:#a9978f}
+html[data-theme="special"] .announcement-empty{border-color:#76545b;color:#b8a99a}
+html[data-theme="special"] .social-link{background:#302535;border-color:#614653;color:#f0dfc9}
+html[data-theme="special"] .social-link small{color:#b8a99a}
+html[data-theme="special"] .social-icon{background:#4a3342;color:#edc77f}
+html[data-theme="special"] .profile-section{background:#2b2230}
+html[data-theme="special"] .support-closed-note{background:#352737;color:#b8a99a;border-color:#594354}
+html[data-theme="special"] .discipline-remove-form,
+html[data-theme="special"] .discipline-review,
+html[data-theme="special"] .discipline-appeal-form{background:#2b2230;border-color:#594354;color:#f0e5d7}
+html[data-theme="special"] .site-menu-helper-items a,
+html[data-theme="special"] .site-menu-helper-items button{color:#e6d3bf;border-color:#594354}
+html[data-theme="special"] .app main>h1{color:#f0dfc9}
+html[data-theme="special"] .app main>p{color:#b8a99a}
+html[data-theme="special"] .app main button:not(.apply-button):not(.secondary-button){
+ color:inherit
+}
+
+/* Зимняя тема: проверенные светлые карточки и читаемые акценты во всех разделах */
+html[data-theme="winter"] .member-card,
+html[data-theme="winter"] .profile-section,
+html[data-theme="winter"] .social-links,
+html[data-theme="winter"] .org-person,
+html[data-theme="winter"] .org-branch,
+html[data-theme="winter"] .discipline-record,
+html[data-theme="winter"] .rank-request-card,
+html[data-theme="winter"] .rank-transition,
+html[data-theme="winter"] .rank-content,
+html[data-theme="winter"] .support-request-card,
+html[data-theme="winter"] .notification-card,
+html[data-theme="winter"] .audit-card,
+html[data-theme="winter"] .senior-report-review-card,
+html[data-theme="winter"] .senior-award-card,
+html[data-theme="winter"] .senior-sector-card,
+html[data-theme="winter"] .senior-meeting-card,
+html[data-theme="winter"] .lottery-panel,
+html[data-theme="winter"] .vehicle-card,
+html[data-theme="winter"] .announcement-card{
+ background:linear-gradient(145deg,#fffefa,#f1f7f5);
+ border-color:#d6e4dd;color:#294a50
+}
+html[data-theme="winter"] .member-info b,
+html[data-theme="winter"] .org-person>b,
+html[data-theme="winter"] .profile-section h2,
+html[data-theme="winter"] .senior-staff-page h2,
+html[data-theme="winter"] .announcement-card h3{color:#276b72}
+html[data-theme="winter"] .member-info p,
+html[data-theme="winter"] .org-person small,
+html[data-theme="winter"] .announcement-card p{color:#627c7a}
+html[data-theme="winter"] .family-form input,
+html[data-theme="winter"] .family-form select,
+html[data-theme="winter"] .family-form textarea,
+html[data-theme="winter"] .announcement-form input,
+html[data-theme="winter"] .announcement-form select,
+html[data-theme="winter"] .announcement-form textarea{
+ background:#fffefa;border-color:#cbdedb;color:#294a50
+}
+html[data-theme="winter"] .app main>h1{color:#254d57}
