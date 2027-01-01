@@ -5644,3 +5644,27 @@ html[data-theme="special"] .app .profile-account>.profile-row b{color:#f0dfeb}
 html[data-theme="special"] .app .senior-staff-hero{border-color:#73566e;background:linear-gradient(125deg,#302638,#49364e 65%,#68485e)}
 html[data-theme="special"] .app .senior-meeting-create,html[data-theme="special"] .app .senior-registry-group,html[data-theme="special"] .app .senior-denied{border-color:#665269;background:linear-gradient(145deg,#3b2e42,#2c2333)}
 html[data-theme="special"] .app .senior-registry-group>summary{color:#e8c58b}
+
+
+/* Classic theme — prevent light text on light surfaces */
+html[data-theme="classic"] .app .council-record button,
+html[data-theme="classic"] .app .council-form button,
+html[data-theme="classic"] .app .council-question button{
+  color:#24566b;
+  background:#eaf5f8;
+  border:1px solid #c9e0e7;
+}
+html[data-theme="classic"] .app .senior-section-tabs button.selected{
+  color:#24566b;
+  background:#eaf5f8;
+  border-color:#8bbdca;
+}
+html[data-theme="classic"] .app .lottery-teaser-copy button,
+html[data-theme="classic"] .app .lottery-get-ticket,
+html[data-theme="classic"] .app .lottery-admin-tools button,
+html[data-theme="classic"] .app .lottery-create-form button{
+  color:#173f52;
+}
+html[data-theme="classic"] .app .senior-staff-page .apply-button{
+  color:#173f52;
+}
