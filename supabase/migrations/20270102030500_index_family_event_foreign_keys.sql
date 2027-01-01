@@ -1,0 +1,3 @@
+create index family_event_proposals_proposed_by_idx on public.family_event_proposals(proposed_by);
+create index family_event_proposals_reviewer_id_idx on public.family_event_proposals(reviewer_id);
+create index family_events_created_by_idx on public.family_events(created_by);
