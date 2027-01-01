@@ -5742,3 +5742,46 @@ html[data-theme="special"] .app .account-history-item small,html[data-theme="spe
 html[data-theme="special"] .app .account-history-status{background:#49384a;color:#e0d1dc}
 html[data-theme="special"] .app .account-history-status.positive{background:#29483b;color:#b9e2c7}
 html[data-theme="special"] .app .account-history-status.warning{background:#563b35;color:#f0c1a8}
+
+/* Leadership dashboard and responsive controls */
+.app .admin-overview{margin:14px 0 16px;padding:14px;border:1px solid #d9e8ed;border-radius:16px;background:linear-gradient(145deg,#f8fcfd,#edf6f8)}
+.app .admin-overview-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}
+.app .admin-overview-head>div{display:grid;gap:4px}
+.app .admin-overview-head small{font-size:8px;font-weight:900;letter-spacing:1.2px;color:#438ca2}
+.app .admin-overview-head b{font-size:14px;color:#28566a}
+.app .admin-overview-head>span{font-size:9px;color:#829da7;text-align:right}
+.app .admin-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.app .admin-overview-grid>button{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:12px;border:1px solid #dceaf0;border-radius:12px;background:#fff;color:#315d70;text-align:left;cursor:pointer}
+.app .admin-overview-grid>button>span{font-size:10px;line-height:1.4;color:#718994}
+.app .admin-overview-grid>button>strong{font-size:25px;line-height:1.1;color:#2587a8}
+.app .admin-overview-grid>button>small{font-size:9px;color:#438ca2}
+.app .admin-tools-tabs button{min-width:0;white-space:normal;line-height:1.3}
+.app .admin-application,.app .rank-request-card,.app .audit-card,.app .notification-card{min-width:0;overflow-wrap:anywhere}
+.app .admin-application textarea,.app .rank-request-card textarea{width:100%;max-width:100%;box-sizing:border-box}
+@media(max-width:600px){
+ .app .admin-overview{padding:11px}
+ .app .admin-overview-head{align-items:flex-start;flex-direction:column;gap:4px}
+ .app .admin-overview-head>span{text-align:left}
+ .app .admin-overview-grid{grid-template-columns:1fr}
+ .app .admin-overview-grid>button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 12px}
+ .app .admin-overview-grid>button>strong{grid-column:2;grid-row:1/3;font-size:23px}
+ .app .admin-tools-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .app .admin-tools-tabs button{min-height:40px;padding:8px 6px;font-size:10px}
+ .app .admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .app .admin-actions button{width:100%;min-width:0}
+ .app .notifications-toolbar{align-items:stretch;flex-wrap:wrap;gap:7px}
+ .app .notifications-toolbar>button{flex:1 1 120px;min-width:0}
+ .app .notification-card-top{align-items:flex-start;flex-direction:column;gap:5px}
+ .app .notification-card-actions button{width:100%}
+}
+html[data-theme="winter"] .app .admin-overview{border-color:#c5d8e4;background:linear-gradient(145deg,#fafdff,#eaf2f7)}
+html[data-theme="winter"] .app .admin-overview-head b{color:#294f6b}
+html[data-theme="winter"] .app .admin-overview-grid>button{border-color:#c9dbe5;background:#fbfdff;color:#294f6b}
+html[data-theme="winter"] .app .admin-overview-grid>button>strong{color:#416f8e}
+html[data-theme="special"] .app .admin-overview{border-color:#665269;background:linear-gradient(145deg,#3b2e42,#2c2333)}
+html[data-theme="special"] .app .admin-overview-head b{color:#e8c58b}
+html[data-theme="special"] .app .admin-overview-head small,html[data-theme="special"] .app .admin-overview-grid>button>small{color:#d1a878}
+html[data-theme="special"] .app .admin-overview-head>span{color:#c5b2c1}
+html[data-theme="special"] .app .admin-overview-grid>button{border-color:#665269;background:#302638;color:#e0d1dc}
+html[data-theme="special"] .app .admin-overview-grid>button>span{color:#cbbac8}
+html[data-theme="special"] .app .admin-overview-grid>button>strong{color:#e8c58b}
