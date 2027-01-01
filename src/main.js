@@ -543,7 +543,11 @@ function adminPanel() {
   else if (activeAdminSection === "Управление рангами") adminContent = adminManualForm;
   else if (activeAdminSection === "Взыскания") adminContent = disciplineAdminPanel();
   else if (activeAdminSection === "Журнал действий") adminContent = '<section class="admin-audit"><div class="notifications-toolbar"><b>Последние действия руководства</b><button type="button" class="secondary-button" data-refresh-audit>Обновить журнал</button></div>' + (adminActionLogs.length ? adminActionLogs.map(log => '<article class="audit-card"><div class="audit-card-top"><b>' + esc(log.action) + '</b><small>' + new Date(log.created_at).toLocaleString("ru-RU") + '</small></div><p><strong>Кто:</strong> ' + esc(log.actor_email || "Руководство") + '</p><p><strong>Участник:</strong> ' + esc(log.target_nickname || "—") + '</p>' + (log.details?.reason ? '<p><strong>Основание:</strong> ' + esc(log.details.reason) + '</p>' : '') + (log.details?.from_rank || log.details?.to_rank ? '<p><strong>Изменение:</strong> ' + esc(log.details.from_rank || "—") + ' → ' + esc(log.details.to_rank || "—") + '</p>' : '') + '</article>').join("") : '<div class="empty">Записей пока нет.</div>') + '</section>';;
-  return '<section class="admin-panel"><div class="admin-panel-head"><div><small>ЗАКРЫТЫЙ РАЗДЕЛ</small><h2>Инструменты Старшего состава</h2><p>' + esc(adminUser.email || "") + '</p><p class="form-notice">' + esc(adminNotice || rankNotice) + '</p></div></div><div class="council-tabs admin-tools-tabs">' + adminTabs.map(name => '<button type="button" data-admin-section="' + name + '" class="' + (activeAdminSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div>' + adminContent + '</section>';
+  const pendingApplications=adminApplications.filter(app=>app.status==="На рассмотрении").length;
+  const pendingRanks=rankRequests.filter(r=>r.status==="На рассмотрении").length;
+  const unreadNotifications=notifications.filter(n=>!n.is_read).length;
+  const overview='<section class="admin-overview" aria-label="Сводка руководства"><div class="admin-overview-head"><div><small>РАБОЧАЯ СВОДКА</small><b>Требует внимания</b></div><span>Актуальные данные кабинета</span></div><div class="admin-overview-grid"><button type="button" data-admin-section="Заявки"><span>Заявки на вступление</span><strong>'+pendingApplications+'</strong><small>Открыть очередь →</small></button><button type="button" data-admin-section="Заявки"><span>Заявки на повышение</span><strong>'+pendingRanks+'</strong><small>Перейти к заявкам →</small></button><button type="button" data-notifications-open><span>Непрочитанные уведомления</span><strong>'+unreadNotifications+'</strong><small>Открыть центр →</small></button></div></section>';
+  return '<section class="admin-panel"><div class="admin-panel-head"><div><small>ЗАКРЫТЫЙ РАЗДЕЛ</small><h2>Инструменты Старшего состава</h2><p>' + esc(adminUser.email || "") + '</p><p class="form-notice">' + esc(adminNotice || rankNotice) + '</p></div></div>'+overview+'<div class="council-tabs admin-tools-tabs">' + adminTabs.map(name => '<button type="button" data-admin-section="' + name + '" class="' + (activeAdminSection === name ? "selected" : "") + '">' + name + '</button>').join("") + '</div>' + adminContent + '</section>';
 }
 async function loadMemberAccount() {
   if (!adminUser) return;
@@ -1054,7 +1058,7 @@ function render() {
    await refreshFamilyDocuments();render();
   }));
 
-  root.querySelector("[data-notifications-open]")?.addEventListener("click", async () => { active = "notifications"; await refreshNotifications(); render(); });
+  root.querySelectorAll("[data-notifications-open]").forEach(button=>button.addEventListener("click", async () => { active = "notifications"; await refreshNotifications(); render(); }));
   root.querySelector("[data-menu-toggle]")?.addEventListener("click", () => { menuOpen = !menuOpen; render(); });
   root.querySelector("[data-helper-menu-toggle]")?.addEventListener("click",()=>{helperMenuOpen=!helperMenuOpen;render();});
   root.querySelectorAll("[data-helper-menu-section]").forEach(button=>button.addEventListener("click",()=>{activeHelperSection=button.dataset.helperMenuSection;active="site-helper";menuOpen=false;helperMenuOpen=false;render();}));
@@ -1647,6 +1651,18 @@ function render() {
 }
 
 render();
+let notificationRefreshBusy=false;
+async function refreshNotificationsOnReturn(){
+  if(!adminUser||notificationRefreshBusy||document.visibilityState==="hidden")return;
+  notificationRefreshBusy=true;
+  const before=notifications.map(n=>n.id+":"+n.is_read).join("|");
+  await refreshNotifications();
+  const after=notifications.map(n=>n.id+":"+n.is_read).join("|");
+  notificationRefreshBusy=false;
+  if(before!==after||active==="notifications")render();
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshNotificationsOnReturn();});
+window.addEventListener("focus",refreshNotificationsOnReturn);
 fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
   .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); await refreshFamilyDocuments(); await refreshFamilyAnnouncements(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); await refreshFamilyLotteries(); render(); })
