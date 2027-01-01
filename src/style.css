@@ -1721,3 +1721,102 @@ html[data-theme="special"] .lottery-promo h2,
 html[data-theme="special"] .lottery-panel h2,
 html[data-theme="special"] .announcement-card h2,
 html[data-theme="special"] .announcement-item h2{color:#e2b96f}
+
+
+/* Полная адаптация документооборота под Особенную тему */
+html[data-theme="special"] .document-management-hero{
+ background:linear-gradient(125deg,#302333 0%,#513447 58%,#76504f 100%);
+ border:1px solid #9a6b60;color:#f4e9d8;
+ box-shadow:0 14px 34px #09070c70,inset 0 0 35px #d9ad620b
+}
+html[data-theme="special"] .document-management-hero>span{color:#e2bd7d}
+html[data-theme="special"] .document-management-hero h1{color:#fff0d9}
+html[data-theme="special"] .document-management-hero>p{color:#d5c2b3}
+html[data-theme="special"] .document-hero-stats>div{background:#ffffff0b;border-color:#c49b6855}
+html[data-theme="special"] .document-hero-stats b{color:#edc77f}
+html[data-theme="special"] .document-hero-stats span{color:#d5c2b3}
+html[data-theme="special"] .document-rules-section>h2,
+html[data-theme="special"] .family-document-archive-head h2{color:#f0dfc9}
+html[data-theme="special"] .document-rules-section>.muted{color:#b8a99a}
+html[data-theme="special"] .document-rule-card,
+html[data-theme="special"] .document-create-card,
+html[data-theme="special"] .family-document-card{
+ background:linear-gradient(145deg,#2b2230,#211b27);
+ border-color:#594354;color:#f0e5d7;
+ box-shadow:0 8px 22px #09070c55
+}
+html[data-theme="special"] .document-rule-icon,
+html[data-theme="special"] .document-create-icon{
+ background:linear-gradient(145deg,#513447,#392b38);
+ color:#edc77f;border:1px solid #76545b
+}
+html[data-theme="special"] .document-rule-card b,
+html[data-theme="special"] .document-create-head h2,
+html[data-theme="special"] .document-current-info h2,
+html[data-theme="special"] .family-document-card h3{color:#e2b96f}
+html[data-theme="special"] .document-rule-card p,
+html[data-theme="special"] .document-rule-card small,
+html[data-theme="special"] .document-rule-card .document-rule-basis,
+html[data-theme="special"] .document-create-head p,
+html[data-theme="special"] .document-create-form .document-signer,
+html[data-theme="special"] .document-permission-note p,
+html[data-theme="special"] .family-document-date,
+html[data-theme="special"] .family-document-body{color:#c3b2a5}
+html[data-theme="special"] .document-rule-card .document-rule-basis,
+html[data-theme="special"] .family-document-meta{border-color:#594354}
+html[data-theme="special"] .document-type-tabs button{
+ background:#2b2230;border-color:#594354;color:#d7c5b4
+}
+html[data-theme="special"] .document-type-tabs button>span{color:#d9ad62}
+html[data-theme="special"] .document-type-tabs button small{
+ background:#493342;color:#e8c17b
+}
+html[data-theme="special"] .document-type-tabs button.selected{
+ background:linear-gradient(135deg,#79505a,#513649);
+ border-color:#d4a866;color:#fff0d6
+}
+html[data-theme="special"] .document-current-info{
+ background:linear-gradient(120deg,#302535,#241d29);
+ border-color:#594354
+}
+html[data-theme="special"] .document-current-info>div>span{
+ background:#493342;color:#edc77f
+}
+html[data-theme="special"] .document-current-info p,
+html[data-theme="special"] .document-current-info>small{color:#c3b2a5}
+html[data-theme="special"] .document-create-form label{color:#e0cdb8}
+html[data-theme="special"] .document-create-form input,
+html[data-theme="special"] .document-create-form select,
+html[data-theme="special"] .document-create-form textarea{
+ color:#f3e7d8;background:#1c1721;border-color:#75545b
+}
+html[data-theme="special"] .document-create-form input::placeholder,
+html[data-theme="special"] .document-create-form textarea::placeholder{color:#8e7c7d}
+html[data-theme="special"] .document-warning{
+ background:#493342;color:#f0cf91;border:1px solid #8a625e
+}
+html[data-theme="special"] .document-permission-note{
+ background:#2a2230;border-color:#76545b;color:#e0cdb8
+}
+html[data-theme="special"] .family-document-archive-head span{
+ background:#493342;color:#e8c17b
+}
+html[data-theme="special"] .family-document-number{color:#e2b96f}
+html[data-theme="special"] .family-document-basis{
+ background:#352737;border-left-color:#c99a58;color:#d0c0b2
+}
+html[data-theme="special"] .family-document-meta{color:#b8a99a}
+html[data-theme="special"] .family-document-meta b{color:#e2b96f}
+html[data-theme="special"] .document-delete-button{
+ background:#38232a;border-color:#80515a;color:#efb2a8
+}
+html[data-theme="special"] .document-management-page .empty{
+ background:#2b2230;border-color:#594354;color:#f0e5d7
+}
+html[data-theme="special"] .document-management-page .empty p{color:#b8a99a}
+@media(max-width:680px){
+ html[data-theme="special"] .document-management-hero{padding:21px}
+ html[data-theme="special"] .document-hero-stats{gap:8px}
+ html[data-theme="special"] .document-hero-stats>div{min-width:0;flex:1;padding:10px}
+ html[data-theme="special"] .document-type-tabs button{font-size:12px;padding:10px 5px}
+}
