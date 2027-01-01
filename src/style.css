@@ -5668,3 +5668,32 @@ html[data-theme="classic"] .app .lottery-create-form button{
 html[data-theme="classic"] .app .senior-staff-page .apply-button{
   color:#173f52;
 }
+
+
+/* Classic theme — restore contrast in the senior staff cabinet */
+html[data-theme="classic"] .app .senior-staff-hero{
+  background:linear-gradient(120deg,#f8fbfb 0%,#e3efef 58%,#d6e8e7 100%)!important;
+  color:#183747!important;
+}
+html[data-theme="classic"] .app .senior-staff-hero h1{
+  color:#173b4b!important;
+}
+html[data-theme="classic"] .app .senior-staff-hero>span{
+  color:#397c88!important;
+  background:rgba(255,255,255,.55);
+  border-color:#c8dedd;
+}
+html[data-theme="classic"] .app .senior-staff-hero>p{
+  color:#526f79!important;
+}
+html[data-theme="classic"] .app .senior-staff-rank{
+  color:#315d69!important;
+  border-color:#a9c9c8;
+  background:rgba(255,255,255,.62);
+}
+html[data-theme="classic"] .app .senior-section-tabs button.selected{
+  color:#174e60!important;
+  background:#dceef0!important;
+  border:1px solid #a9cdd2!important;
+  border-bottom:2px solid #327f8b!important;
+}
