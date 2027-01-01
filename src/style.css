@@ -2097,3 +2097,158 @@ html[data-theme="winter"] .rank-form label{color:#365b62}
 html[data-theme="winter"] .rank-form input:not([type="checkbox"]),html[data-theme="winter"] .rank-form select,html[data-theme="winter"] .rank-form textarea{background:#fff;border-color:#cbdedb;color:#294a50}
 html[data-theme="winter"] .rank-tabs button{background:#f4faf7;border-color:#cbdedb;color:#426b70}
 html[data-theme="winter"] .rank-tabs button.selected{background:#dcece7;border-color:#8db9b4;color:#205d68}
+
+
+/* Final cross-section theme normalization: all form shells, nested controls and generic cards */
+html[data-theme="special"] .rank-content,
+html[data-theme="special"] .family-form,
+html[data-theme="special"] .account-card,
+html[data-theme="special"] .registration-card,
+html[data-theme="special"] .profile-card,
+html[data-theme="special"] .member-profile,
+html[data-theme="special"] .admin-application,
+html[data-theme="special"] .admin-application-groups,
+html[data-theme="special"] .senior-meeting-create,
+html[data-theme="special"] .senior-staff-page .senior-report-details>section,
+html[data-theme="special"] .senior-staff-page .senior-points-shop .senior-shop-items>div,
+html[data-theme="special"] .promotion-document-stage,
+html[data-theme="special"] .document-accordion,
+html[data-theme="special"] .documents-section,
+html[data-theme="special"] .rule-chapter,
+html[data-theme="special"] .penalty-item,
+html[data-theme="special"] .regulation-card,
+html[data-theme="special"] .position-card,
+html[data-theme="special"] .council-card,
+html[data-theme="special"] .council-member-card,
+html[data-theme="special"] .member-detail-card,
+html[data-theme="special"] .member-actions,
+html[data-theme="special"] .support-form,
+html[data-theme="special"] .support-request-list,
+html[data-theme="special"] .support-request-card,
+html[data-theme="special"] .support-actions,
+html[data-theme="special"] .support-status-group,
+html[data-theme="special"] .lottery-teaser,
+html[data-theme="special"] .lottery-panel,
+html[data-theme="special"] .lottery-create-form,
+html[data-theme="special"] .family-announcements,
+html[data-theme="special"] .announcement-create,
+html[data-theme="special"] .announcement-card,
+html[data-theme="special"] .announcement-empty,
+html[data-theme="special"] .senior-meeting-create,
+html[data-theme="special"] .senior-staff-page .senior-report-review-card,
+html[data-theme="special"] .senior-staff-page .senior-award-card,
+html[data-theme="special"] .senior-staff-page .senior-sector-card,
+html[data-theme="special"] .senior-staff-page .senior-meeting-card,
+html[data-theme="special"] .senior-staff-page .senior-finance-row,
+html[data-theme="special"] .senior-staff-page .senior-points-shop{
+ background:linear-gradient(145deg,#302535,#211b27);
+ border-color:#594354;color:#eee0d0
+}
+html[data-theme="special"] .rank-content h1,
+html[data-theme="special"] .rank-content h2,
+html[data-theme="special"] .rank-content h3,
+html[data-theme="special"] .family-form label,
+html[data-theme="special"] .account-card h2,
+html[data-theme="special"] .document-accordion-title,
+html[data-theme="special"] .rule-chapter h2,
+html[data-theme="special"] .penalty-item b,
+html[data-theme="special"] .promotion-document-stage h3{
+ color:#e4c27e
+}
+html[data-theme="special"] .rank-content p,
+html[data-theme="special"] .family-form .form-notice,
+html[data-theme="special"] .account-card p,
+html[data-theme="special"] .promotion-document-stage p,
+html[data-theme="special"] .promotion-document-stage li,
+html[data-theme="special"] .rule-chapter p,
+html[data-theme="special"] .penalty-item p{
+ color:#c4b4a7
+}
+html[data-theme="special"] .family-form input:not([type=checkbox]),
+html[data-theme="special"] .family-form select,
+html[data-theme="special"] .family-form textarea,
+html[data-theme="special"] .admin-application input,
+html[data-theme="special"] .admin-application select,
+html[data-theme="special"] .admin-application textarea,
+html[data-theme="special"] .support-form input,
+html[data-theme="special"] .support-form select,
+html[data-theme="special"] .support-form textarea,
+html[data-theme="special"] .senior-staff-page input:not([type=checkbox]),
+html[data-theme="special"] .senior-staff-page select,
+html[data-theme="special"] .senior-staff-page textarea{
+ background:#1c1721!important;border-color:#76545e!important;color:#f3e7d8!important
+}
+html[data-theme="special"] input::placeholder,
+html[data-theme="special"] textarea::placeholder{color:#9e8d91}
+html[data-theme="special"] select option{background:#211b27;color:#f3e7d8}
+html[data-theme="special"] .family-form input:focus,
+html[data-theme="special"] .family-form select:focus,
+html[data-theme="special"] .family-form textarea:focus{outline:2px solid #d6ad6755;border-color:#d6ad67!important}
+html[data-theme="special"] .family-form button,
+html[data-theme="special"] .account-card button,
+html[data-theme="special"] .admin-application button,
+html[data-theme="special"] .support-form button{border-color:#b68a58}
+html[data-theme="special"] .form-notice,
+html[data-theme="special"] .notice{background:#302535;color:#e5c987;border-color:#654b55}
+html[data-theme="special"] .document-accordion-title{background:#302535}
+html[data-theme="special"] .document-accordion-content{background:#211b27;color:#eee0d0}
+html[data-theme="special"] .promotion-document-stage{border:1px solid #594354;border-radius:14px;padding:14px}
+html[data-theme="special"] .penalty-item{padding:12px;border:1px solid #594354;border-radius:12px}
+html[data-theme="special"] .support-request-list{color:#eee0d0}
+html[data-theme="special"] .support-actions button,
+html[data-theme="special"] .support-status-group button{background:#493342;border-color:#76545b;color:#f0dfc9}
+
+/* Winter theme: normalize the same nested shells without dark surfaces */
+html[data-theme="winter"] .rank-content,
+html[data-theme="winter"] .family-form,
+html[data-theme="winter"] .account-card,
+html[data-theme="winter"] .registration-card,
+html[data-theme="winter"] .profile-card,
+html[data-theme="winter"] .member-profile,
+html[data-theme="winter"] .admin-application,
+html[data-theme="winter"] .admin-application-groups,
+html[data-theme="winter"] .senior-meeting-create,
+html[data-theme="winter"] .promotion-document-stage,
+html[data-theme="winter"] .document-accordion,
+html[data-theme="winter"] .documents-section,
+html[data-theme="winter"] .rule-chapter,
+html[data-theme="winter"] .penalty-item,
+html[data-theme="winter"] .regulation-card,
+html[data-theme="winter"] .council-card,
+html[data-theme="winter"] .support-form,
+html[data-theme="winter"] .support-request-list,
+html[data-theme="winter"] .lottery-teaser,
+html[data-theme="winter"] .lottery-panel,
+html[data-theme="winter"] .lottery-create-form,
+html[data-theme="winter"] .family-announcements,
+html[data-theme="winter"] .announcement-create,
+html[data-theme="winter"] .announcement-card,
+html[data-theme="winter"] .senior-meeting-create{
+ background:linear-gradient(145deg,#fffefa,#f0f7f6);
+ border-color:#d4e5e2;color:#294a50
+}
+html[data-theme="winter"] .family-form label,
+html[data-theme="winter"] .account-card h2,
+html[data-theme="winter"] .document-accordion-title,
+html[data-theme="winter"] .rule-chapter h2,
+html[data-theme="winter"] .promotion-document-stage h3{color:#286b73}
+html[data-theme="winter"] .family-form input:not([type=checkbox]),
+html[data-theme="winter"] .family-form select,
+html[data-theme="winter"] .family-form textarea,
+html[data-theme="winter"] .admin-application input,
+html[data-theme="winter"] .admin-application select,
+html[data-theme="winter"] .admin-application textarea,
+html[data-theme="winter"] .support-form input,
+html[data-theme="winter"] .support-form select,
+html[data-theme="winter"] .support-form textarea,
+html[data-theme="winter"] .senior-staff-page input:not([type=checkbox]),
+html[data-theme="winter"] .senior-staff-page select,
+html[data-theme="winter"] .senior-staff-page textarea{
+ background:#fffefa!important;border-color:#cbdedb!important;color:#294a50!important
+}
+html[data-theme="winter"] input::placeholder,
+html[data-theme="winter"] textarea::placeholder{color:#829a98}
+html[data-theme="winter"] .document-accordion-title{background:#eaf4f1}
+html[data-theme="winter"] .document-accordion-content{background:#fffefa;color:#294a50}
+html[data-theme="winter"] .promotion-document-stage,
+html[data-theme="winter"] .penalty-item{border:1px solid #d6e5e1;border-radius:14px;padding:14px}
