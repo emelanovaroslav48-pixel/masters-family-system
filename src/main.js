@@ -242,6 +242,7 @@ function lotteryPage(){
   `;
 }
 function home() {
+  if (homeSection === "lottery") return lotteryPage();
   if (homeSection === "fleet") return `
     <button class="back-button" data-home-back>← На главную</button>
     <section class="estate-hero fleet-hero"><span>МАСТЕРА · АВТОПАРК</span><h1>Наш<br><em>автопарк</em></h1><p>Техника и транспорт семьи «Мастера».</p><div class="estate-symbol">✦</div></section>
