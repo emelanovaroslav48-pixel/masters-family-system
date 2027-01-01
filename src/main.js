@@ -258,13 +258,22 @@ function home() {
     <section class="estate-hero apartment-hero"><span>МАСТЕРА · НЕДВИЖИМОСТЬ</span><h1>Наша<br><em>квартира</em></h1><p>Семейное пространство в жилом комплексе.</p><div class="estate-symbol">▦</div></section>
     <article class="estate-property"><div class="property-art apartment-art">▦</div><div class="property-copy"><small>СЕМЕЙНАЯ КВАРТИРА</small><h2>Квартира № 69</h2><p>ЖК «Аксиома».</p><span class="property-status">В собственности семьи</span></div></article>`;
   return `
-    <section class="welcome">
-      <b>Добро пожаловать!</b>
-      <p>Официальная электронная система семьи «Мастера».</p>
-      <div class="stats">
-        <div><strong>${(data.familyMembers || []).length}</strong><span>зарегистрировано на сайте</span></div>
-        <div><strong>337</strong><span>всего членов семьи</span></div>
+    <section class="portal-welcome">
+      <div class="portal-welcome-copy"><span class="portal-eyebrow">ОФИЦИАЛЬНЫЙ ПОРТАЛ · РОДИНА РП</span><h2>Добро пожаловать<br>в семью «Мастера»</h2><p>Единое пространство семьи: состав, решения руководства, документы и события.</p></div>
+      <div class="portal-emblem" aria-hidden="true">М</div>
+      <div class="portal-stats">
+        <div><strong>${(data.familyMembers || []).length}</strong><span>участников на сайте</span></div>
+        <div><strong>337</strong><span>членов семьи</span></div>
         <div><strong>${familyDocuments.length || data.decrees.length}</strong><span>документов</span></div>
+      </div>
+    </section>
+    <section class="portal-quick">
+      <div class="portal-section-heading"><span>НАВИГАЦИЯ</span><h2>Быстрый доступ</h2><p>Основные разделы портала в одном месте.</p></div>
+      <div class="portal-quick-grid">
+        <button type="button" data-tab="members"><span class="portal-quick-icon">♙</span><b>Состав семьи</b><small>Участники и руководство</small><i>↗</i></button>
+        <button type="button" data-tab="council"><span class="portal-quick-icon">⚖</span><b>Совет семьи</b><small>Заседания и решения</small><i>↗</i></button>
+        <button type="button" data-tab="decrees"><span class="portal-quick-icon">▤</span><b>Документы</b><small>Приказы и постановления</small><i>↗</i></button>
+        <button type="button" data-tab="documents"><span class="portal-quick-icon">§</span><b>Положения</b><small>Правила и нормативы</small><i>↗</i></button>
       </div>
     </section>
     ${siteTheme !== "special" ? `<section class="new-year-banner">
