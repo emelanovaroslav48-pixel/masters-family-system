@@ -24,7 +24,7 @@ let familyEvents = [];
 let familyEventProposals = [];
 let familyEventParticipants = [];
 let eventNotice = "";
-let activeEventFilter = "Предстоящие";
+let activeEventFilter = "Активные";
 
 let siteTheme = (() => { try { const saved = localStorage.getItem("masters-site-theme"); return ["classic", "winter", "special"].includes(saved) ? saved : "classic"; } catch { return "classic"; } })();
 let homeSection = "overview";
@@ -300,8 +300,8 @@ function eventFormFields(){
 function familyEventsPage(){
   const canManage=eventCanManage(),canPropose=eventCanPropose(),now=Date.now();
   const visible=familyEvents.filter(e=>{
-    if(activeEventFilter==="Предстоящие")return e.status==="Опубликовано"&&new Date(e.starts_at).getTime()>=now;
-    if(activeEventFilter==="Завершённые")return e.status==="Завершено"||new Date(e.starts_at).getTime()<now&&e.status==="Опубликовано";
+    if(activeEventFilter==="Активные")return e.status==="Опубликовано";
+    if(activeEventFilter==="Завершённые")return e.status==="Завершено";
     if(activeEventFilter==="Отменённые")return e.status==="Отменено";
     return true;
   });
@@ -331,10 +331,10 @@ function familyEventsPage(){
   }).join("");
   return '<section class="family-events-page"><div class="family-events-hero"><span>ЖИЗНЬ СЕМЬИ · СОБЫТИЯ</span><h1>Мероприятия</h1><p>Турниры, встречи, конкурсы и другие события семьи «Мастера».</p><div class="family-events-hero-mark">✦</div></div>'+
     (eventNotice?'<p class="form-notice">'+esc(eventNotice)+'</p>':'')+
-    '<div class="family-events-toolbar">'+["Предстоящие","Все","Завершённые","Отменённые"].map(x=>'<button type="button" data-event-filter="'+x+'" class="'+(activeEventFilter===x?'selected':'')+'">'+x+'</button>').join("")+'</div>'+
+    '<div class="family-events-toolbar">'+["Активные","Все","Завершённые","Отменённые"].map(x=>'<button type="button" data-event-filter="'+x+'" class="'+(activeEventFilter===x?'selected':'')+'">'+x+'</button>').join("")+'</div>'+
     (cards||'<div class="family-events-empty"><b>Мероприятий пока нет</b><span>Здесь появятся опубликованные события семьи.</span></div>')+
     (canPropose?'<details class="family-event-form-panel"><summary>＋ Предложить мероприятие</summary><p>Предложение поступит руководству на рассмотрение. После одобрения мероприятие появится в общем списке.</p><form class="family-form" data-event-proposal-form>'+eventFormFields()+'<button class="apply-button" type="submit">Отправить предложение</button></form></details>':!adminUser?'<section class="family-event-hint"><b>Хочешь предложить мероприятие?</b><p>Войди в аккаунт участника с одобренной заявкой и рангом от 1-го.</p></section>':'')+
-    (canManage?'<details class="family-event-form-panel"><summary>＋ Создать мероприятие</summary><p>Создание и публикация доступны руководству с 7-го ранга. Номер присваивается автоматически при сохранении.</p><form class="family-form" data-event-create-form>'+eventFormFields()+'<button class="apply-button" type="submit">Опубликовать мероприятие</button></form></details><section class="family-event-review"><div class="family-event-review-head"><span>РАБОТА С ПРЕДЛОЖЕНИЯМИ</span><h2>На рассмотрении</h2></div>'+(proposals||'<p class="empty">Новых предложений нет.</p>')+'</section>':(proposals?'<section class="family-event-review"><div class="family-event-review-head"><span>МОЯ АКТИВНОСТЬ</span><h2>Мои предложения</h2></div>'+proposals+'</section>':''))+
+    (canManage?'<details class="family-event-form-panel"><summary>＋ Создать мероприятие</summary><p>Создание и публикация доступны руководству с 7-го ранга. Номер присваивается автоматически при сохранении.</p><form class="family-form" data-event-create-form>'+eventFormFields()+'<button class="apply-button" type="submit">Опубликовать мероприятие</button></form></details><section class="family-event-review"><div class="family-event-review-head"><span>РАБОТА С ПРЕДЛОЖЕНИЯМИ</span><h2>Предложения участников</h2></div>'+(proposals||'<p class="empty">Новых предложений нет.</p>')+'</section>':(proposals?'<section class="family-event-review"><div class="family-event-review-head"><span>МОЯ АКТИВНОСТЬ</span><h2>Мои предложения</h2></div>'+proposals+'</section>':''))+
     '</section>';
 }
 
@@ -1159,6 +1159,7 @@ function render() {
   root.querySelectorAll("[data-event-proposal-approve]").forEach(button=>button.addEventListener("click",async()=>{
     if(!eventCanManage())return;
     const proposal=familyEventProposals.find(x=>x.id===button.dataset.eventProposalApprove);if(!proposal)return;
+    if(new Date(proposal.starts_at).getTime()<=Date.now()){eventNotice="Дата из предложения уже прошла. Попроси автора подать предложение с новой датой.";render();return;}
     const existing=await supabase.from("family_events").select("id,event_number").eq("source_proposal_id",proposal.id).maybeSingle();
     let created=existing.data;
     if(!created){
