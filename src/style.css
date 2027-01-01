@@ -2066,3 +2066,34 @@ html[data-theme="winter"] .announcement-form textarea{
  background:#fffefa;border-color:#cbdedb;color:#294a50
 }
 html[data-theme="winter"] .app main>h1{color:#254d57}
+
+
+/* Кадровая система: исправление всех внутренних карточек и полей во всех темах */
+html[data-theme="special"] .rank-form,html[data-theme="special"] .rank-info,html[data-theme="special"] .rank-checklist,html[data-theme="special"] .rank-alternative,html[data-theme="special"] .rank-criteria-summary,html[data-theme="special"] .rank-admin-note,html[data-theme="special"] .rank-request-card{background:linear-gradient(145deg,#2b2230,#211b27);border:1px solid #594354;color:#f0e5d7;box-shadow:0 8px 22px #09070c38}
+html[data-theme="special"] .rank-info b,html[data-theme="special"] .rank-checklist>b,html[data-theme="special"] .rank-alternative>b,html[data-theme="special"] .rank-criteria-summary>b,html[data-theme="special"] .rank-admin-note>b,html[data-theme="special"] .rank-request-top>b{color:#e2b96f}
+html[data-theme="special"] .rank-info p,html[data-theme="special"] .rank-criteria-summary p,html[data-theme="special"] .rank-criteria-summary ul,html[data-theme="special"] .rank-admin-note p,html[data-theme="special"] .rank-request-card>p,html[data-theme="special"] .rank-request-card>small{color:#c3b2a5}
+html[data-theme="special"] .rank-stage-label{background:linear-gradient(120deg,#493342,#352737);border:1px solid #8a625e;color:#edc77f}
+html[data-theme="special"] .rank-check{background:#302535;color:#f0e5d7;border-radius:8px;padding:10px;margin:4px 0!important}
+html[data-theme="special"] .rank-check input{accent-color:#d4a866}
+html[data-theme="special"] .rank-alternative{background:linear-gradient(145deg,#332536,#251d2a);border-color:#76545b}
+html[data-theme="special"] .rank-alternative>b{color:#d9adca}
+html[data-theme="special"] .rank-bonus{background:linear-gradient(145deg,#3b3028,#29212a);border-color:#9b7950}
+html[data-theme="special"] .rank-bonus>b{color:#edc77f}
+html[data-theme="special"] .rank-form label{color:#e0cdb8}
+html[data-theme="special"] .rank-form input:not([type="checkbox"]),html[data-theme="special"] .rank-form select,html[data-theme="special"] .rank-form textarea{background:#1c1721;border:1px solid #75545b;color:#f3e7d8}
+html[data-theme="special"] .rank-form input::placeholder,html[data-theme="special"] .rank-form textarea::placeholder{color:#9a898c}
+html[data-theme="special"] .rank-form select option{background:#1c1721;color:#f3e7d8}
+html[data-theme="special"] .rank-tabs button{background:#302535;border-color:#624957;color:#d0bca9}
+html[data-theme="special"] .rank-tabs button.selected{background:linear-gradient(135deg,#79505a,#513649);border-color:#d4a866;color:#fff0d6}
+html[data-theme="special"] .rank-form .apply-button{color:#211821;background:linear-gradient(120deg,#d9ad62,#8d5d4c);border-color:#e5c27e}
+html[data-theme="winter"] .rank-form,html[data-theme="winter"] .rank-info,html[data-theme="winter"] .rank-checklist,html[data-theme="winter"] .rank-alternative,html[data-theme="winter"] .rank-criteria-summary,html[data-theme="winter"] .rank-admin-note,html[data-theme="winter"] .rank-request-card{background:linear-gradient(145deg,#fffefa,#f1f7f5);border:1px solid #d6e4dd;color:#294a50;box-shadow:0 7px 20px #244e5b12}
+html[data-theme="winter"] .rank-info b,html[data-theme="winter"] .rank-checklist>b,html[data-theme="winter"] .rank-request-top>b,html[data-theme="winter"] .rank-criteria-summary>b{color:#276b72}
+html[data-theme="winter"] .rank-info p,html[data-theme="winter"] .rank-criteria-summary p,html[data-theme="winter"] .rank-criteria-summary ul,html[data-theme="winter"] .rank-request-card>p,html[data-theme="winter"] .rank-request-card>small{color:#627c7a}
+html[data-theme="winter"] .rank-stage-label{background:#e8f1ed;border-color:#cbdedb;color:#276b72}
+html[data-theme="winter"] .rank-check{background:#f5faf7;color:#365b62}
+html[data-theme="winter"] .rank-alternative{background:#f8f4fc;border-color:#ded2eb}
+html[data-theme="winter"] .rank-bonus{background:#fffaf0;border-color:#e7d9b2}
+html[data-theme="winter"] .rank-form label{color:#365b62}
+html[data-theme="winter"] .rank-form input:not([type="checkbox"]),html[data-theme="winter"] .rank-form select,html[data-theme="winter"] .rank-form textarea{background:#fff;border-color:#cbdedb;color:#294a50}
+html[data-theme="winter"] .rank-tabs button{background:#f4faf7;border-color:#cbdedb;color:#426b70}
+html[data-theme="winter"] .rank-tabs button.selected{background:#dcece7;border-color:#8db9b4;color:#205d68}
