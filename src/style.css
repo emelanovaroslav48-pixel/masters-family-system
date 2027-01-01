@@ -2559,3 +2559,59 @@ html[data-theme="special"] .discipline-history .discipline-record{
   background:#28202d!important;
   border-color:#624957!important;
 }
+
+
+/* Special theme audit: secondary surfaces in council, guidance and activity sections */
+html[data-theme="special"] .council-record{
+  background:linear-gradient(145deg,#302535,#251e2a)!important;
+  border-color:#624957!important;color:#eee0d0!important;
+}
+html[data-theme="special"] .council-record b,
+html[data-theme="special"] .council-record-agenda>b,
+html[data-theme="special"] .council-record-decision>b{
+  color:#e2b96f!important;
+}
+html[data-theme="special"] .council-record p,
+html[data-theme="special"] .council-record-decision p{
+  color:#c8b7aa!important;
+}
+html[data-theme="special"] .council-record-top span{
+  background:#493342!important;color:#f0d39a!important;border:1px solid #76545b;
+}
+html[data-theme="special"] .council-record-agenda,
+html[data-theme="special"] .council-record-decision{
+  border-color:#594354!important;
+}
+html[data-theme="special"] .senior-registry-group{
+  background:linear-gradient(145deg,#302535,#251e2a)!important;
+  border-color:#624957!important;color:#eee0d0!important;
+}
+html[data-theme="special"] .senior-registry-group>summary,
+html[data-theme="special"] .senior-registry-group>summary::after{
+  color:#e2b96f!important;
+}
+html[data-theme="special"] .senior-registry-group>p,
+html[data-theme="special"] .senior-registry-group li{
+  color:#c8b7aa!important;
+}
+html[data-theme="special"] .senior-registry-group>summary span{
+  background:#493342!important;color:#f0d39a!important;
+}
+html[data-theme="special"] .lottery-stats>div{
+  background:#302535!important;border:1px solid #624957;color:#eee0d0;
+}
+html[data-theme="special"] .lottery-stats b{color:#e2b96f!important}
+html[data-theme="special"] .lottery-stats small{color:#c8b7aa!important}
+html[data-theme="special"] .panel-close{
+  background:#493342!important;border:1px solid #76545b!important;color:#f0d39a!important;
+}
+html[data-theme="special"] .announcement-card-content>p{
+  color:#c8b7aa!important;
+}
+html[data-theme="special"] .personnel-form label,
+html[data-theme="special"] .personnel-form .inline-check{
+  color:#e0cdb8!important;
+}
+html[data-theme="special"] .personnel-form .inline-check{
+  background:#302535!important;border-color:#624957!important;
+}
