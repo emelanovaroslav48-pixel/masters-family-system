@@ -267,11 +267,11 @@ function home() {
         <div><strong>${familyDocuments.length || data.decrees.length}</strong><span>документов</span></div>
       </div>
     </section>
-    <section class="new-year-banner">
+    ${siteTheme !== "special" ? `<section class="new-year-banner">
       <div class="ny-garland">✦　❄　✧　❄　✦　❄　✧</div>
       <div class="ny-copy"><span>❄ ЗИМНИЙ СЕЗОН · 2026/2027 ❄</span><b>С наступающим Новым годом!</b><small>Пусть новый год принесёт семье «Мастера» новые победы и достижения.</small></div>
       <div class="ny-tree" aria-hidden="true">🎄</div>
-    </section>
+    </section>` : ""}
     <section class="lottery-teaser"><div class="lottery-teaser-art">🎟<span>✦</span></div><div class="lottery-teaser-copy"><small>НОВОГОДНЕЕ СОБЫТИЕ · 2027</small><h2>Новогодняя лотерея</h2><p>Получи именной билет и участвуй в розыгрыше.</p><button type="button" data-home-section="lottery">Открыть лотерею →</button></div></section>
     <section class="honor-board">
       <details class="honor-board-toggle">
