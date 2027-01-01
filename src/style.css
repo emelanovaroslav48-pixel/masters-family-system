@@ -1657,3 +1657,147 @@ html[data-theme="special"] .senior-list-title{color:#e2b96f}
  html[data-theme="special"] .social-links{padding:17px}
  html[data-theme="special"] nav{padding-top:9px}
 }
+
+
+/* Прямой выбор темы в шапке */
+.theme-picker{
+ display:flex;align-items:center;gap:6px;margin-left:auto;
+ color:var(--ui-muted,#71808a);font-size:11px;font-weight:800;white-space:nowrap
+}
+.theme-picker select{
+ max-width:142px;min-height:36px;padding:7px 28px 7px 10px;
+ border:1px solid var(--ui-line,#d9e1e5);border-radius:11px;
+ background:var(--ui-card,#fff);color:var(--ui-ink,#26343b);
+ font:700 12px inherit;cursor:pointer
+}
+.theme-picker select:focus{outline:2px solid #c9a15c66;outline-offset:2px}
+html[data-theme="special"] .theme-picker{color:#705c50}
+html[data-theme="special"] .theme-picker select{
+ background:#fffaf1;border:1px solid #c7a66f;color:#493442
+}
+html[data-theme="special"] .theme-picker select option{background:#fffaf1;color:#493442}
+
+/* Особенная: драгоценные акценты на светлой основе, тёмные только ключевые блоки */
+html[data-theme="special"] body{
+ background:
+  radial-gradient(ellipse at 12% -8%,#eadbc9 0,transparent 38%),
+  radial-gradient(ellipse at 100% 32%,#e8e0e7 0,transparent 38%),
+  linear-gradient(145deg,#f6f1e9 0%,#eee8e2 52%,#f7f3ed 100%);
+ color:#443743
+}
+html[data-theme="special"] header{
+ background:rgba(250,246,239,.94);border-bottom-color:#d6c5aa;
+ box-shadow:0 5px 22px #55433312
+}
+html[data-theme="special"] header b{color:#493442}
+html[data-theme="special"] header small{color:#98754a}
+html[data-theme="special"] .welcome,
+html[data-theme="special"] .social-links,
+html[data-theme="special"] .item,
+html[data-theme="special"] .honor-board,
+html[data-theme="special"] .estate-property,
+html[data-theme="special"] .rule-panel,
+html[data-theme="special"] .rule-chapter,
+html[data-theme="special"] .regulation-card,
+html[data-theme="special"] .profile-card,
+html[data-theme="special"] .senior-meeting-create{
+ background:linear-gradient(145deg,#fffdf8,#f4eee5);
+ border:1px solid #ded0bd;color:#493e43;
+ box-shadow:0 9px 24px #59433210,inset 0 1px #fff
+}
+html[data-theme="special"] .welcome p,
+html[data-theme="special"] .muted,
+html[data-theme="special"] .social-links>p,
+html[data-theme="special"] .item p,
+html[data-theme="special"] .regulation-meta p,
+html[data-theme="special"] .regulation-summary,
+html[data-theme="special"] .profile-section span{color:#81736e}
+html[data-theme="special"] .stats div{
+ background:linear-gradient(145deg,#f0e5d7,#e9ded8);
+ border:1px solid #d6c2a8
+}
+html[data-theme="special"] .stats span{color:#76675f}
+html[data-theme="special"] .stats strong,
+html[data-theme="special"] .member-group h2,
+html[data-theme="special"] .rule-panel h2,
+html[data-theme="special"] .rule-chapter h2,
+html[data-theme="special"] .council-heading{color:#956b36}
+html[data-theme="special"] .avatar,
+html[data-theme="special"] .reg-icon{
+ background:linear-gradient(145deg,#eadbc9,#d9c6c8);
+ border:1px solid #c8a77c;color:#704653
+}
+html[data-theme="special"] .org-branch{background:#f8f2e9;border-color:#d8c8b3}
+html[data-theme="special"] .org-person{
+ background:#fffaf2;border:1px solid #d5c3a9;box-shadow:0 5px 15px #59433212
+}
+html[data-theme="special"] .org-person>b,
+html[data-theme="special"] .org-person>b span,
+html[data-theme="special"] .org-branch h3{color:#805b42}
+html[data-theme="special"] .org-person small{color:#83746c}
+html[data-theme="special"] .org-special{background:#eee3e5;border-color:#cdb5b8}
+html[data-theme="special"] .org-special h3{color:#80505b}
+html[data-theme="special"] .org-special>p{color:#75646a}
+html[data-theme="special"] .leadership-filters button,
+html[data-theme="special"] .council-tabs button,
+html[data-theme="special"] .back-button{
+ background:#fffaf2;border:1px solid #d9c8b2;color:#705b50
+}
+html[data-theme="special"] .leadership-filters button.selected,
+html[data-theme="special"] .council-tabs button.selected{
+ background:linear-gradient(135deg,#79505a,#513649);border-color:#c49a5d;color:#fff0d6
+}
+html[data-theme="special"] nav{
+ background:rgba(250,246,239,.97);border-top:1px solid #d7c6ae;
+ box-shadow:0 -8px 24px #59433212
+}
+html[data-theme="special"] nav button{color:#8b7b76}
+html[data-theme="special"] nav button.selected{color:#805536;background:#eee3d7}
+html[data-theme="special"] .empty{background:#fffaf2;border-color:#d7c4aa;color:#796b65}
+html[data-theme="special"] .social-link{
+ background:#fffaf2;border-color:#ded0bd;color:#55434b
+}
+html[data-theme="special"] .social-icon{background:#eee1d9;color:#80505b}
+html[data-theme="special"] .social-arrow{color:#a27a45}
+html[data-theme="special"] .estate-shortcut{
+ background:linear-gradient(120deg,#fffaf2,#eee4df);border-color:#d8c6b0;color:#59464c
+}
+html[data-theme="special"] .profile-section{border-color:#ded0bd}
+html[data-theme="special"] .profile-section h2{color:#956b36}
+html[data-theme="special"] .rule-panel ol,
+html[data-theme="special"] .rule-item p,
+html[data-theme="special"] .penalty-item p,
+html[data-theme="special"] .regulation-fulltext{color:#65585a}
+html[data-theme="special"] .rule-item,
+html[data-theme="special"] .penalty-item,
+html[data-theme="special"] .regulation-details{border-color:#e1d5c6}
+html[data-theme="special"] .regulation-details summary{color:#8a633c}
+html[data-theme="special"] .family-form label,
+html[data-theme="special"] .senior-staff-page .family-form label{color:#5d4b50}
+html[data-theme="special"] .family-form input,
+html[data-theme="special"] .family-form select,
+html[data-theme="special"] .family-form textarea,
+html[data-theme="special"] .senior-staff-page .family-form input,
+html[data-theme="special"] .senior-staff-page .family-form select,
+html[data-theme="special"] .senior-staff-page .family-form textarea{
+ color:#493e43;background:#fffdf9;border:1px solid #d8c7b1
+}
+html[data-theme="special"] .family-form input::placeholder,
+html[data-theme="special"] .family-form textarea::placeholder{color:#a2948b}
+html[data-theme="special"] .senior-staff-page{color:#493e43}
+html[data-theme="special"] .senior-staff-page .rank-request-card{
+ background:#fffaf2;border-color:#ded0bd;color:#493e43
+}
+html[data-theme="special"] .senior-staff-page .rank-request-card p{color:#81736e}
+html[data-theme="special"] .senior-staff-page .senior-report-details>section{background:#f0e7dc}
+html[data-theme="special"] .senior-staff-page .senior-report-detail{border-color:#e1d5c6}
+html[data-theme="special"] .senior-staff-page .senior-report-detail span{color:#81736e}
+html[data-theme="special"] .senior-staff-page .senior-report-detail b{color:#956b36}
+html[data-theme="special"] .senior-meeting-create h2,
+html[data-theme="special"] .senior-list-title{color:#956b36}
+html[data-theme="special"] footer{color:#8f817a}
+@media(max-width:520px){
+ .theme-picker{gap:4px}
+ .theme-picker>span{display:none}
+ .theme-picker select{max-width:126px;min-height:34px;padding-left:8px;font-size:11px}
+}
