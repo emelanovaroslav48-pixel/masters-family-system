@@ -560,6 +560,7 @@ async function loadMemberAccount() {
   await refreshDisciplineData();
   await refreshSeniorDistinctionAwards();
   await refreshSeniorPremiumTasks();
+  await refreshFamilyLotteries();
 }
 async function refreshApprovedMembers() {
   const rosterColumns = adminUser ? "id,user_id,nickname,game_rank,created_at" : "id,nickname,game_rank,created_at";
