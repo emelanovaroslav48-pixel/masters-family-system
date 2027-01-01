@@ -12,12 +12,20 @@ const base = import.meta.env.BASE_URL;
 const tabs = [
   ["home", "Главная", "⌂"],
   ["members", "Состав", "♙"],
+  ["events", "Мероприятия", "✦"],
   ["council", "Совет", "⚖"],
   ["decrees", "Документы", "▤"],
   ["documents", "Положения", "§"],
   ["discipline", "Взыскания", "⚑"]
 ];
 let active = "home";
+
+let familyEvents = [];
+let familyEventProposals = [];
+let familyEventParticipants = [];
+let eventNotice = "";
+let activeEventFilter = "Предстоящие";
+
 let siteTheme = (() => { try { const saved = localStorage.getItem("masters-site-theme"); return ["classic", "winter", "special"].includes(saved) ? saved : "classic"; } catch { return "classic"; } })();
 let homeSection = "overview";
 let familyLotteries = [];
@@ -242,6 +250,94 @@ function lotteryPage(){
     ${canManage&&draw?.status==="drawn"?'<p class="lottery-closed-note">Розыгрыш завершён. Результаты сохранены и доступны участникам.</p>':""}
   `;
 }
+
+function eventRankValue(){
+  const raw=accountProfile?.game_rank||myApplications.find(x=>x.status==="Одобрена")?.game_rank||"";
+  const n=Number(String(raw).replace(/[^0-9.]/g,""));
+  return Number.isFinite(n)?n:0;
+}
+function eventCanManage(){
+  return !!adminUser&&(isFamilyAdmin||eventRankValue()>=7);
+}
+function eventCanPropose(){
+  return !!adminUser&&eventRankValue()>=1&&myApplications.some(x=>x.status==="Одобрена");
+}
+function eventDateLabel(value){
+  if(!value)return "Дата не указана";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"Дата не указана":new Intl.DateTimeFormat("ru-RU",{dateStyle:"long",timeStyle:"short"}).format(d);
+}
+function eventDateMin(){
+  const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);
+  return d.toISOString().slice(0,16);
+}
+async function refreshFamilyEvents(){
+  const eventsResult=await supabase.from("family_events").select("*").order("starts_at",{ascending:true}).limit(200);
+  if(eventsResult.error){eventNotice="Не удалось загрузить мероприятия: "+eventsResult.error.message;return;}
+  familyEvents=eventsResult.data||[];
+  if(adminUser){
+    const [proposalsResult,participantsResult]=await Promise.all([
+      supabase.from("family_event_proposals").select("*").order("created_at",{ascending:false}).limit(200),
+      supabase.from("family_event_participants").select("*").limit(2000)
+    ]);
+    if(proposalsResult.error)eventNotice="Не удалось загрузить предложения: "+proposalsResult.error.message;
+    else familyEventProposals=proposalsResult.data||[];
+    if(participantsResult.error)eventNotice=eventNotice||"Не удалось загрузить список участников: "+participantsResult.error.message;
+    else familyEventParticipants=participantsResult.data||[];
+  }else{
+    familyEventProposals=[];familyEventParticipants=[];
+  }
+}
+function eventFormFields(){
+  return '<label>Название мероприятия<input name="title" required minlength="3" maxlength="120" placeholder="Например, семейный турнир"></label>'+
+    '<label>Основная информация<textarea name="description" required minlength="5" maxlength="5000" rows="4" placeholder="Правила, программа, условия участия и важные подробности…"></textarea></label>'+
+    '<label>Призовой фонд <small>Необязательно — оставь пустым, если призов не предусмотрено.</small><input name="prize_fund" maxlength="250" placeholder="Например, 50 000 000 виртов или ценные награды"></label>'+
+    '<label>Дата и время начала<input name="starts_at" type="datetime-local" min="'+eventDateMin()+'" required></label>'+
+    '<label>Место проведения<input name="location" required minlength="2" maxlength="180" placeholder="Сервер, координаты, локация или ссылка"></label>'+
+    '<div class="event-form-grid"><label>Формат<select name="event_format"><option>Внутриигровое</option><option>Внеигровое</option><option>Онлайн</option></select></label>'+
+    '<label>Лимит участников <small>Необязательно.</small><input name="max_participants" type="number" min="1" max="10000" placeholder="Без ограничений"></label></div>';
+}
+function familyEventsPage(){
+  const canManage=eventCanManage(),canPropose=eventCanPropose(),now=Date.now();
+  const visible=familyEvents.filter(e=>{
+    if(activeEventFilter==="Предстоящие")return e.status==="Опубликовано"&&new Date(e.starts_at).getTime()>=now;
+    if(activeEventFilter==="Завершённые")return e.status==="Завершено"||new Date(e.starts_at).getTime()<now&&e.status==="Опубликовано";
+    if(activeEventFilter==="Отменённые")return e.status==="Отменено";
+    return true;
+  });
+  const myId=adminUser?.id;
+  const cards=visible.map(e=>{
+    const people=familyEventParticipants.filter(p=>p.event_id===e.id);
+    const joined=people.some(p=>p.user_id===myId);
+    const full=e.max_participants!==null&&people.length>=Number(e.max_participants);
+    const upcoming=new Date(e.starts_at).getTime()>now;
+    const canJoin=!!adminUser&&eventCanPropose()&&e.status==="Опубликовано"&&e.registration_open&&upcoming&&!full;
+    const statusClass=e.status==="Опубликовано"?"active":e.status==="Завершено"?"done":"cancelled";
+    const statusText=e.status==="Опубликовано"?(upcoming?"Предстоящее":"Идёт / ожидает завершения"):e.status;
+    return '<article class="family-event-card"><div class="family-event-card-head"><span class="family-event-number">МЕРОПРИЯТИЕ №'+String(e.event_number).padStart(3,"0")+'</span><span class="family-event-status '+statusClass+'">'+esc(statusText)+'</span></div>'+
+      '<h2>'+esc(e.title)+'</h2><p class="family-event-description">'+esc(e.description)+'</p>'+
+      '<div class="family-event-details"><div><small>ДАТА И ВРЕМЯ</small><b>'+esc(eventDateLabel(e.starts_at))+'</b></div><div><small>МЕСТО ПРОВЕДЕНИЯ</small><b>'+esc(e.location)+'</b></div><div><small>ФОРМАТ</small><b>'+esc(e.event_format)+'</b></div>'+
+      (e.prize_fund?'<div><small>ПРИЗОВОЙ ФОНД</small><b>'+esc(e.prize_fund)+'</b></div>':'<div><small>ПРИЗОВОЙ ФОНД</small><b>Не предусмотрен</b></div>')+
+      '<div><small>УЧАСТНИКИ</small><b>'+people.length+(e.max_participants?' / '+e.max_participants:'')+'</b></div></div>'+
+      (e.registration_open&&e.status==="Опубликовано"?'<div class="family-event-registration-open">Регистрация '+(full?'заполнена':'открыта')+'</div>':'<div class="family-event-registration-closed">Регистрация закрыта</div>')+
+      (adminUser?'<details class="family-event-participants"><summary>Список участников ('+people.length+')</summary>'+(people.length?'<ul>'+people.map(p=>'<li>'+esc(p.nickname||"Участник")+'</li>').join("")+'</ul>':'<p>Пока никто не записался.</p>')+'</details>':'')+
+      (canJoin?(joined?'<button class="secondary-button" type="button" data-event-leave="'+e.id+'">Отменить запись</button>':'<button class="apply-button" type="button" data-event-join="'+e.id+'" '+(full?'disabled':'')+'>Записаться на мероприятие</button>'):'')+
+      (canManage?'<div class="family-event-admin-actions"><button class="secondary-button" type="button" data-event-toggle="'+e.id+'">'+(e.registration_open?'Закрыть запись':'Открыть запись')+'</button>'+(e.status==="Опубликовано"?'<button class="secondary-button" type="button" data-event-finish="'+e.id+'">Завершить</button><button class="event-danger-button" type="button" data-event-cancel="'+e.id+'">Отменить мероприятие</button>':'')+'</div>':'')+
+      '<small class="family-event-author">Организатор: '+esc(e.created_by_nickname||"Руководство")+'</small></article>';
+  }).join("");
+  const proposals=familyEventProposals.map(p=>{
+    const manager=canManage&&p.status==="На рассмотрении";
+    return '<article class="family-event-proposal"><div class="family-event-card-head"><span class="family-event-number">ПРЕДЛОЖЕНИЕ</span><span class="family-event-status '+(p.status==="Одобрено"?"done":p.status==="Отклонено"?"cancelled":"pending")+'">'+esc(p.status)+'</span></div><h3>'+esc(p.title)+'</h3><p>'+esc(p.description)+'</p><div class="family-event-proposal-meta"><span>Автор: <b>'+esc(p.proposed_by_nickname||"Участник")+'</b></span><span>'+esc(eventDateLabel(p.starts_at))+'</span><span>Место: '+esc(p.location)+'</span>'+(p.prize_fund?'<span>Приз: '+esc(p.prize_fund)+'</span>':'')+'</div>'+(p.reviewer_note?'<p class="family-event-review-note">Комментарий руководства: '+esc(p.reviewer_note)+'</p>':'')+(manager?'<div class="family-event-admin-actions"><button class="apply-button" type="button" data-event-proposal-approve="'+p.id+'">Одобрить и опубликовать</button><button class="event-danger-button" type="button" data-event-proposal-reject="'+p.id+'">Отклонить</button></div>':'')+'</article>';
+  }).join("");
+  return '<section class="family-events-page"><div class="family-events-hero"><span>ЖИЗНЬ СЕМЬИ · СОБЫТИЯ</span><h1>Мероприятия</h1><p>Турниры, встречи, конкурсы и другие события семьи «Мастера».</p><div class="family-events-hero-mark">✦</div></div>'+
+    (eventNotice?'<p class="form-notice">'+esc(eventNotice)+'</p>':'')+
+    '<div class="family-events-toolbar">'+["Предстоящие","Все","Завершённые","Отменённые"].map(x=>'<button type="button" data-event-filter="'+x+'" class="'+(activeEventFilter===x?'selected':'')+'">'+x+'</button>').join("")+'</div>'+
+    (cards||'<div class="family-events-empty"><b>Мероприятий пока нет</b><span>Здесь появятся опубликованные события семьи.</span></div>')+
+    (canPropose?'<details class="family-event-form-panel"><summary>＋ Предложить мероприятие</summary><p>Предложение поступит руководству на рассмотрение. После одобрения мероприятие появится в общем списке.</p><form class="family-form" data-event-proposal-form>'+eventFormFields()+'<button class="apply-button" type="submit">Отправить предложение</button></form></details>':!adminUser?'<section class="family-event-hint"><b>Хочешь предложить мероприятие?</b><p>Войди в аккаунт участника с одобренной заявкой и рангом от 1-го.</p></section>':'')+
+    (canManage?'<details class="family-event-form-panel"><summary>＋ Создать мероприятие</summary><p>Создание и публикация доступны руководству с 7-го ранга. Номер присваивается автоматически при сохранении.</p><form class="family-form" data-event-create-form>'+eventFormFields()+'<button class="apply-button" type="submit">Опубликовать мероприятие</button></form></details><section class="family-event-review"><div class="family-event-review-head"><span>РАБОТА С ПРЕДЛОЖЕНИЯМИ</span><h2>На рассмотрении</h2></div>'+(proposals||'<p class="empty">Новых предложений нет.</p>')+'</section>':(proposals?'<section class="family-event-review"><div class="family-event-review-head"><span>МОЯ АКТИВНОСТЬ</span><h2>Мои предложения</h2></div>'+proposals+'</section>':''))+
+    '</section>';
+}
+
 function home() {
   if (homeSection === "lottery") return lotteryPage();
   if (homeSection === "fleet") return `
@@ -1018,16 +1114,107 @@ function siteHelperPage(){
 }
 
 function render() {
-  const pages = { home, members, council, decrees, documents: documentsPage, discipline: disciplineRegistryPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage, "senior-staff": seniorMeetingsPage, "site-helper": siteHelperPage, "support": supportPage };
+  const pages = { home, members, events: familyEventsPage, council, decrees, documents: documentsPage, discipline: disciplineRegistryPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage, "senior-staff": seniorMeetingsPage, "site-helper": siteHelperPage, "support": supportPage };
   root.innerHTML = `
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
       <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions">${adminUser ? '<button class="notification-bell" type="button" data-notifications-open aria-label="Центр уведомлений">🔔' + (notifications.some(n => !n.is_read) ? '<i>' + notifications.filter(n => !n.is_read).length + '</i>' : '') + '</button>' : ""}<label class="theme-picker" aria-label="Выбор оформления"><span>Тема</span><select data-theme-select aria-label="Выбрать тему"><option value="classic" ${siteTheme === "classic" ? "selected" : ""}>☀ Обычная</option><option value="winter" ${siteTheme === "winter" ? "selected" : ""}>❄ Новогодняя</option><option value="special" ${siteTheme === "special" ? "selected" : ""}>✦ Особенная</option></select></label><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
-      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button>${adminUser ? '<button data-menu-page="notifications"><span>🔔</span><span><b>Уведомления' + (notifications.some(n => !n.is_read) ? ' · ' + notifications.filter(n => !n.is_read).length : '') + '</b><small>Решения и события аккаунта</small></span></button>' : ""}<button data-menu-page="support"><span>✉</span><span><b>Техническая поддержка</b><small>Сообщить об ошибке или задать вопрос</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button><div class="site-menu-helper"><button type="button" data-helper-menu-toggle aria-expanded="${helperMenuOpen}"><span>❔</span><span><b>Помощник по сайту</b><small>Инструкции для всех категорий</small></span><span class="helper-chevron">${helperMenuOpen?"−":"＋"}</span></button>${helperMenuOpen ? `<div class="site-menu-helper-items"><button type="button" data-helper-menu-section="senior">Старший состав</button><button type="button" data-helper-menu-section="members">Члены семьи</button><button type="button" data-helper-menu-section="special">Специализированные должности</button></div>` : ""}</div><button data-menu-page="senior-staff"><span>♜</span><span><b>Старший состав</b><small>Рабочий кабинет · доступ с 7 ранга</small></span></button></section></div>` : ""}
+      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button><button data-menu-page="events"><span>✦</span><span><b>Мероприятия</b><small>События семьи и запись на участие</small></span></button>${adminUser ? '<button data-menu-page="notifications"><span>🔔</span><span><b>Уведомления' + (notifications.some(n => !n.is_read) ? ' · ' + notifications.filter(n => !n.is_read).length : '') + '</b><small>Решения и события аккаунта</small></span></button>' : ""}<button data-menu-page="support"><span>✉</span><span><b>Техническая поддержка</b><small>Сообщить об ошибке или задать вопрос</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button><div class="site-menu-helper"><button type="button" data-helper-menu-toggle aria-expanded="${helperMenuOpen}"><span>❔</span><span><b>Помощник по сайту</b><small>Инструкции для всех категорий</small></span><span class="helper-chevron">${helperMenuOpen?"−":"＋"}</span></button>${helperMenuOpen ? `<div class="site-menu-helper-items"><button type="button" data-helper-menu-section="senior">Старший состав</button><button type="button" data-helper-menu-section="members">Члены семьи</button><button type="button" data-helper-menu-section="special">Специализированные должности</button></div>` : ""}</div><button data-menu-page="senior-staff"><span>♜</span><span><b>Старший состав</b><small>Рабочий кабинет · доступ с 7 ранга</small></span></button></section></div>` : ""}
       <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
+
+
+  root.querySelectorAll("[data-event-filter]").forEach(button=>button.addEventListener("click",()=>{activeEventFilter=button.dataset.eventFilter;render();}));
+  root.querySelector("[data-event-proposal-form]")?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!eventCanPropose())return;
+    const form=event.currentTarget,v=Object.fromEntries(new FormData(form).entries()),start=new Date(v.starts_at);
+    if(Number.isNaN(start.getTime())||start.getTime()<=Date.now()){eventNotice="Выбери будущую дату и время мероприятия.";render();return;}
+    const result=await supabase.from("family_event_proposals").insert({
+      title:String(v.title||"").trim(),description:String(v.description||"").trim(),prize_fund:String(v.prize_fund||"").trim()||null,
+      starts_at:start.toISOString(),location:String(v.location||"").trim(),event_format:v.event_format,
+      max_participants:v.max_participants?Number(v.max_participants):null,proposed_by:adminUser.id,proposed_by_nickname:accountProfile?.nickname||"Участник"
+    }).select("id").single();
+    if(result.error)eventNotice="Не удалось отправить предложение: "+result.error.message;
+    else eventNotice="Предложение отправлено руководству на рассмотрение.";
+    await refreshFamilyEvents();render();
+  });
+  root.querySelector("[data-event-create-form]")?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!eventCanManage())return;
+    const form=event.currentTarget,v=Object.fromEntries(new FormData(form).entries()),start=new Date(v.starts_at);
+    if(Number.isNaN(start.getTime())||start.getTime()<=Date.now()){eventNotice="Выбери будущую дату и время мероприятия.";render();return;}
+    const result=await supabase.from("family_events").insert({
+      title:String(v.title||"").trim(),description:String(v.description||"").trim(),prize_fund:String(v.prize_fund||"").trim()||null,
+      starts_at:start.toISOString(),location:String(v.location||"").trim(),event_format:v.event_format,
+      max_participants:v.max_participants?Number(v.max_participants):null,created_by:adminUser.id,
+      created_by_nickname:accountProfile?.nickname||"Руководство"
+    }).select("event_number").single();
+    if(result.error)eventNotice="Не удалось создать мероприятие: "+result.error.message;
+    else eventNotice="Мероприятие №"+result.data.event_number+" опубликовано.";
+    await refreshFamilyEvents();render();
+  });
+  root.querySelectorAll("[data-event-proposal-approve]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!eventCanManage())return;
+    const proposal=familyEventProposals.find(x=>x.id===button.dataset.eventProposalApprove);if(!proposal)return;
+    const existing=await supabase.from("family_events").select("id,event_number").eq("source_proposal_id",proposal.id).maybeSingle();
+    let created=existing.data;
+    if(!created){
+      const inserted=await supabase.from("family_events").insert({
+        title:proposal.title,description:proposal.description,prize_fund:proposal.prize_fund,starts_at:proposal.starts_at,
+        location:proposal.location,event_format:proposal.event_format,max_participants:proposal.max_participants,
+        created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||"Руководство",source_proposal_id:proposal.id
+      }).select("id,event_number").single();
+      if(inserted.error){eventNotice="Не удалось опубликовать предложение: "+inserted.error.message;render();return;}
+      created=inserted.data;
+    }
+    const updated=await supabase.from("family_event_proposals").update({
+      status:"Одобрено",reviewer_id:adminUser.id,reviewer_nickname:accountProfile?.nickname||"Руководство",
+      reviewer_note:"Мероприятие опубликовано под №"+created.event_number,reviewed_at:new Date().toISOString()
+    }).eq("id",proposal.id).eq("status","На рассмотрении").select("id").maybeSingle();
+    eventNotice=updated.error?"Мероприятие №"+created.event_number+" опубликовано, но статус предложения не обновлён: "+updated.error.message:"Предложение одобрено. Опубликовано мероприятие №"+created.event_number+".";
+    await refreshFamilyEvents();render();
+  }));
+  root.querySelectorAll("[data-event-proposal-reject]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!eventCanManage())return;
+    const proposal=familyEventProposals.find(x=>x.id===button.dataset.eventProposalReject);if(!proposal)return;
+    const note=window.prompt("Причина отклонения предложения (необязательно):","")||"";
+    const result=await supabase.from("family_event_proposals").update({
+      status:"Отклонено",reviewer_id:adminUser.id,reviewer_nickname:accountProfile?.nickname||"Руководство",
+      reviewer_note:note.trim(),reviewed_at:new Date().toISOString()
+    }).eq("id",proposal.id).eq("status","На рассмотрении").select("id").maybeSingle();
+    eventNotice=result.error?"Не удалось отклонить предложение: "+result.error.message:"Предложение отклонено.";
+    await refreshFamilyEvents();render();
+  }));
+  root.querySelectorAll("[data-event-join]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!eventCanPropose()||!adminUser)return;
+    const result=await supabase.from("family_event_participants").insert({event_id:button.dataset.eventJoin,user_id:adminUser.id,nickname:accountProfile?.nickname||"Участник"});
+    eventNotice=result.error?"Не удалось записаться: "+(result.error.code==="23505"?"ты уже записан на это мероприятие.":result.error.message):"Ты записан на мероприятие.";
+    await refreshFamilyEvents();render();
+  }));
+  root.querySelectorAll("[data-event-leave]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!adminUser)return;
+    const result=await supabase.from("family_event_participants").delete().eq("event_id",button.dataset.eventLeave).eq("user_id",adminUser.id);
+    eventNotice=result.error?"Не удалось отменить запись: "+result.error.message:"Запись на мероприятие отменена.";
+    await refreshFamilyEvents();render();
+  }));
+  root.querySelectorAll("[data-event-toggle]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!eventCanManage())return;
+    const item=familyEvents.find(x=>x.id===button.dataset.eventToggle);if(!item)return;
+    const result=await supabase.from("family_events").update({registration_open:!item.registration_open,updated_at:new Date().toISOString()}).eq("id",item.id);
+    eventNotice=result.error?"Не удалось изменить запись: "+result.error.message:item.registration_open?"Регистрация закрыта.":"Регистрация открыта.";
+    await refreshFamilyEvents();render();
+  }));
+  root.querySelectorAll("[data-event-finish],[data-event-cancel]").forEach(button=>button.addEventListener("click",async()=>{
+    if(!eventCanManage())return;
+    const id=button.dataset.eventFinish||button.dataset.eventCancel,status=button.dataset.eventFinish?"Завершено":"Отменено";
+    if(!window.confirm(status==="Завершено"?"Завершить это мероприятие?":"Отменить это мероприятие?"))return;
+    const result=await supabase.from("family_events").update({status,registration_open:false,updated_at:new Date().toISOString()}).eq("id",id);
+    eventNotice=result.error?"Не удалось изменить статус: "+result.error.message:"Статус мероприятия изменён: "+status+".";
+    await refreshFamilyEvents();render();
+  }));
 
   root.querySelectorAll("[data-document-type]").forEach(button=>button.addEventListener("click",()=>{activeDocumentType=button.dataset.documentType;render();}));
   root.querySelector("[data-family-document-form]")?.addEventListener("submit",async event=>{
@@ -1142,7 +1329,7 @@ function render() {
   root.querySelectorAll("[data-senior-cancel]").forEach(button=>button.addEventListener("click",async()=>{if(!canOpenSeniorStaff()||!confirm("Отменить это собрание?"))return;const r=await supabase.from("senior_staff_meetings").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",button.dataset.seniorCancel);if(r.error)seniorMeetingNotice="Не удалось отменить собрание: "+r.error.message;else await refreshSeniorMeetings();render();}));
   root.querySelector("[data-menu-close]")?.addEventListener("click", () => { menuOpen = false; render(); });
   root.querySelector("[data-menu-backdrop]")?.addEventListener("click", event => { if (event.target === event.currentTarget) { menuOpen = false; render(); } });
-  root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); if(active==="support"){supportNotice="";await refreshSupportRequests();} render(); }));
+  root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); if(active==="events")await refreshFamilyEvents(); if(active==="support"){supportNotice="";await refreshSupportRequests();} render(); }));
   root.querySelector("[data-theme-select]")?.addEventListener("change", event => {
     siteTheme = ["classic", "winter", "special"].includes(event.target.value) ? event.target.value : "classic";
     try { localStorage.setItem("masters-site-theme", siteTheme); } catch {}
@@ -1642,6 +1829,7 @@ function render() {
   root.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", async () => {
     active = button.dataset.tab;
     if (active === "council" && adminUser) await refreshCouncilData();
+    if (active === "events") await refreshFamilyEvents();
     if (active === "decrees") { if (adminUser) { await refreshCouncilData(); await refreshPersonnelData(); } await refreshFamilyDocuments(); }
     if (active === "discipline" && adminUser) await refreshDisciplineData();
     if (active === "ranks" && adminUser) await refreshPersonnelData();
