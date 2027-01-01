@@ -2475,3 +2475,44 @@ html[data-theme="special"] .app [class*="divider"],
 html[data-theme="special"] .app [class*="separator"]{
   border-color:#594354;
 }
+
+
+/* Special theme: menu cards must use the dark palette, not the classic light surface */
+html[data-theme="special"] .site-menu>button{
+  background:linear-gradient(145deg,#302535,#29202d)!important;
+  border:1px solid #76545b!important;
+  color:#f0e5d7!important;
+  box-shadow:0 4px 12px #100b1438;
+}
+html[data-theme="special"] .site-menu>button>span:first-child{
+  background:linear-gradient(145deg,#493342,#382735)!important;
+  color:#e2b96f!important;
+  border:1px solid #654b55;
+}
+html[data-theme="special"] .site-menu>button>span:last-child,
+html[data-theme="special"] .site-menu>button b{
+  color:#f0d9b8!important;
+}
+html[data-theme="special"] .site-menu>button small{
+  color:#c8b7aa!important;
+}
+html[data-theme="special"] .site-menu>button:hover,
+html[data-theme="special"] .site-menu>button:focus-visible{
+  background:linear-gradient(145deg,#493342,#382735)!important;
+  border-color:#c49a68!important;
+}
+html[data-theme="special"] .site-menu-head button{
+  background:#493342!important;
+  color:#f0d39a!important;
+  border:1px solid #76545b;
+}
+html[data-theme="special"] .site-menu-helper{
+  background:#2b2230!important;
+  border-color:#76545b!important;
+  color:#eee0d0!important;
+}
+html[data-theme="special"] .site-menu-helper-items a,
+html[data-theme="special"] .site-menu-helper-items button{
+  background:#302535!important;
+  color:#ead9c8!important;
+}
