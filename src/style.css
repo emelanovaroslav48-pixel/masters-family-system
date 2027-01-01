@@ -3663,3 +3663,243 @@ html[data-theme="special"] .app .announcement-filter select{
     max-width:65px;
   }
 }
+
+
+/* Stage 2 — refined brand header and bottom navigation */
+.app>header{
+  isolation:isolate;
+  gap:12px;
+  padding:12px 0 14px;
+  border-bottom-width:1px;
+  box-shadow:0 8px 22px rgba(20,55,70,.035);
+}
+.app>header:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-1px -18px 0;
+  pointer-events:none;
+  opacity:.72;
+}
+.app>header .logo{
+  position:relative;
+  overflow:visible;
+  border-radius:17px;
+  font-size:26px;
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+.app>header .logo:after{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border:1px solid currentColor;
+  border-radius:21px;
+  opacity:.18;
+  pointer-events:none;
+}
+.app>header .brand-title{
+  min-width:0;
+  gap:4px;
+}
+.app>header .brand-title small{
+  font-size:8px;
+  letter-spacing:1.45px;
+  line-height:1.15;
+}
+.app>header .brand-title b{
+  font-size:17px;
+  line-height:1.12;
+}
+.app .header-actions{
+  gap:8px;
+}
+.app .notification-bell,
+.app .menu-button{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.app .menu-button{
+  display:flex;
+}
+.app .notification-bell:focus-visible,
+.app .menu-button:focus-visible,
+.app .theme-picker select:focus-visible,
+.app nav button:focus-visible{
+  outline:2px solid currentColor;
+  outline-offset:3px;
+}
+.app .notification-bell i{
+  top:-5px;
+  right:-5px;
+  box-shadow:0 0 0 2px var(--ui-card,#fff);
+}
+.app .theme-picker{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.app .theme-picker select{
+  min-height:42px;
+  border-radius:14px;
+  padding:8px 30px 8px 12px;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.05px;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.app nav{
+  min-height:76px;
+  align-items:stretch;
+  gap:4px;
+  padding:9px 8px calc(9px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 26px rgba(20,55,70,.09);
+}
+.app nav button{
+  position:relative;
+  align-content:center;
+  justify-items:center;
+  gap:5px;
+  min-height:54px;
+  padding:6px 3px;
+  border:1px solid transparent;
+  border-radius:13px;
+  font-size:9px;
+  line-height:1.1;
+  font-weight:600;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+.app nav button span{
+  display:block;
+  font-size:19px;
+  line-height:1;
+  transition:transform .18s ease;
+}
+.app nav button.selected{
+  border-color:currentColor;
+  font-weight:800;
+}
+.app nav button.selected span{
+  transform:translateY(-1px) scale(1.06);
+}
+@media(hover:hover){
+  .app>header .logo:hover{transform:translateY(-1px)}
+  .app .notification-bell:hover,
+  .app .menu-button:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(20,55,70,.12)}
+  .app nav button:not(.selected):hover{background:rgba(120,170,185,.10)}
+}
+html[data-theme="classic"] .app>header{
+  background:linear-gradient(110deg,rgba(248,253,254,.96),rgba(235,249,252,.72));
+  border-bottom-color:#c9e5ec;
+}
+html[data-theme="classic"] .app>header:before{
+  background:radial-gradient(ellipse at 12% 0%,rgba(143,224,240,.2),transparent 55%);
+}
+html[data-theme="classic"] .app>header .logo{
+  box-shadow:0 5px 16px #2587a822,0 0 0 4px #8fe0f022;
+}
+html[data-theme="classic"] .app .notification-bell,
+html[data-theme="classic"] .app .menu-button{
+  background:linear-gradient(145deg,#fff,#edf8fb);
+  border-color:#c9e5ec;
+  color:#287f91;
+  box-shadow:0 3px 10px #2587a810;
+}
+html[data-theme="classic"] .app nav{
+  background:rgba(248,253,254,.96);
+  border-top-color:#c9e5ec;
+}
+html[data-theme="classic"] .app nav button.selected{
+  background:linear-gradient(145deg,#e5f7fa,#d8f0f5);
+  border-color:#b9e2ea;
+  box-shadow:inset 0 1px #fff,0 3px 10px #2587a812;
+}
+html[data-theme="winter"] .app>header{
+  background:linear-gradient(110deg,rgba(23,59,74,.97),rgba(28,72,82,.94));
+  border-bottom-color:#527780;
+}
+html[data-theme="winter"] .app>header:before{
+  background:radial-gradient(ellipse at 12% 0%,rgba(175,220,220,.13),transparent 55%);
+}
+html[data-theme="winter"] .app>header .logo{
+  box-shadow:0 0 0 4px #a8d1d51c,0 5px 16px #061c25aa;
+}
+html[data-theme="winter"] .app .notification-bell,
+html[data-theme="winter"] .app .menu-button{
+  background:linear-gradient(145deg,#285765,#1b4652);
+  border-color:#5a858a;
+  color:#e7f2e9;
+  box-shadow:0 4px 12px #071e2780;
+}
+html[data-theme="winter"] .app nav{
+  background:rgba(20,53,66,.97);
+  border-top-color:#527780;
+}
+html[data-theme="winter"] .app nav button{color:#b4cbd0}
+html[data-theme="winter"] .app nav button.selected{
+  background:linear-gradient(145deg,#315d68,#244c59);
+  border-color:#668a87;
+  color:#f0e2bd;
+  box-shadow:inset 0 1px #ffffff12,0 3px 12px #071e2740;
+}
+html[data-theme="special"] .app>header{
+  background:linear-gradient(110deg,rgba(47,32,48,.98),rgba(30,23,35,.97));
+  border-bottom-color:#89636a;
+  box-shadow:0 9px 24px #08060b40;
+}
+html[data-theme="special"] .app>header:before{
+  background:radial-gradient(ellipse at 12% 0%,rgba(217,173,98,.13),transparent 55%);
+}
+html[data-theme="special"] .app>header .logo{
+  background:linear-gradient(145deg,#604052,#342638);
+  color:#f4dfb5;
+  box-shadow:0 0 0 4px #d9ad6220,0 7px 20px #08060b70,inset 0 1px #ffffff20;
+}
+html[data-theme="special"] .app .notification-bell,
+html[data-theme="special"] .app .menu-button{
+  background:linear-gradient(145deg,#493344,#2c2230);
+  border-color:#8b6667;
+  color:#e9c47d;
+  box-shadow:inset 0 1px #ffffff10,0 4px 14px #08060b50;
+}
+html[data-theme="special"] .app nav{
+  background:rgba(31,24,35,.97);
+  border-top-color:#89636a;
+  box-shadow:0 -10px 32px #08060b80;
+}
+html[data-theme="special"] .app nav button{color:#c0afa2}
+html[data-theme="special"] .app nav button.selected{
+  background:linear-gradient(145deg,#52394a,#352737);
+  border-color:#98736a;
+  color:#f4dca8;
+  box-shadow:inset 0 1px #ffffff12,0 4px 14px #08060b45;
+}
+@media(max-width:520px){
+  .app>header{gap:8px;padding:10px 0 12px}
+  .app>header .logo{width:42px;height:42px;flex:0 0 42px}
+  .app>header .brand-title{flex:1 1 70px;max-width:112px}
+  .app>header .brand-title b{font-size:15px}
+  .app .header-actions{gap:6px}
+  .app .notification-bell,.app .menu-button{width:38px;height:38px;flex:0 0 38px}
+  .app .theme-picker select{min-height:38px;font-size:10px;padding-left:8px;padding-right:23px}
+  .app nav{min-height:72px;gap:2px;padding-left:4px;padding-right:4px}
+  .app nav button{min-height:52px;font-size:8px;border-radius:11px}
+  .app nav button span{font-size:17px}
+}
+@media(max-width:380px){
+  .app>header .brand-title{max-width:76px}
+  .app .header-actions{gap:4px}
+  .app .theme-picker select{width:96px!important;min-width:96px!important;max-width:96px!important}
+  .app .notification-bell,.app .menu-button{width:35px;height:35px;flex-basis:35px}
+  .app nav button{font-size:7.5px}
+}
+@media(max-width:340px){
+  .app>header .brand-title{max-width:64px}
+  .app .theme-picker select{width:86px!important;min-width:86px!important;max-width:86px!important;font-size:9px}
+  .app nav button span{font-size:16px}
+}
