@@ -2381,3 +2381,97 @@ html[data-theme="winter"] .app :where(button,a,input,select,textarea,summary,[ta
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Special theme audit: unify remaining secondary cards, labels and overlays */
+html[data-theme="special"] .application-card,
+html[data-theme="special"] .admin-card,
+html[data-theme="special"] .meeting-card,
+html[data-theme="special"] .vote-card,
+html[data-theme="special"] .personnel-event-card,
+html[data-theme="special"] .document-card,
+html[data-theme="special"] .honor-card,
+html[data-theme="special"] .discipline-issue-panel,
+html[data-theme="special"] .roster-search-empty,
+html[data-theme="special"] .filter-button,
+html[data-theme="special"] .tab-button,
+html[data-theme="special"] .admin-panel-toggle,
+html[data-theme="special"] .accordion-trigger,
+html[data-theme="special"] .document-accordion-toggle{
+  background:#302535;
+  border-color:#624957;
+  color:#eee0d0;
+}
+html[data-theme="special"] .status-badge,
+html[data-theme="special"] .application-status,
+html[data-theme="special"] .discipline-status,
+html[data-theme="special"] .property-status,
+html[data-theme="special"] .lottery-status,
+html[data-theme="special"] .council-status,
+html[data-theme="special"] .doc-status{
+  background:#493342;
+  border:1px solid #806052;
+  color:#f0d39a;
+}
+html[data-theme="special"] .admin-panel-head,
+html[data-theme="special"] .application-panel-head,
+html[data-theme="special"] .notification-card-top,
+html[data-theme="special"] .audit-card-top,
+html[data-theme="special"] .lottery-panel-head,
+html[data-theme="special"] .announcement-card-top{
+  color:#f0d39a;
+  border-color:#594354;
+}
+html[data-theme="special"] .notification-card-actions,
+html[data-theme="special"] .announcement-card-bottom,
+html[data-theme="special"] .profile-row,
+html[data-theme="special"] .document-rule-card small,
+html[data-theme="special"] .document-create-head p{
+  color:#c8b7aa;
+}
+html[data-theme="special"] .site-menu,
+html[data-theme="special"] .site-menu-helper,
+html[data-theme="special"] .site-menu-head{
+  background:#211b27;
+  border-color:#76545b;
+  color:#f0e5d7;
+}
+html[data-theme="special"] .site-menu a,
+html[data-theme="special"] .site-menu button,
+html[data-theme="special"] .site-menu-helper a,
+html[data-theme="special"] .site-menu-helper button{
+  color:#ead9c8;
+  border-color:#594354;
+}
+html[data-theme="special"] .site-menu a:active,
+html[data-theme="special"] .site-menu button:active{
+  background:#493342;
+}
+html[data-theme="special"] .notice,
+html[data-theme="special"] .form-notice,
+html[data-theme="special"] .save-note,
+html[data-theme="special"] .discipline-confirm{
+  color:#f0d39a;
+}
+html[data-theme="special"] .empty,
+html[data-theme="special"] .roster-search-empty,
+html[data-theme="special"] .announcement-empty{
+  background:#28202d;
+  border-color:#76545b;
+  color:#d0c0b3;
+}
+html[data-theme="special"] .app input[type="checkbox"],
+html[data-theme="special"] .app input[type="radio"]{
+  accent-color:#d9ad62;
+}
+html[data-theme="special"] .app input:disabled,
+html[data-theme="special"] .app select:disabled,
+html[data-theme="special"] .app textarea:disabled,
+html[data-theme="special"] .app button:disabled{
+  opacity:.62;
+}
+html[data-theme="special"] .app hr,
+html[data-theme="special"] .app [class*="divider"],
+html[data-theme="special"] .app [class*="separator"]{
+  border-color:#594354;
+}
