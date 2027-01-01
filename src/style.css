@@ -5540,3 +5540,107 @@ html[data-theme="special"] .app .council-archive-head{border-color:#59475d}
 html[data-theme="special"] .app .council-protocol{border-color:#665269}
 html[data-theme="special"] .app .council-protocol>summary{color:#e8c58b}
 html[data-theme="special"] .app .council-protocol-paper{border-color:#59475d;background:#2c2333;color:#e8dce6}
+
+
+/* Full visual pass — council, regulations, personal account and senior staff */
+.app .council-intro{position:relative;overflow:hidden;padding:20px;border:1px solid #d5e7ed;border-radius:18px;background:linear-gradient(135deg,#f8fcfd,#eaf5f8)}
+.app .council-intro>b{display:block;color:#28566b;font-size:19px;letter-spacing:-.3px}
+.app .council-intro>p{max-width:680px;margin:7px 0 0;color:#668391;font-size:11px;line-height:1.65}
+.app .council-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}
+.app .council-tabs button,.app .senior-section-tabs button{min-height:38px;padding:8px 12px;border:1px solid #d6e6eb;border-radius:10px;background:#fff;color:#527080;font-size:10px;font-weight:750;transition:all .18s ease}
+.app .council-tabs button.selected,.app .senior-section-tabs button.selected{border-color:#6eabba;background:#eaf5f8;color:#245e73;box-shadow:0 4px 12px rgba(48,115,137,.08)}
+.app .council-record{position:relative;overflow:hidden;border-color:#d9e7eb;background:linear-gradient(145deg,#fff,#f8fbfc)}
+.app .council-record:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#78b5c5,#c6a978)}
+.app .council-record-top{align-items:center;padding-bottom:9px;border-bottom:1px solid #e8eff1}
+.app .council-record-top>div{min-width:0}
+.app .council-record-top b{font-size:13px;line-height:1.4}
+.app .council-record-top span{font-weight:800;white-space:nowrap}
+.app .council-record-agenda,.app .council-record-decision{padding:11px 0 0;border-color:#e7eef1}
+.app .council-record-agenda>b,.app .council-record-decision>b{font-size:10px;letter-spacing:.35px;text-transform:uppercase}
+.app .council-record-decision{padding:11px;border:1px solid #dce9ed;border-radius:10px;background:#f5fafb}
+.app .council-record-decision p{font-size:11px;line-height:1.65}
+.app .council-record form{padding:13px;border-radius:12px;background:#f7fbfc}
+.app .regulation-card{overflow:hidden;border:1px solid #d8e7ec;border-radius:15px;background:linear-gradient(145deg,#fff,#f7fbfc);box-shadow:0 6px 17px rgba(30,75,91,.045)}
+.app .regulation-select{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer}
+.app .regulation-head{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.app .reg-icon{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#e7f3f6;color:#347e94;font-size:19px}
+.app .regulation-meta{min-width:0}
+.app .regulation-meta>b{display:block;color:#315b6d;font-size:12px;line-height:1.4}
+.app .regulation-meta>p{margin:3px 0;color:#849ba4;font-size:9px}
+.app .regulation-meta .doc-status{display:inline-block;margin-top:3px;padding:3px 7px;border-radius:6px;background:#edf5f7;color:#527887;font-size:8px;font-weight:800}
+.app .regulation-toggle{flex:0 0 auto;color:#43869a;font-size:9px;font-weight:800}
+.app .regulation-content{padding:0 14px 14px;border-top:1px solid #e7eff2}
+.app .regulation-summary{margin:12px 0;color:#4f7180;font-size:11px;line-height:1.65}
+.app .regulation-fulltext{padding:13px;border:1px solid #e1ebee;border-radius:10px;background:#f8fbfc;color:#526e7a;font-size:10px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.app .penalty-item{padding:13px;border:1px solid #e2e9ec;border-radius:12px;background:#fff}
+.app .penalty-item>b{color:#315d70;font-size:12px}
+.app .penalty-item>p{margin:5px 0 0;color:#718994;font-size:10px;line-height:1.6}
+.app .profile-account{padding:18px;border:1px solid #d6e7ed;border-radius:18px;background:linear-gradient(145deg,#fff,#f4fafc);box-shadow:0 10px 26px rgba(31,77,94,.07)}
+.app .profile-account>h2{margin:8px 0;color:#28566b;font-size:19px}
+.app .profile-account>.profile-row{align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:10px}
+.app .profile-account>.profile-row b{max-width:65%;text-align:right;overflow-wrap:anywhere}
+.app .senior-staff-hero{position:relative;overflow:hidden;padding:22px;border:1px solid #d4e6eb;border-radius:19px;background:linear-gradient(125deg,#17465c,#267c96 65%,#65aab7);box-shadow:0 12px 28px rgba(23,70,92,.13)}
+.app .senior-staff-hero>span{display:inline-block;padding:5px 8px;border:1px solid rgba(255,255,255,.23);border-radius:7px;background:rgba(255,255,255,.1);color:#e2f4f6;font-size:9px;font-weight:850;letter-spacing:1.1px}
+.app .senior-staff-hero h1{margin:11px 0 5px;color:#fff;font-size:clamp(23px,5vw,32px);letter-spacing:-.5px}
+.app .senior-staff-hero>p{max-width:620px;margin:0;color:#e0f0f3;font-size:11px;line-height:1.65}
+.app .senior-section-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.app .senior-meeting-create{padding:15px;border:1px solid #dce9ed;border-radius:15px;background:linear-gradient(145deg,#fff,#f7fbfc)}
+.app .senior-meeting-create>h2{margin:0 0 8px;color:#315d70;font-size:15px}
+.app .senior-meeting-create>p{color:#78909a;font-size:10px;line-height:1.55}
+.app .senior-registry-group{overflow:hidden;border:1px solid #dce8ec;border-radius:13px;background:#fff}
+.app .senior-registry-group>summary{padding:12px 14px;color:#355f70;font-size:11px;font-weight:800;cursor:pointer}
+.app .senior-registry-group>summary span{float:right;color:#6b929f}
+.app .senior-registry-group>article,.app .senior-registry-group>.rank-request-card{margin:8px;border-radius:11px}
+.app .senior-denied{padding:25px 18px;border:1px solid #e1e8eb;border-radius:17px;background:linear-gradient(145deg,#fff,#f6f9fa);text-align:center}
+.app .senior-denied-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;border-radius:15px;background:#edf4f6;font-size:21px}
+@media(max-width:520px){
+ .app .council-intro{padding:15px}
+ .app .council-tabs,.app .senior-section-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .council-tabs button,.app .senior-section-tabs button{min-width:0;padding:8px 5px;font-size:9px}
+ .app .council-record-top{align-items:flex-start;flex-direction:column}
+ .app .regulation-select{align-items:flex-start;padding:12px}
+ .app .regulation-toggle{max-width:78px;text-align:right;white-space:normal}
+ .app .profile-account{padding:14px}
+ .app .senior-staff-hero{padding:17px}
+ .app .senior-meeting-create{padding:12px}
+}
+html[data-theme="winter"] .app .council-intro{border-color:#bfd2df;background:linear-gradient(135deg,#fafdff,#e6f0f7)}
+html[data-theme="winter"] .app .council-intro>b,html[data-theme="winter"] .app .senior-meeting-create>h2{color:#294f6b}
+html[data-theme="winter"] .app .council-intro>p{color:#718a9d}
+html[data-theme="winter"] .app .council-tabs button,html[data-theme="winter"] .app .senior-section-tabs button{border-color:#c5d8e4;background:#fafdff;color:#456a85}
+html[data-theme="winter"] .app .council-tabs button.selected,html[data-theme="winter"] .app .senior-section-tabs button.selected{border-color:#8eafc5;background:#e4eff6;color:#315b78}
+html[data-theme="winter"] .app .council-record{border-color:#c7d9e5;background:linear-gradient(145deg,#fbfdff,#edf4f8)}
+html[data-theme="winter"] .app .council-record-decision{border-color:#d1dfe8;background:#edf4f8}
+html[data-theme="winter"] .app .regulation-card,html[data-theme="winter"] .app .penalty-item{border-color:#c7d9e5;background:linear-gradient(145deg,#fbfdff,#edf4f8)}
+html[data-theme="winter"] .app .reg-icon{background:#e2eef6;color:#416f8e}
+html[data-theme="winter"] .app .regulation-meta>b,html[data-theme="winter"] .app .penalty-item>b{color:#294f6b}
+html[data-theme="winter"] .app .regulation-fulltext{border-color:#d0dfe8;background:#f4f8fb;color:#506d83}
+html[data-theme="winter"] .app .profile-account{border-color:#bfd2df;background:linear-gradient(145deg,#fbfdff,#e8f1f7)}
+html[data-theme="winter"] .app .profile-account>h2{color:#294f6b}
+html[data-theme="winter"] .app .senior-staff-hero{border-color:#a9c5d8;background:linear-gradient(125deg,#294e69,#477b98 65%,#86adbf)}
+html[data-theme="winter"] .app .senior-meeting-create,html[data-theme="winter"] .app .senior-registry-group,html[data-theme="winter"] .app .senior-denied{border-color:#c7d9e5;background:linear-gradient(145deg,#fbfdff,#edf4f8)}
+html[data-theme="winter"] .app .senior-meeting-create>h2,html[data-theme="winter"] .app .senior-registry-group>summary{color:#294f6b}
+html[data-theme="special"] .app .council-intro{border-color:#665269;background:linear-gradient(135deg,#3b2e42,#2c2333)}
+html[data-theme="special"] .app .council-intro>b,html[data-theme="special"] .app .senior-meeting-create>h2{color:#e8c58b}
+html[data-theme="special"] .app .council-intro>p{color:#cbbac8}
+html[data-theme="special"] .app .council-tabs button,html[data-theme="special"] .app .senior-section-tabs button{border-color:#665269;background:#392d40;color:#e0cfdf}
+html[data-theme="special"] .app .council-tabs button.selected,html[data-theme="special"] .app .senior-section-tabs button.selected{border-color:#a27c55;background:#514052;color:#f0d7a8}
+html[data-theme="special"] .app .council-record{border-color:#665269;background:linear-gradient(145deg,#3b2e42,#2c2333)}
+html[data-theme="special"] .app .council-record-top{border-color:#59475d}
+html[data-theme="special"] .app .council-record-top b,html[data-theme="special"] .app .council-record-agenda>b,html[data-theme="special"] .app .council-record-decision>b{color:#e8c58b}
+html[data-theme="special"] .app .council-record p{color:#d0c0cf}
+html[data-theme="special"] .app .council-record-decision{border-color:#59475d;background:#49384a}
+html[data-theme="special"] .app .regulation-card,html[data-theme="special"] .app .penalty-item{border-color:#665269;background:linear-gradient(145deg,#3b2e42,#2c2333)}
+html[data-theme="special"] .app .reg-icon{border:1px solid #735b70;background:#4b394e;color:#e2bf83}
+html[data-theme="special"] .app .regulation-meta>b,html[data-theme="special"] .app .penalty-item>b{color:#e8c58b}
+html[data-theme="special"] .app .regulation-meta>p,html[data-theme="special"] .app .regulation-summary,html[data-theme="special"] .app .penalty-item>p{color:#cbbac8}
+html[data-theme="special"] .app .regulation-content{border-color:#59475d}
+html[data-theme="special"] .app .regulation-fulltext{border-color:#59475d;background:#302638;color:#e0d1dc}
+html[data-theme="special"] .app .profile-account{border-color:#72566c;background:linear-gradient(145deg,#392d40,#292230)}
+html[data-theme="special"] .app .profile-account>h2{color:#f0dfc9}
+html[data-theme="special"] .app .profile-account>.profile-row{border-color:#574457;background:rgba(43,33,48,.8)}
+html[data-theme="special"] .app .profile-account>.profile-row span{color:#c5b2c1}
+html[data-theme="special"] .app .profile-account>.profile-row b{color:#f0dfeb}
+html[data-theme="special"] .app .senior-staff-hero{border-color:#73566e;background:linear-gradient(125deg,#302638,#49364e 65%,#68485e)}
+html[data-theme="special"] .app .senior-meeting-create,html[data-theme="special"] .app .senior-registry-group,html[data-theme="special"] .app .senior-denied{border-color:#665269;background:linear-gradient(145deg,#3b2e42,#2c2333)}
+html[data-theme="special"] .app .senior-registry-group>summary{color:#e8c58b}
