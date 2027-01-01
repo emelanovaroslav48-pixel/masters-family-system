@@ -1251,3 +1251,53 @@ html[data-theme="winter"] .family-announcements{background:linear-gradient(145de
 .lottery-admin-tools input,.lottery-create-form input,.lottery-create-form textarea{padding:9px;border:1px solid #dce7ea;border-radius:9px;background:#fff;color:#365b66}
 .lottery-create-form h3{margin:0 0 12px;color:#315f6b}.lottery-create-form{display:flex;flex-direction:column;gap:11px}
 @media(max-width:520px){.lottery-teaser{padding:15px;gap:12px}.lottery-teaser-art{flex-basis:58px;height:58px;font-size:32px}.lottery-teaser-copy h2{font-size:17px}.lottery-panel{padding:14px}.lottery-panel-head{flex-direction:column}.lottery-ticket-list>div{grid-template-columns:82px 1fr}.lottery-ticket-list>div strong{grid-column:2}}
+
+
+/* Senior cabinet — refreshed command workspace */
+.senior-staff-page{gap:20px;color:#203746}
+.senior-staff-hero{min-height:190px;padding:clamp(23px,4vw,34px);border:1px solid #d5e5e9;border-radius:25px;background:linear-gradient(118deg,#f7fbfc 0%,#e6f2f3 52%,#d4e8e8 100%);color:#183747;box-shadow:0 12px 32px rgba(34,75,87,.07)}
+.senior-staff-hero:after{content:"";right:22px;bottom:-22px;width:180px;height:180px;border:1px solid #4b899533;border-radius:50%;box-shadow:0 0 0 18px #4b89930b,0 0 0 38px #4b899308;opacity:1}
+.senior-staff-hero>span{display:inline-flex;align-items:center;gap:8px;color:#397c88;font-size:9px;letter-spacing:1.8px}
+.senior-staff-hero>span:before{content:"";width:7px;height:7px;border-radius:50%;background:#4b9b91;box-shadow:0 0 0 4px #4b9b911c}
+.senior-staff-hero h1{max-width:560px;margin:17px 0 8px;color:#173b4b;font-size:clamp(29px,6vw,43px);line-height:1.04;letter-spacing:-1.3px}
+.senior-staff-hero p{max-width:470px;margin:0;color:#66808a;font-size:13px;line-height:1.6}
+.senior-section-tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:nowrap;gap:7px;margin:0 -3px;padding:8px 3px 11px;overflow-x:auto;border:0;border-bottom:1px solid #dce8eb;background:rgba(246,250,251,.94);backdrop-filter:blur(14px);scrollbar-width:none}
+.senior-section-tabs::-webkit-scrollbar{display:none}
+.senior-section-tabs button{flex:0 0 auto;min-height:39px;padding:0 14px;border:1px solid #dce8eb;border-radius:11px;background:#fff;color:#5d7781;font-size:11px;font-weight:750;transition:background .18s,border-color .18s,transform .18s}
+.senior-section-tabs button.selected{border-color:#2d7180;background:#245d6b;color:#fff;box-shadow:0 5px 13px #245d6b20}
+.senior-section-tabs button:active{transform:scale(.97)}
+.senior-meeting-create{padding:clamp(16px,3vw,22px);border:1px solid #e0e9ec;border-radius:19px;background:#fff;box-shadow:0 7px 22px rgba(33,71,82,.045)}
+.senior-meeting-create h2,.senior-list-title{margin:0 0 10px;color:#20495a;font-size:17px;letter-spacing:-.25px}
+.senior-meeting-create>p{color:#71858d;font-size:12px;line-height:1.65}
+.senior-meeting-create .family-form{margin-top:15px}
+.senior-staff-page .rank-request-card{margin:11px 0;padding:16px;border:1px solid #e1eaed;border-radius:15px;background:#fbfdfe;box-shadow:none}
+.senior-staff-page .rank-request-card>header,.senior-staff-page .rank-request-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.senior-staff-page .rank-request-card>header b,.senior-staff-page .rank-request-top b{color:#244d5c;font-size:13px}
+.senior-staff-page .rank-request-card p{color:#687f89;font-size:12px;line-height:1.55}
+.senior-staff-page .senior-report-details{margin:12px 0}
+.senior-staff-page .senior-report-detail{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf2f3;font-size:11px}
+.senior-staff-page .senior-report-detail span{color:#78909a}
+.senior-staff-page .senior-report-detail b{color:#315d6c;text-align:right}
+.senior-staff-page .senior-report-details>section{margin-top:10px;padding:12px;border-radius:12px;background:#f5f9fa}
+.senior-staff-page .senior-report-details>section p{margin:6px 0 0;white-space:pre-wrap;color:#607984;font-size:12px;line-height:1.6}
+.senior-staff-page .senior-report-grid{gap:12px}
+.senior-staff-page .senior-points-shop .senior-shop-items>div{border-color:#dce9eb;border-radius:13px;background:#f5f9f9}
+.senior-staff-page .apply-button{border-radius:11px;background:#245f6d;color:#fff;box-shadow:0 5px 14px #245f6d20}
+.senior-staff-page .secondary-button{border-radius:10px}
+.senior-staff-page .family-form label{color:#3f626f}
+.senior-staff-page .family-form input,.senior-staff-page .family-form select,.senior-staff-page .family-form textarea{border-color:#d6e3e7;border-radius:11px;background:#fbfdfe}
+.senior-staff-page .family-form input:focus,.senior-staff-page .family-form select:focus,.senior-staff-page .family-form textarea:focus{outline:2px solid #7bb8bf55;border-color:#6aa6ae}
+.senior-staff-page .form-notice{padding:12px 14px;border:1px solid #d8e9e5;border-radius:12px;background:#f1f8f5;color:#376d5c}
+html[data-theme="winter"] .senior-staff-hero{background:linear-gradient(118deg,#eaf3f7,#dceaf0 55%,#c9dfe8);border-color:#c5dbe3}
+html[data-theme="winter"] .senior-section-tabs{background:rgba(237,245,248,.95);border-color:#cbdde4}
+html[data-theme="winter"] .senior-meeting-create{background:#f9fcfd;border-color:#cbdde4}
+html[data-theme="winter"] .senior-staff-page .rank-request-card{background:#f6fafb;border-color:#d4e2e7}
+@media(max-width:520px){
+ .senior-staff-hero{min-height:170px;padding:22px 19px;border-radius:20px}
+ .senior-staff-hero:after{right:-15px;width:130px;height:130px;box-shadow:0 0 0 14px #4b89930b,0 0 0 29px #4b899308}
+ .senior-staff-hero h1{max-width:260px;font-size:31px}
+ .senior-section-tabs{margin:0 -18px;padding:8px 18px 11px}
+ .senior-section-tabs button{min-height:38px;padding:0 12px}
+ .senior-meeting-create{border-radius:16px}
+ .senior-staff-page .senior-report-detail{align-items:flex-start}
+}
