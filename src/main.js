@@ -1373,13 +1373,15 @@ function render() {
     const button = event.currentTarget.querySelector("button[type=submit]");
     if (button) { button.disabled = true; button.textContent = "Сохраняем и отправляем…"; }
     const profilePayload = { user_id: adminUser.id, nickname, telegram: "Не указан", game_rank: gameRank, updated_at: new Date().toISOString() };
-    const profileResult = await supabase.from("member_profiles").upsert(profilePayload, { onConflict: "user_id" });
-    if (profileResult.error) {
-      applicationNotice = "Не удалось сохранить данные: " + profileResult.error.message;
+    const profileResult = await supabase.from("member_profiles").upsert(profilePayload, { onConflict: "user_id" }).select("*").single();
+    if (profileResult.error || !profileResult.data) {
+      applicationNotice = "Не удалось сохранить данные: " + (profileResult.error?.message || "профиль не вернулся из базы");
       render();
       return;
     }
-    accountProfile = profilePayload;
+    // Use the database value: unapproved self-reported ranks are cleared by
+    // the profile guard and must not be trusted in local UI authorization.
+    accountProfile = profileResult.data;
     const existing = await supabase.from("applications").select("id,status").eq("user_id", adminUser.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (existing.error) {
       applicationNotice = "Не удалось проверить предыдущую заявку: " + existing.error.message;
