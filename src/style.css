@@ -5385,3 +5385,54 @@ html[data-theme="special"] .app .social-links{border-color:#66536b;background:li
 html[data-theme="special"] .app .social-link{border-color:#66536b;background:#403247;color:#f0dfeb}
 html[data-theme="special"] .app .social-icon{background:#59445d;color:#e4c28d}
 html[data-theme="special"] .app .social-link small{color:#c3b1c2}
+
+
+/* Stage — member directory and profile refinement */
+.app .member-group{margin:22px 0 27px}
+.app .member-group>h2{display:flex;align-items:center;gap:10px;margin:0 0 13px;padding:0 0 11px;border-bottom:1px solid #dceaf0;color:#315d70;font-size:16px;letter-spacing:-.25px}
+.app .member-group .cards{gap:10px}
+.app .member-card{position:relative;min-height:78px;padding:12px;border-radius:16px;border:1px solid #dceaf0;background:linear-gradient(145deg,#fff,#f5fafc);box-shadow:0 5px 15px rgba(31,77,94,.045)}
+.app .member-card[data-profile],.app .member-card[data-family-profile]{cursor:pointer}
+.app .member-card[data-profile]:hover,.app .member-card[data-family-profile]:hover{transform:translateY(-2px);border-color:#a9d2df;box-shadow:0 9px 20px rgba(31,77,94,.09)}
+.app .member-card .avatar{flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#e5f5f9,#c8e8ef);color:#367c91;font-size:16px}
+.app .member-info{min-width:0;gap:4px}
+.app .member-info b{font-size:12px;line-height:1.35}
+.app .member-info p{font-size:10px;line-height:1.4}
+.app .member-card .vacancy{font-size:9px}
+.app .profile-card{position:relative;border:1px solid #d4e7ed;background:linear-gradient(155deg,#fff 0%,#f4fafc 100%);box-shadow:0 13px 34px rgba(34,83,101,.08)}
+.app .profile-card>h1{margin:0;color:#28566b}
+.app .profile-avatar{border:3px solid rgba(255,255,255,.9);outline:1px solid #c6e2e9}
+.app .profile-position{color:#668694}
+.app .profile-section h2{display:flex;align-items:center;gap:8px;color:#315d70}
+.app .profile-row{display:flex;gap:12px;border:1px solid #e4eef1;background:rgba(248,252,253,.9)}
+.app .profile-row span{color:#78939e}
+.app .profile-row b{color:#355c6c}
+.app .profile-section details{background:rgba(255,255,255,.7)}
+.app .profile-card .back-button{padding:8px 12px;border-radius:10px;border:1px solid #d7e8ed;background:#f6fbfc;color:#477b8d}
+html[data-theme="winter"] .app .member-group>h2{border-color:#c5d6e3;color:#315675}
+html[data-theme="winter"] .app .member-card{border-color:#c5d6e3;background:linear-gradient(145deg,#fbfdff,#eaf2f8);box-shadow:0 6px 16px rgba(35,67,95,.07)}
+html[data-theme="winter"] .app .member-card[data-profile]:hover,html[data-theme="winter"] .app .member-card[data-family-profile]:hover{border-color:#91b5ce;box-shadow:0 9px 20px rgba(35,67,95,.12)}
+html[data-theme="winter"] .app .member-card .avatar{background:linear-gradient(145deg,#e4eff8,#c5d9e9);color:#365e7d}
+html[data-theme="winter"] .app .profile-card{border-color:#b9cede;background:linear-gradient(155deg,#fbfdff,#e7f0f7);box-shadow:0 13px 34px rgba(34,65,94,.11)}
+html[data-theme="winter"] .app .profile-card>h1,html[data-theme="winter"] .app .profile-section h2{color:#294f6b}
+html[data-theme="winter"] .app .profile-avatar{outline-color:#a9c5d9}
+html[data-theme="winter"] .app .profile-position{color:#647f94}
+html[data-theme="winter"] .app .profile-row{border-color:#d0dfe9;background:rgba(250,253,255,.78)}
+html[data-theme="winter"] .app .profile-row span{color:#71889b}
+html[data-theme="winter"] .app .profile-row b{color:#355a77}
+html[data-theme="winter"] .app .profile-section details{border-color:#c9d9e5;background:rgba(255,255,255,.65)}
+html[data-theme="winter"] .app .profile-card .back-button{border-color:#c2d5e2;background:#edf4f9;color:#416c8a}
+html[data-theme="special"] .app .member-group>h2{border-color:#5b465d;color:#e8d2ae}
+html[data-theme="special"] .app .member-card{border-color:#665269;background:linear-gradient(145deg,#3b2e42,#2c2333);box-shadow:0 7px 18px rgba(12,7,16,.18)}
+html[data-theme="special"] .app .member-card[data-profile]:hover,html[data-theme="special"] .app .member-card[data-family-profile]:hover{border-color:#9b7890;box-shadow:0 10px 22px rgba(12,7,16,.26)}
+html[data-theme="special"] .app .member-card .avatar{background:linear-gradient(145deg,#674b65,#453447);color:#e9c991}
+html[data-theme="special"] .app .profile-card{border-color:#72566c;background:linear-gradient(155deg,#392d40,#292230);box-shadow:0 13px 34px rgba(12,7,16,.24)}
+html[data-theme="special"] .app .profile-card>h1,html[data-theme="special"] .app .profile-section h2{color:#f0dfc9}
+html[data-theme="special"] .app .profile-avatar{outline-color:#9b788c}
+html[data-theme="special"] .app .profile-position{color:#c6b5c5}
+html[data-theme="special"] .app .profile-row{border-color:#574457;background:rgba(43,33,48,.8);color:#eadbcf}
+html[data-theme="special"] .app .profile-row span{color:#c5b2c1}
+html[data-theme="special"] .app .profile-row b{color:#f0dfeb}
+html[data-theme="special"] .app .profile-section details{border-color:#665169;background:rgba(43,33,48,.72)}
+html[data-theme="special"] .app .profile-card .back-button{border-color:#70566e;background:#46364b;color:#e8d5e5}
+@media(max-width:520px){.app .member-group .cards{grid-template-columns:minmax(0,1fr);gap:8px}.app .member-card{min-height:70px;padding:10px 12px}.app .profile-card{padding:15px}.app .profile-row{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}.app .profile-row span{width:auto}.app .profile-row b{text-align:left}}
