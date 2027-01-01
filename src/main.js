@@ -578,8 +578,8 @@ async function refreshApprovedMembers() {
   const latestPosition=new Map(),latestRank=new Map();
   events.forEach(e=>{
     if(!e.target_user_id)return;
-    if(["Назначение","Перевод","Освобождение от должности","Синхронизация должности"].includes(e.event_type))latestPosition.set(e.target_user_id,e);
-    if(e.to_rank&&["Изменение ранга","Назначение","Перевод","Освобождение от должности","Синхронизация должности"].includes(e.event_type))latestRank.set(e.target_user_id,e);
+    if(e.event_type==="Освобождение от должности"||(["Назначение","Перевод","Синхронизация должности"].includes(e.event_type)&&String(e.to_position||"").trim()))latestPosition.set(e.target_user_id,e);
+    if(String(e.to_rank||"").trim()&&["Изменение ранга","Назначение","Перевод","Освобождение от должности","Синхронизация должности"].includes(e.event_type))latestRank.set(e.target_user_id,e);
   });
   const approved=(result.data||[]).map(app=>{
     const pe=latestPosition.get(app.user_id),re=latestRank.get(app.user_id);
@@ -597,14 +597,14 @@ async function refreshApprovedMembers() {
     let currentIndex=roster.findIndex(m=>!m.vacant&&String(m.nickname||"").toLowerCase()===nickname);
     if(e.event_type==="Освобождение от должности"){
       if(currentIndex>=0){const old=roster[currentIndex];roster[currentIndex]={...old,nickname:"Вакантно",vacant:true};}
-    }else if(e.event_type==="Назначение"||e.event_type==="Перевод"||e.event_type==="Синхронизация должности"){
+    }else if((e.event_type==="Назначение"||e.event_type==="Перевод"||e.event_type==="Синхронизация должности")&&String(e.to_position||"").trim()){
       if(currentIndex>=0){const old=roster[currentIndex];roster[currentIndex]={...old,nickname:"Вакантно",vacant:true};}
       let slot=roster.findIndex(m=>String(m.position||"").toLowerCase()===String(e.to_position||"").toLowerCase()&&String(m.group||"").toLowerCase()===String(e.to_group||"").toLowerCase());
       if(slot<0)slot=roster.findIndex(m=>String(m.position||"").toLowerCase()===String(e.to_position||"").toLowerCase());
       const assigned={group:e.to_group||"Старший состав",position:e.to_position,rank:e.to_rank||"",nickname:e.target_nickname,vacant:false};
       if(slot>=0)roster[slot]={...roster[slot],...assigned};
-      else if(e.to_position)roster.push(assigned);
-    }else if(e.event_type==="Изменение ранга"&&currentIndex>=0){
+      else roster.push(assigned);
+    }else if(e.event_type==="Изменение ранга"&&currentIndex>=0&&String(e.to_rank||"").trim()){
       roster[currentIndex]={...roster[currentIndex],rank:e.to_rank||roster[currentIndex].rank};
     }
   }
