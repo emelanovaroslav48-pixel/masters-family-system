@@ -2615,3 +2615,155 @@ html[data-theme="special"] .personnel-form .inline-check{
 html[data-theme="special"] .personnel-form .inline-check{
   background:#302535!important;border-color:#624957!important;
 }
+
+
+/* Visual refinement shared by all themes */
+.app main>h1{
+  position:relative;
+  padding-bottom:13px;
+}
+.app main>h1:after{
+  content:"";
+  display:block;
+  width:74px;
+  height:3px;
+  margin-top:12px;
+  border-radius:99px;
+  background:linear-gradient(90deg,#3aa5c9,#8fe0f0);
+}
+.app :where(button,a,.item,.vehicle-card,.estate-shortcut,.member-card,.regulation-card,.profile-card,.council-record,.application-panel,.admin-panel){
+  -webkit-tap-highlight-color:transparent;
+}
+.app :where(button,a){
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background-color .16s ease,color .16s ease;
+}
+.app :where(.item,.vehicle-card,.estate-shortcut,.member-card,.regulation-card,.profile-card,.council-record,.application-panel,.admin-panel){
+  box-shadow:0 5px 18px #17364a0a;
+}
+.app :where(.item,.vehicle-card,.estate-shortcut,.member-card,.regulation-card,.profile-card,.council-record,.application-panel,.admin-panel):hover{
+  border-color:#a9d8e2;
+  box-shadow:0 9px 24px #17364a14;
+}
+.app button:not(:disabled):active,
+.app a:active{
+  transform:translateY(1px) scale(.985);
+}
+.app nav button.selected{
+  border-radius:13px;
+  background:#e5f6fa;
+}
+.app nav button.selected span{
+  transform:translateY(-1px);
+}
+.app nav button span{
+  transition:transform .16s ease;
+}
+.app .leadership-filters button,
+.app .council-tabs button,
+.app .filter-button,
+.app .tab-button{
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.app :where(.empty,.notice,.form-notice,.save-note){
+  border-radius:12px;
+}
+.app input:not([type="checkbox"]):not([type="radio"]),
+.app select,
+.app textarea{
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.app input:focus,
+.app select:focus,
+.app textarea:focus{
+  outline:none;
+  border-color:#55a9c2;
+  box-shadow:0 0 0 3px #55a9c21c;
+}
+.app .avatar,.app .reg-icon,.app .shortcut-icon,.app .vehicle-icon{
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.app :where(.member-card,.estate-shortcut,.vehicle-card):hover .avatar,
+.app :where(.member-card,.estate-shortcut,.vehicle-card):hover .reg-icon,
+.app .estate-shortcut:hover .shortcut-icon,
+.app .vehicle-card:hover .vehicle-icon{
+  transform:translateY(-2px);
+}
+.app ::selection{background:#a9dfea;color:#17364a}
+.app :where(.timeline article,.rule-item,.penalty-item){
+  transition:background .16s ease;
+}
+.app :where(.timeline article:hover,.rule-item:hover,.penalty-item:hover){
+  background:#3aa5c908;
+  border-radius:8px;
+}
+@media(hover:none){
+  .app :where(.item,.vehicle-card,.estate-shortcut,.member-card,.regulation-card,.profile-card,.council-record,.application-panel,.admin-panel):hover{
+    border-color:inherit;
+    box-shadow:0 5px 18px #17364a0a;
+  }
+}
+
+/* Classic: brighter blue quartz accents and cleaner active states */
+html[data-theme="classic"] .app main>h1:after{
+  background:linear-gradient(90deg,#2587a8,#8fe0f0);
+}
+html[data-theme="classic"] nav button.selected{
+  background:linear-gradient(145deg,#e1f7fb,#c9edf4);
+  box-shadow:inset 0 0 0 1px #b4e3ed;
+}
+html[data-theme="classic"] .app :where(.item,.vehicle-card,.estate-shortcut,.member-card,.regulation-card,.profile-card,.council-record,.application-panel,.admin-panel):hover{
+  border-color:#9bd9e6;
+  box-shadow:0 10px 24px #2587a81b;
+}
+
+/* Winter: restrained evergreen and warm brass details */
+html[data-theme="winter"] .app main>h1:after{
+  background:linear-gradient(90deg,#286b68,#c6a765);
+}
+html[data-theme="winter"] nav button.selected{
+  background:linear-gradient(145deg,#e8f1e8,#dce9df);
+  box-shadow:inset 0 0 0 1px #c5d8ca;
+}
+html[data-theme="winter"] .app :where(.item,.vehicle-card,.estate-shortcut,.member-card,.regulation-card,.profile-card,.council-record,.application-panel,.admin-panel):hover{
+  border-color:#b9cdbd;
+  box-shadow:0 10px 24px #244e5b1c;
+}
+html[data-theme="winter"] .app input:focus,
+html[data-theme="winter"] .app select:focus,
+html[data-theme="winter"] .app textarea:focus{
+  border-color:#9b8959;
+  box-shadow:0 0 0 3px #b99b5b24;
+}
+html[data-theme="winter"] .app ::selection{background:#c9dfd2;color:#173e4a}
+
+/* Special: richer plum surfaces, fine gold edge and warmer active navigation */
+html[data-theme="special"] .app main>h1:after{
+  background:linear-gradient(90deg,#d9ad62,#76505f,transparent);
+}
+html[data-theme="special"] nav button.selected{
+  background:linear-gradient(145deg,#493342,#352737);
+  box-shadow:inset 0 0 0 1px #806052,0 4px 14px #100b142b;
+}
+html[data-theme="special"] nav button.selected span{
+  color:#e7bf78;
+}
+html[data-theme="special"] .app :where(.item,.vehicle-card,.estate-shortcut,.member-card,.regulation-card,.profile-card,.council-record,.application-panel,.admin-panel):hover{
+  border-color:#a47b65!important;
+  box-shadow:0 10px 26px #100b143d;
+}
+html[data-theme="special"] .app input:focus,
+html[data-theme="special"] .app select:focus,
+html[data-theme="special"] .app textarea:focus{
+  border-color:#c49a68;
+  box-shadow:0 0 0 3px #d9ad6224;
+}
+html[data-theme="special"] .app ::selection{background:#76505f;color:#fff0d6}
+html[data-theme="special"] .app :where(.timeline article:hover,.rule-item:hover,.penalty-item:hover){
+  background:#d9ad620d;
+}
+@media(prefers-reduced-motion:reduce){
+  .app :where(button,a,.item,.vehicle-card,.estate-shortcut,.member-card,.regulation-card,.profile-card,.council-record,.application-panel,.admin-panel),
+  .app :where(.avatar,.reg-icon,.shortcut-icon,.vehicle-icon,nav button span){
+    transition:none!important;
+  }
+}
