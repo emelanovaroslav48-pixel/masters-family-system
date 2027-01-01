@@ -20,6 +20,10 @@ const tabs = [
 let active = "home";
 let siteTheme = (() => { try { return localStorage.getItem("masters-site-theme") === "winter" ? "winter" : "classic"; } catch { return "classic"; } })();
 let homeSection = "overview";
+let familyLotteries = [];
+let lotteryTickets = [];
+let myLotteryTicket = null;
+let lotteryNotice = "";
 let familyAnnouncements = [];
 let announcementNotice = "";
 let announcementCategory = "Все";
@@ -191,6 +195,52 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[ch]));
 
+async function refreshFamilyLotteries(){
+  lotteryNotice="";
+  if(!adminUser){familyLotteries=[];lotteryTickets=[];myLotteryTicket=null;return;}
+  const draws=await supabase.from("family_lotteries").select("id,title,description,status,created_at,closed_at,drawn_at").order("created_at",{ascending:false}).limit(20);
+  if(draws.error){lotteryNotice="Не удалось загрузить розыгрыш: "+draws.error.message;return;}
+  familyLotteries=draws.data||[];
+  const activeDraw=familyLotteries[0];
+  lotteryTickets=[];myLotteryTicket=null;
+  if(!activeDraw)return;
+  const [tickets,mine]=await Promise.all([
+    supabase.from("family_lottery_tickets").select("id,lottery_id,nickname,ticket_number,winner_position,created_at").eq("lottery_id",activeDraw.id).order("ticket_number",{ascending:true}),
+    supabase.rpc("family_lottery_my_ticket",{p_lottery_id:activeDraw.id})
+  ]);
+  if(tickets.error)lotteryNotice="Не удалось загрузить список билетов: "+tickets.error.message;
+  else lotteryTickets=tickets.data||[];
+  if(mine.error)lotteryNotice=lotteryNotice||"Не удалось загрузить личный билет: "+mine.error.message;
+  else myLotteryTicket=Array.isArray(mine.data)?mine.data[0]||null:mine.data||null;
+}
+function lotteryPage(){
+  const draw=familyLotteries[0]||null;
+  const canManage=canManageAnnouncements();
+  const ticket=myLotteryTicket;
+  const status=draw?.status==="open"?"Приём заявок открыт":draw?.status==="closed"?"Приём заявок завершён":draw?.status==="drawn"?"Розыгрыш завершён":"Нет активного розыгрыша";
+  const winners=lotteryTickets.filter(t=>t.winner_position).sort((a,b)=>a.winner_position-b.winner_position);
+  return `
+    <button class="back-button" data-home-back>← На главную</button>
+    <section class="lottery-hero"><span>СЕМЬЯ «МАСТЕРА» · НОВЫЙ 2027 ГОД</span><h1>Новогодняя<br><em>лотерея</em></h1><p>Один участник — один именной билет. Пусть удача выберет победителей!</p><div class="lottery-big-ticket">🎟</div></section>
+    ${lotteryNotice?'<p class="form-notice">'+esc(lotteryNotice)+'</p>':""}
+    ${!draw?`<section class="lottery-panel"><h2>Розыгрыш ещё не создан</h2><p>Руководство может открыть регистрацию на новогоднюю лотерею.</p></section>`:`
+      <section class="lottery-panel">
+        <div class="lottery-panel-head"><div><small>ТЕКУЩЕЕ МЕРОПРИЯТИЕ</small><h2>${esc(draw.title)}</h2><p>${esc(draw.description||"Новогодний розыгрыш семьи «Мастера».")}</p></div><span class="lottery-status ${draw.status}">${status}</span></div>
+        <div class="lottery-stats"><div><b>${lotteryTickets.length}</b><small>выдано билетов</small></div><div><b>${winners.length}</b><small>определено победителей</small></div></div>
+        ${ticket?`<div class="my-lottery-ticket"><small>ВАШ ИМЕННОЙ БИЛЕТ</small><b>№ ${String(ticket.ticket_number).padStart(4,"0")}</b><span>${esc(ticket.nickname)}</span><em>Один билет на участника</em>${ticket.winner_position?'<strong>🏆 Победитель · место '+ticket.winner_position+'</strong>':""}</div>`:
+          draw.status==="open"?'<button class="lottery-get-ticket" data-lottery-join>🎟 Получить свой билет</button>':'<div class="lottery-closed-note">Приём заявок завершён. Получить билет больше нельзя.</div>'}
+        <h3 class="lottery-list-title">Участники розыгрыша</h3>
+        <div class="lottery-ticket-list">${lotteryTickets.length?lotteryTickets.map(t=>'<div><span>БИЛЕТ № '+String(t.ticket_number).padStart(4,"0")+'</span><b>'+esc(t.nickname)+'</b>'+(t.winner_position?'<strong>🏆 Победитель · '+t.winner_position+'</strong>':"")+'</div>').join(""):'<p>Пока никто не зарегистрировался.</p>'}</div>
+        ${winners.length?'<div class="lottery-result-banner">🎉 Победители: '+winners.map(t=>t.winner_position+'. '+esc(t.nickname)+' — № '+String(t.ticket_number).padStart(4,"0")).join(' · ')+'</div>':""}
+        ${canManage?`<div class="lottery-admin-tools">
+          ${draw.status==="open"?'<button type="button" data-lottery-close>Закрыть приём заявок</button>':""}
+          ${draw.status!=="drawn"?'<label>Количество победителей<input type="number" min="1" max="50" value="1" data-lottery-winner-count></label><button type="button" data-lottery-draw>Завершить розыгрыш</button>':""}
+        </div>`:""}
+      </section>`}
+    ${canManage&&!draw?`<form class="lottery-create-form" data-lottery-create-form><h3>Создать новогодний розыгрыш</h3><label>Название<input name="title" maxlength="120" required value="Новогодняя лотерея 2027"></label><label>Описание<textarea name="description" rows="2">Один участник — один именной билет. Удачи!</textarea></label><button type="submit">Открыть регистрацию</button></form>`:""}
+    ${canManage&&draw?.status==="drawn"?'<p class="lottery-closed-note">Розыгрыш завершён. Результаты сохранены и доступны участникам.</p>':""}
+  `;
+}
 function home() {
   if (homeSection === "fleet") return `
     <button class="back-button" data-home-back>← На главную</button>
@@ -220,6 +270,7 @@ function home() {
       <div class="ny-copy"><span>❄ ЗИМНИЙ СЕЗОН · 2026/2027 ❄</span><b>С наступающим Новым годом!</b><small>Пусть новый год принесёт семье «Мастера» новые победы и достижения.</small></div>
       <div class="ny-tree" aria-hidden="true">🎄</div>
     </section>
+    <section class="lottery-teaser"><div class="lottery-teaser-art">🎟<span>✦</span></div><div class="lottery-teaser-copy"><small>НОВОГОДНЕЕ СОБЫТИЕ · 2027</small><h2>Новогодняя лотерея</h2><p>Получи именной билет и участвуй в розыгрыше.</p><button type="button" data-home-section="lottery">Открыть лотерею →</button></div></section>
     <section class="honor-board">
       <details class="honor-board-toggle">
         <summary class="honor-board-head">
@@ -1251,6 +1302,35 @@ function render() {
     homeSection = button.dataset.homeSection;
     render();
   }));
+  root.querySelector("[data-lottery-create-form]")?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!canManageAnnouncements())return;
+    const values=Object.fromEntries(new FormData(event.currentTarget).entries());
+    const result=await supabase.rpc("family_lottery_create",{p_title:String(values.title||"").trim(),p_description:String(values.description||"").trim()});
+    if(result.error){lotteryNotice="Не удалось создать розыгрыш: "+result.error.message;render();return;}
+    await refreshFamilyLotteries();homeSection="lottery";render();
+  });
+  root.querySelector("[data-lottery-join]")?.addEventListener("click",async()=>{
+    const draw=familyLotteries[0];if(!draw||draw.status!=="open"||!adminUser)return;
+    const result=await supabase.rpc("family_lottery_issue_ticket",{p_lottery_id:draw.id});
+    if(result.error)lotteryNotice=result.error.message;else lotteryNotice="Ваш именной билет успешно получен.";
+    await refreshFamilyLotteries();render();
+  });
+  root.querySelector("[data-lottery-close]")?.addEventListener("click",async()=>{
+    const draw=familyLotteries[0];if(!draw||!canManageAnnouncements()||!confirm("Закрыть приём заявок? После этого новые билеты получить будет нельзя."))return;
+    const result=await supabase.rpc("family_lottery_close",{p_lottery_id:draw.id});
+    if(result.error)lotteryNotice="Не удалось закрыть приём заявок: "+result.error.message;
+    await refreshFamilyLotteries();render();
+  });
+  root.querySelector("[data-lottery-draw]")?.addEventListener("click",async()=>{
+    const draw=familyLotteries[0];if(!draw||!canManageAnnouncements())return;
+    const count=Math.max(1,Math.min(50,Number(root.querySelector("[data-lottery-winner-count]")?.value)||1));
+    if(!confirm("Завершить розыгрыш и случайным образом определить "+count+" победителей? Это действие нельзя отменить."))return;
+    const result=await supabase.rpc("family_lottery_draw",{p_lottery_id:draw.id,p_winner_count:count});
+    if(result.error)lotteryNotice="Не удалось завершить розыгрыш: "+result.error.message;
+    else lotteryNotice="Розыгрыш завершён. Победители определены и сохранены.";
+    await refreshFamilyLotteries();render();
+  });
   root.querySelector("[data-home-back]")?.addEventListener("click", () => {
     homeSection = "overview";
     render();
@@ -1546,5 +1626,5 @@ function render() {
 render();
 fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
-  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); await refreshFamilyDocuments(); await refreshFamilyAnnouncements(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); render(); })
+  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); await refreshFamilyDocuments(); await refreshFamilyAnnouncements(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); await refreshFamilyLotteries(); render(); })
   .catch(() => { loadError = true; render(); });
