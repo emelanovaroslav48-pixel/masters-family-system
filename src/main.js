@@ -12,7 +12,6 @@ const base = import.meta.env.BASE_URL;
 const tabs = [
   ["home", "Главная", "⌂"],
   ["members", "Состав", "♙"],
-  ["events", "Мероприятия", "✦"],
   ["council", "Совет", "⚖"],
   ["decrees", "Документы", "▤"],
   ["documents", "Положения", "§"],
