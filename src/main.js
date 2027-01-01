@@ -1472,16 +1472,12 @@ function render() {
           if(pending.error||!pending.data){personnelNotice="Не удалось подготовить изменение ранга: "+(pending.error?.message||"кадровая запись не создана");render();return;}
           personnelRankRequestId=pending.data.id;
         }
-        const profileSync=await supabase.from("member_profiles").update({game_rank:nextRank,updated_at:new Date().toISOString()}).eq("user_id",values.target_user_id).select("user_id,game_rank").maybeSingle();
-        if(profileSync.error||!profileSync.data){
-          if(personnelRankRequestId)await supabase.from("rank_requests").update({status:"Отклонена",admin_note:"Не удалось обновить профиль участника.",reviewed_at:new Date().toISOString(),reviewed_by:adminUser.id}).eq("id",personnelRankRequestId);
-          personnelNotice="Не удалось обновить игровой ранг в профиле: "+(profileSync.error?.message||"профиль участника не найден");render();return;
-        }
-        const applicationSync=await supabase.from("applications").update({game_rank:nextRank}).eq("user_id",values.target_user_id).eq("status","Одобрена");
-        if(applicationSync.error){
-          await supabase.from("member_profiles").update({game_rank:currentRank,updated_at:new Date().toISOString()}).eq("user_id",values.target_user_id);
-          if(personnelRankRequestId)await supabase.from("rank_requests").update({status:"Отклонена",admin_note:"Не удалось синхронизировать заявку участника.",reviewed_at:new Date().toISOString(),reviewed_by:adminUser.id}).eq("id",personnelRankRequestId);
-          personnelNotice="Не удалось синхронизировать ранг с карточкой состава: "+applicationSync.error.message;render();return;
+        // The approved application is the source of truth. Its database trigger
+        // synchronizes member_profiles.game_rank in the same transaction.
+        const applicationSync=await supabase.from("applications").update({game_rank:nextRank}).eq("user_id",values.target_user_id).eq("status","Одобрена").select("user_id").maybeSingle();
+        if(applicationSync.error||!applicationSync.data){
+          if(personnelRankRequestId)await supabase.from("rank_requests").update({status:"Отклонена",admin_note:"Не удалось синхронизировать карточку участника.",reviewed_at:new Date().toISOString(),reviewed_by:adminUser.id}).eq("id",personnelRankRequestId);
+          personnelNotice="Не удалось синхронизировать ранг с карточкой состава: "+(applicationSync.error?.message||"одобренная заявка не найдена");render();return;
         }
         if(personnelRankRequestId){
           const approved=await supabase.from("rank_requests").update({status:"Одобрена",reviewed_at:new Date().toISOString(),reviewed_by:adminUser.id}).eq("id",personnelRankRequestId);
@@ -1583,13 +1579,13 @@ function render() {
       if (pendingInsert.error || !pendingInsert.data) { rankNotice = "Не удалось создать запись кадрового решения: " + (pendingInsert.error?.message || "запись не создана"); render(); return; }
       deputyRequestId = pendingInsert.data.id;
     }
-    const profileUpdate = await supabase.from("member_profiles").update({ game_rank: requestedRank, updated_at: new Date().toISOString() }).eq("user_id", userId).select("user_id,game_rank").maybeSingle();
-    if (profileUpdate.error || !profileUpdate.data) {
-      if (deputyRequestId) await supabase.from("rank_requests").update({ status: "Отклонена", admin_note: "Не удалось изменить профиль участника.", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", deputyRequestId);
-      rankNotice = "Не удалось изменить ранг в профиле. Проверь права руководства и наличие профиля участника." + (profileUpdate.error ? " " + profileUpdate.error.message : " Запись не была обновлена."); render(); return;
+    // Update the approved application first; the database trigger synchronizes
+    // the profile rank atomically with this change.
+    const appUpdate = await supabase.from("applications").update({ game_rank: requestedRank }).eq("user_id", userId).eq("status", "Одобрена").select("user_id").maybeSingle();
+    if (appUpdate.error || !appUpdate.data) {
+      if (deputyRequestId) await supabase.from("rank_requests").update({ status: "Отклонена", admin_note: "Не удалось изменить карточку участника.", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", deputyRequestId);
+      rankNotice = "Не удалось изменить ранг: " + (appUpdate.error?.message || "одобренная заявка участника не найдена."); render(); return;
     }
-    const appUpdate = await supabase.from("applications").update({ game_rank: requestedRank }).eq("user_id", userId).eq("status", "Одобрена");
-    if (appUpdate.error) { rankNotice = "Ранг обновлён в профиле, но не удалось обновить карточку участника: " + appUpdate.error.message; render(); return; }
     let historyError = null;
     if (deputyRequestId) {
       const historyUpdate = await supabase.from("rank_requests").update({ status: "Одобрена", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", deputyRequestId);
@@ -1617,10 +1613,10 @@ function render() {
     const note = root.querySelector("[data-rank-note=\"" + id + "\"]")?.value?.trim() || "";
     button.disabled = true;
     if (button.dataset.status === "Одобрена") {
-      const profileUpdate = await supabase.from("member_profiles").update({ game_rank: request.requested_rank, updated_at: new Date().toISOString() }).eq("user_id", request.user_id);
-      if (profileUpdate.error) { rankNotice = "Не удалось обновить ранг в профиле: " + profileUpdate.error.message; render(); return; }
-      const appUpdate = await supabase.from("applications").update({ game_rank: request.requested_rank }).eq("user_id", request.user_id).eq("status", "Одобрена");
-      if (appUpdate.error) { rankNotice = "Не удалось обновить ранг участника: " + appUpdate.error.message; render(); return; }
+      // The application is authoritative; its trigger updates the profile rank
+      // in the same transaction, avoiding a partially synchronized account.
+      const appUpdate = await supabase.from("applications").update({ game_rank: request.requested_rank }).eq("user_id", request.user_id).eq("status", "Одобрена").select("user_id").maybeSingle();
+      if (appUpdate.error || !appUpdate.data) { rankNotice = "Не удалось обновить ранг участника: " + (appUpdate.error?.message || "одобренная заявка не найдена"); render(); return; }
     }
     const result = await supabase.from("rank_requests").update({ status: button.dataset.status, admin_note: note, reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", id);
     if (result.error) rankNotice = "Не удалось сохранить решение: " + result.error.message;
