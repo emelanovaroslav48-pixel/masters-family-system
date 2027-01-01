@@ -18,7 +18,7 @@ const tabs = [
   ["discipline", "Взыскания", "⚑"]
 ];
 let active = "home";
-let siteTheme = (() => { try { return localStorage.getItem("masters-site-theme") === "winter" ? "winter" : "classic"; } catch { return "classic"; } })();
+let siteTheme = (() => { try { const saved = localStorage.getItem("masters-site-theme"); return ["classic", "winter", "special"].includes(saved) ? saved : "classic"; } catch { return "classic"; } })();
 let homeSection = "overview";
 let familyLotteries = [];
 let lotteryTickets = [];
@@ -1007,7 +1007,7 @@ function render() {
   root.innerHTML = `
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
-      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions">${adminUser ? '<button class="notification-bell" type="button" data-notifications-open aria-label="Центр уведомлений">🔔' + (notifications.some(n => !n.is_read) ? '<i>' + notifications.filter(n => !n.is_read).length + '</i>' : '') + '</button>' : ""}<button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "winter" ? "☀ Обычная" : "❄ Новый год"}</button><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
+      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions">${adminUser ? '<button class="notification-bell" type="button" data-notifications-open aria-label="Центр уведомлений">🔔' + (notifications.some(n => !n.is_read) ? '<i>' + notifications.filter(n => !n.is_read).length + '</i>' : '') + '</button>' : ""}<button class="theme-switch" data-theme-toggle aria-label="Переключить оформление">${siteTheme === "classic" ? "❄ Новый год" : siteTheme === "winter" ? "✦ Особенная" : "☀ Обычная"}</button><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
       ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button>${adminUser ? '<button data-menu-page="notifications"><span>🔔</span><span><b>Уведомления' + (notifications.some(n => !n.is_read) ? ' · ' + notifications.filter(n => !n.is_read).length : '') + '</b><small>Решения и события аккаунта</small></span></button>' : ""}<button data-menu-page="support"><span>✉</span><span><b>Техническая поддержка</b><small>Сообщить об ошибке или задать вопрос</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button><div class="site-menu-helper"><button type="button" data-helper-menu-toggle aria-expanded="${helperMenuOpen}"><span>❔</span><span><b>Помощник по сайту</b><small>Инструкции для всех категорий</small></span><span class="helper-chevron">${helperMenuOpen?"−":"＋"}</span></button>${helperMenuOpen ? `<div class="site-menu-helper-items"><button type="button" data-helper-menu-section="senior">Старший состав</button><button type="button" data-helper-menu-section="members">Члены семьи</button><button type="button" data-helper-menu-section="special">Специализированные должности</button></div>` : ""}</div><button data-menu-page="senior-staff"><span>♜</span><span><b>Старший состав</b><small>Рабочий кабинет · доступ с 7 ранга</small></span></button></section></div>` : ""}
       <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
       <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
@@ -1129,7 +1129,7 @@ function render() {
   root.querySelector("[data-menu-backdrop]")?.addEventListener("click", event => { if (event.target === event.currentTarget) { menuOpen = false; render(); } });
   root.querySelectorAll("[data-menu-page]").forEach(button => button.addEventListener("click", async () => { active = button.dataset.menuPage; menuOpen = false; if(active==="senior-staff"&&canOpenSeniorStaff())await refreshSeniorMeetings(); if(active==="support"){supportNotice="";await refreshSupportRequests();} render(); }));
   root.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
-    siteTheme = siteTheme === "winter" ? "classic" : "winter";
+    siteTheme = siteTheme === "classic" ? "winter" : siteTheme === "winter" ? "special" : "classic";
     try { localStorage.setItem("masters-site-theme", siteTheme); } catch {}
     document.documentElement.dataset.theme = siteTheme;
     render();
