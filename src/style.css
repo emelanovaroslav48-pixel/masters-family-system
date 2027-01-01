@@ -2324,3 +2324,39 @@ html[data-theme="winter"] .penalty-item{border:1px solid #d6e5e1;border-radius:1
 @media(max-width:380px){
   .stats span{font-size:9px}
 }
+
+
+/* Special theme: restore readable foreground colors on the homepage cards */
+html[data-theme="special"] .lottery-teaser-copy small{color:#d8b879}
+html[data-theme="special"] .lottery-teaser-copy h2{color:#f0d39a}
+html[data-theme="special"] .lottery-teaser-copy p{color:#d4c4b8}
+html[data-theme="special"] .lottery-teaser-art{
+  background:linear-gradient(145deg,#4a3544,#302535);
+  border:1px solid #8e6a62;
+  color:#edc77f;
+  box-shadow:0 5px 16px #09070c35;
+}
+html[data-theme="special"] .honor-board{
+  background:linear-gradient(145deg,#302535,#211b27);
+  border-color:#806052;
+  color:#f0e5d7;
+}
+html[data-theme="special"] .honor-board-head{border-color:#594354}
+html[data-theme="special"] .honor-board-head b{color:#f0d39a}
+html[data-theme="special"] .honor-board-head small{color:#d0bfb2}
+html[data-theme="special"] .honor-board-mark{
+  background:#493342;color:#edc77f;border:1px solid #76545b;
+}
+html[data-theme="special"] .honor-entry{
+  background:#29212d;border-color:#604653;color:#f0e5d7;
+}
+html[data-theme="special"] .honor-entry-title b{color:#f0d39a}
+html[data-theme="special"] .honor-entry-title small{color:#cdbdb1}
+html[data-theme="special"] .honor-entry-content>p,
+html[data-theme="special"] .honor-entry-date{color:#d0c0b3}
+html[data-theme="special"] .honor-entry-date b{color:#e8c27d}
+html[data-theme="special"] .honor-awards{
+  background:#352737;border-color:#654b55;
+}
+html[data-theme="special"] .honor-awards>b{color:#edc77f}
+html[data-theme="special"] .honor-awards span{color:#e5d8cc}
