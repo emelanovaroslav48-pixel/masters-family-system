@@ -305,12 +305,6 @@ function home() {
         </details>`).join("")}</div>
       </details>
     </section>
-    <section class="hero">
-      <small>ЕДИНАЯ ЦИФРОВАЯ СРЕДА</small>
-      <h1>Семья<br><span>Мастера</span></h1>
-      <p>Порядок в составе. История каждого решения. Единство семьи.</p>
-      <div class="seal">М</div>
-    </section>
     <section class="estate-shortcuts">
       <button class="estate-shortcut fleet-shortcut" data-home-section="fleet"><span class="shortcut-icon">✦</span><span><small>ТРАНСПОРТ</small><b>Наш автопарк</b><em>10 единиц техники</em></span><i>↗</i></button>
       <button class="estate-shortcut house-shortcut" data-home-section="house"><span class="shortcut-icon">⌂</span><span><small>НЕДВИЖИМОСТЬ</small><b>Наш дом</b><em>Семейный дом № 1864</em></span><i>↗</i></button>
