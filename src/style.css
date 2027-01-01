@@ -3476,3 +3476,190 @@ html[data-theme="special"] .app .announcement-photo{
   background:#211a25;
   border-bottom:1px solid #624957;
 }
+
+
+/* Stage 1 — responsive stability and consistent control sizing */
+.app,
+.app>header,
+.app>main,
+.app>footer,
+.app main>section,
+.app main>article{
+  min-width:0;
+  max-width:100%;
+}
+.app main img,
+.app main video,
+.app main svg{
+  max-width:100%;
+}
+.app main :where(.cards,.item,.profile-row,.member-card,.notification-card,
+.audit-card,.discipline-record,.family-document-card,.document-card,
+.application-card,.meeting-card,.vote-card,.personnel-event-card){
+  min-width:0;
+  max-width:100%;
+}
+.app main :where(.item,.member-card,.profile-row,.notification-card,
+.audit-card,.discipline-record,.family-document-card,.document-card,
+.application-card,.meeting-card,.vote-card,.personnel-event-card) :where(h1,h2,h3,p,small,b,strong,span){
+  overflow-wrap:anywhere;
+}
+.app main :where(input,select,textarea,button){
+  max-width:100%;
+}
+.app main :where(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  min-width:0;
+}
+.app main pre{
+  max-width:100%;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.app main table{
+  display:block;
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.app .announcement-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:9px 14px;
+}
+.app .announcement-filter{
+  min-width:0;
+  max-width:100%;
+}
+.app .announcement-filter select{
+  min-width:0;
+  max-width:100%;
+}
+.app .announcement-feed{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+}
+.app .announcement-card{
+  display:grid;
+  grid-template-columns:104px minmax(0,1fr);
+  align-items:stretch;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.app .announcement-photo{
+  width:104px!important;
+  min-width:104px!important;
+  max-width:104px!important;
+  height:100%;
+  min-height:150px;
+  max-height:190px;
+  align-self:stretch;
+  object-fit:cover;
+}
+.app .announcement-card-content{
+  width:auto!important;
+  min-width:0;
+  max-width:100%;
+  padding:12px;
+}
+.app .announcement-card-top,
+.app .announcement-card-bottom{
+  min-width:0;
+  flex-wrap:wrap;
+}
+.app .announcement-card-bottom>div{
+  min-width:0;
+  max-width:100%;
+}
+.app .announcement-card-bottom button{
+  white-space:normal;
+}
+.app .lottery-ticket-list>div{
+  grid-template-columns:minmax(0,95px) minmax(0,1fr) auto;
+}
+.app .lottery-ticket-list>div>*{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+html[data-theme="special"] .app :where(select,input:not([type=checkbox]):not([type=radio]),textarea){
+  background-color:#302535!important;
+  border-color:#76545b!important;
+  color:#f0e2d0!important;
+  color-scheme:dark;
+}
+html[data-theme="special"] .app :where(select,input,textarea)::placeholder{
+  color:#bba99e!important;
+}
+html[data-theme="special"] .app .announcement-filter select{
+  background:linear-gradient(145deg,#3b2b3b,#2b2230)!important;
+  border:1px solid #80605e!important;
+  color:#f0e2d0!important;
+}
+@media(max-width:600px){
+  .app .announcement-card{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .app .announcement-photo{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:190px!important;
+    min-height:0!important;
+    max-height:190px!important;
+    object-fit:contain;
+    align-self:stretch;
+  }
+  .app .announcement-card-content{
+    width:100%!important;
+    min-width:0!important;
+    padding:12px 13px!important;
+  }
+  .app .announcement-card-top{
+    align-items:flex-start;
+  }
+  .app .announcement-card-top time{
+    white-space:normal;
+  }
+  .app .lottery-ticket-list>div{
+    grid-template-columns:minmax(0,82px) minmax(0,1fr)!important;
+    gap:6px;
+  }
+  .app .lottery-ticket-list>div strong{
+    grid-column:2;
+  }
+}
+@media(max-width:380px){
+  .app>header .brand-title{
+    flex:1 1 54px;
+    max-width:76px;
+  }
+  .app>header .theme-picker select{
+    width:100px!important;
+    min-width:100px!important;
+    max-width:100px!important;
+    font-size:10px;
+  }
+  .app>header .notification-bell,
+  .app>header .menu-button{
+    width:34px;
+    height:34px;
+    flex-basis:34px;
+  }
+}
+@media(max-width:340px){
+  .app>header .theme-picker select{
+    width:88px!important;
+    min-width:88px!important;
+    max-width:88px!important;
+    padding-left:5px;
+    padding-right:16px;
+    font-size:9px;
+  }
+  .app>header .brand-title{
+    max-width:65px;
+  }
+}
