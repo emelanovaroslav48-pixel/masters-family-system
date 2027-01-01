@@ -3021,3 +3021,372 @@ html[data-theme="special"] .document-accordion-toggle:focus-visible{
   outline:0!important;
   box-shadow:none!important;
 }
+
+
+/* ── Design system refresh: shared structure, refined theme personalities ── */
+.app{
+  padding-bottom:calc(124px + env(safe-area-inset-bottom));
+}
+.app>header{
+  position:relative;
+  min-height:78px;
+  height:auto;
+  padding:10px 0 12px;
+}
+.app>header .logo{
+  width:48px;height:48px;flex:0 0 48px;
+  display:grid;place-items:center;
+  letter-spacing:-1px;
+}
+.app>header .brand-title{
+  display:flex;flex-direction:column;gap:3px;
+}
+.app>header .brand-title b{
+  line-height:1.13;
+  letter-spacing:-.25px;
+}
+.app>main{padding-top:25px}
+.app main>h1{
+  font-size:clamp(27px,6vw,34px);
+  line-height:1.12;
+  letter-spacing:-.9px;
+  margin:12px 0 22px;
+}
+.app :where(.welcome,.social-links,.rule-panel,.rule-chapter,.regulation-card,
+.profile-card,.account-card,.council-intro,.council-record,.estate-property,
+.vehicle-card,.estate-shortcut,.family-announcements,.lottery-teaser,
+.application-panel,.admin-panel,.senior-staff-hero,.senior-meeting-create,
+.discipline-person,.document-accordion,.rank-request-card){
+  border-radius:20px;
+}
+.app :where(.welcome,.social-links,.rule-panel,.rule-chapter,.regulation-card,
+.profile-card,.account-card,.council-intro,.council-record,.estate-property,
+.vehicle-card,.estate-shortcut,.family-announcements,.lottery-teaser,
+.application-panel,.admin-panel,.senior-staff-hero,.senior-meeting-create,
+.discipline-person,.document-accordion,.rank-request-card){
+  box-shadow:0 8px 24px rgba(24,52,66,.055);
+}
+.app :where(.welcome,.social-links,.rule-panel,.rule-chapter,.regulation-card,
+.profile-card,.account-card,.council-intro,.council-record,.estate-property,
+.vehicle-card,.estate-shortcut,.family-announcements,.lottery-teaser,
+.application-panel,.admin-panel,.senior-staff-hero,.senior-meeting-create,
+.discipline-person,.document-accordion,.rank-request-card){
+  transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease;
+}
+.app :where(.welcome,.social-links,.rule-panel,.rule-chapter,.regulation-card,
+.profile-card,.account-card,.council-intro,.council-record,.estate-property,
+.vehicle-card,.estate-shortcut,.family-announcements,.lottery-teaser,
+.application-panel,.admin-panel,.senior-staff-hero,.senior-meeting-create,
+.discipline-person,.document-accordion,.rank-request-card):hover{
+  box-shadow:0 12px 30px rgba(24,52,66,.09);
+}
+.app :where(button,a,summary){-webkit-tap-highlight-color:transparent}
+.app :where(button,a,summary):focus-visible{
+  outline:2px solid var(--ui-accent,#3aa5c9);
+  outline-offset:3px;
+}
+.app :where(input,select,textarea){
+  border-radius:11px;
+}
+.app :where(.stats div,.discipline-registry-stats>div,.lottery-stats>div){
+  min-width:0;
+}
+.app .stats{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+.app .stats div{
+  display:flex;flex-direction:column;justify-content:center;min-height:84px;
+  padding:12px 8px;
+}
+.app .stats strong{font-variant-numeric:tabular-nums;line-height:1.1}
+.app .stats span{line-height:1.35}
+.app .lottery-teaser{
+  gap:17px;
+  padding:20px;
+}
+.app .lottery-teaser-art{
+  flex:0 0 76px;
+  height:76px;
+  border-radius:22px;
+}
+.app .lottery-teaser-copy h2{
+  line-height:1.18;
+  letter-spacing:-.35px;
+}
+.app .family-announcements-head h2,
+.app .honor-board-head b{
+  letter-spacing:-.35px;
+}
+.app .announcement-card{
+  overflow:hidden;
+  border-radius:16px;
+}
+.app .announcement-photo{
+  display:block;
+  width:100%;
+  max-height:260px;
+  object-fit:cover;
+}
+.app .honor-board-head{min-height:68px}
+.app .honor-board-mark{transition:transform .2s ease}
+.app .estate-shortcut{min-height:78px}
+.app .vehicle-card{min-height:132px}
+.app .profile-avatar{
+  box-shadow:0 7px 18px rgba(35,103,120,.16);
+}
+.app .profile-card>h1,.app .account-card>h2{
+  letter-spacing:-.45px;
+}
+.app .back-button,.app .secondary-button,.app .apply-button{
+  min-height:42px;
+}
+.app footer{
+  line-height:1.5;
+  padding:30px 0 12px;
+}
+@media(max-width:430px){
+  .app{padding-left:14px;padding-right:14px}
+  .app>header{gap:8px}
+  .app .stats{gap:6px}
+  .app .stats div{min-height:78px;padding:10px 5px}
+  .app .stats strong{font-size:21px}
+  .app .stats span{font-size:9px}
+  .app .lottery-teaser{gap:12px;padding:15px}
+  .app .lottery-teaser-art{flex-basis:60px;height:60px;font-size:33px}
+  .app .vehicle-card{min-height:116px}
+}
+@media(max-width:350px){
+  .app .stats{grid-template-columns:1fr}
+  .app .stats div{min-height:60px}
+}
+
+/* Classic — clean blue quartz, brighter surfaces and crisp outlines */
+html[data-theme="classic"] body{
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(143,224,240,.25),transparent 34%),
+    linear-gradient(180deg,#edf9fc 0%,#f7fbfc 55%,#eef7fa 100%);
+}
+html[data-theme="classic"] .app>header{
+  border-bottom-color:#cfe7ed;
+}
+html[data-theme="classic"] .app>header .logo{
+  border-radius:16px;
+  box-shadow:0 5px 15px #2587a822,0 0 0 4px #8fe0f018;
+}
+html[data-theme="classic"] .app .welcome{
+  background:linear-gradient(145deg,#fff,#f7fcfd);
+  border-color:#d6eaf0;
+}
+html[data-theme="classic"] .app .stats div{
+  background:linear-gradient(145deg,#eaf8fb,#f7fcfd);
+  border:1px solid #d6edf2;
+}
+html[data-theme="classic"] .app .lottery-teaser{
+  background:linear-gradient(120deg,#e9f8fb,#f9fdfe 78%);
+  border-color:#c9e5ec;
+}
+html[data-theme="classic"] .app .lottery-teaser-art{
+  background:linear-gradient(145deg,#d9f2f7,#fff);
+  color:#2587a8;
+  border:1px solid #d1eaf0;
+}
+html[data-theme="classic"] .app .family-announcements{
+  background:linear-gradient(145deg,#fff,#f5fbfc);
+  border-color:#d8e9ed;
+}
+html[data-theme="classic"] .app .estate-shortcut{
+  background:linear-gradient(115deg,#fff,#f0fafc);
+}
+html[data-theme="classic"] .app .profile-avatar{
+  background:linear-gradient(145deg,#b9edf5,#3aa5c9);
+  color:#12465b;
+}
+html[data-theme="classic"] .app nav{
+  background:rgba(249,253,254,.92);
+  border-top-color:#d2e7ec;
+}
+html[data-theme="classic"] .app nav button.selected{
+  background:linear-gradient(145deg,#dff5f9,#c8edf4);
+  box-shadow:inset 0 0 0 1px #b8e2eb;
+}
+
+/* Winter — frosted glass, evergreen and quiet champagne details */
+html[data-theme="winter"] body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(202,226,235,.35),transparent 35%),
+    linear-gradient(180deg,#eaf2f7 0%,#f5f8fa 55%,#e8f0f3 100%);
+}
+html[data-theme="winter"] .app>header{
+  border-bottom-color:#c5d8df;
+}
+html[data-theme="winter"] .app>header .logo{
+  border-radius:50%;
+  border:1px solid #c5d8ca;
+  box-shadow:0 5px 16px #214c5b22,0 0 0 4px #dcebe21c;
+}
+html[data-theme="winter"] .app .welcome,
+html[data-theme="winter"] .app .family-announcements{
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(239,247,247,.94));
+  border-color:#d0e0df;
+}
+html[data-theme="winter"] .app .stats div{
+  background:linear-gradient(145deg,#e7f0eb,#f8fbf8);
+  border:1px solid #d2e1d8;
+}
+html[data-theme="winter"] .app .stats strong{color:#386f70}
+html[data-theme="winter"] .app .lottery-teaser{
+  background:linear-gradient(120deg,#e6f0f0,#f8faf8 75%);
+  border-color:#c8d9d7;
+}
+html[data-theme="winter"] .app .lottery-teaser-art{
+  background:linear-gradient(145deg,#d9e8e4,#f9fbf7);
+  border:1px solid #c8d9d2;
+  color:#376f70;
+}
+html[data-theme="winter"] .app .profile-avatar{
+  background:linear-gradient(145deg,#d5e5dc,#739e91);
+  color:#173f4a;
+}
+html[data-theme="winter"] .app nav{
+  background:rgba(245,249,250,.94);
+  border-top-color:#cadbdc;
+}
+html[data-theme="winter"] .app nav button.selected{
+  background:linear-gradient(145deg,#e5eee7,#d7e7e0);
+  box-shadow:inset 0 0 0 1px #c5d9cd;
+}
+
+/* Special — royal plum, warm metal and quiet engraved details */
+html[data-theme="special"] body{
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(120,72,91,.25),transparent 32%),
+    radial-gradient(ellipse at 95% 58%,rgba(83,60,91,.22),transparent 34%),
+    linear-gradient(155deg,#17131d 0%,#211925 48%,#17131d 100%);
+}
+html[data-theme="special"] .app>header{
+  background:linear-gradient(110deg,rgba(42,29,43,.96),rgba(31,24,36,.94));
+  border-bottom-color:#73535d;
+}
+html[data-theme="special"] .app>header .logo{
+  border-radius:50%;
+  border:1px solid #e1bd79;
+  box-shadow:0 0 0 4px #d9ad6218,0 7px 20px #08060b70;
+}
+html[data-theme="special"] .app .theme-picker{color:#d9bd91}
+html[data-theme="special"] .app .theme-picker select{
+  color:#f1dfc4!important;
+  background:linear-gradient(145deg,#382a3a,#281f2d)!important;
+  border:1px solid #92705f!important;
+  border-radius:13px;
+  box-shadow:inset 0 1px #ffffff0a,0 4px 12px #08060b35;
+}
+html[data-theme="special"] .app .welcome,
+html[data-theme="special"] .app .family-announcements{
+  background:linear-gradient(145deg,rgba(48,36,51,.97),rgba(33,26,39,.98));
+  border:1px solid #765660;
+  box-shadow:0 12px 30px #09070c45,inset 0 1px #ffffff0a;
+}
+html[data-theme="special"] .app .welcome>b{
+  color:#f0d7ae;
+  font-size:19px;
+  letter-spacing:-.25px;
+}
+html[data-theme="special"] .app .stats div{
+  background:linear-gradient(145deg,#443244,#302535);
+  border:1px solid #80605e;
+  border-radius:13px;
+  box-shadow:inset 0 1px #ffffff0b;
+}
+html[data-theme="special"] .app .stats strong{color:#e8c47e}
+html[data-theme="special"] .app .stats span{color:#d0bfae}
+html[data-theme="special"] .app .lottery-teaser{
+  background:linear-gradient(125deg,#382a3b,#2a2230 65%,#3b2b39);
+  border-color:#85615f;
+  box-shadow:0 12px 30px #09070c42,inset 0 1px #ffffff0b;
+}
+html[data-theme="special"] .app .lottery-teaser-art{
+  background:linear-gradient(145deg,#594052,#382b3b);
+  border:1px solid #96705f;
+  color:#e7bf78;
+  box-shadow:0 6px 18px #09070c45;
+}
+html[data-theme="special"] .app .lottery-teaser-copy small{
+  color:#d9b976;
+}
+html[data-theme="special"] .app .lottery-teaser-copy h2{
+  color:#f0d7ae;
+}
+html[data-theme="special"] .app .lottery-teaser-copy p{
+  color:#d2c0b2;
+}
+html[data-theme="special"] .app .family-announcements-head>div:first-child>span{
+  color:#d9ad62;
+}
+html[data-theme="special"] .app .family-announcements-head h2{
+  color:#f0d7ae;
+}
+html[data-theme="special"] .app .family-announcements-head p{
+  color:#c8b7aa;
+}
+html[data-theme="special"] .app .announcement-head-icon{
+  background:linear-gradient(145deg,#594052,#382b3b);
+  border:1px solid #80605e;
+  color:#e7bf78;
+}
+html[data-theme="special"] .app .announcement-card{
+  background:linear-gradient(145deg,#382b3b,#2a2230);
+  border-color:#72545c;
+}
+html[data-theme="special"] .app .announcement-card h3{color:#f0d7ae}
+html[data-theme="special"] .app .announcement-card time,
+html[data-theme="special"] .app .announcement-card-bottom{color:#c4b2a7}
+html[data-theme="special"] .app .announcement-card>p{color:#d6c6b8}
+html[data-theme="special"] .app .announcement-card-bottom{
+  border-top-color:#624957;
+}
+html[data-theme="special"] .app .profile-avatar{
+  background:radial-gradient(circle at 35% 25%,#8d5b66,#4b3048 70%);
+  color:#f8dfaa;
+  border:1px solid #c49a68;
+}
+html[data-theme="special"] .app .estate-shortcut{
+  background:linear-gradient(120deg,#352838,#261f2b)!important;
+  border-color:#70525c!important;
+  color:#f0e2d0!important;
+}
+html[data-theme="special"] .app .estate-shortcut em{color:#c8b7aa}
+html[data-theme="special"] .app .estate-shortcut>i{color:#d9ad62}
+html[data-theme="special"] .app .vehicle-card{
+  background:linear-gradient(145deg,#342738,#261f2b)!important;
+  border-color:#70525c!important;
+}
+html[data-theme="special"] .app .vehicle-card b{color:#f0dfc9}
+html[data-theme="special"] .app .vehicle-card small{color:#d9ad62}
+html[data-theme="special"] .app nav{
+  background:rgba(31,24,35,.96);
+  border-top:1px solid #76545b;
+  box-shadow:0 -10px 32px #08060b80;
+}
+html[data-theme="special"] .app nav button{
+  color:#b8a99a;
+}
+html[data-theme="special"] .app nav button.selected{
+  color:#f0d39a;
+  background:linear-gradient(145deg,#493342,#352737);
+  border:1px solid #80605e;
+  box-shadow:inset 0 1px #ffffff0b,0 4px 14px #08060b35;
+}
+html[data-theme="special"] .app nav button.selected span{
+  color:#e7bf78;
+}
+html[data-theme="special"] .app footer{color:#9e8d92}
+@media(prefers-reduced-motion:reduce){
+  .app :where(.welcome,.social-links,.rule-panel,.rule-chapter,.regulation-card,
+  .profile-card,.account-card,.council-intro,.council-record,.estate-property,
+  .vehicle-card,.estate-shortcut,.family-announcements,.lottery-teaser,
+  .application-panel,.admin-panel,.senior-staff-hero,.senior-meeting-create,
+  .discipline-person,.document-accordion,.rank-request-card){
+    transition:none!important;
+  }
+}
