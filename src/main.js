@@ -13,7 +13,7 @@ const tabs = [
   ["home", "Главная", "⌂"],
   ["members", "Состав", "♙"],
   ["council", "Совет", "⚖"],
-  ["decrees", "Документооборот", "▤"],
+  ["decrees", "Документы", "▤"],
   ["documents", "Положения", "§"],
   ["discipline", "Взыскания", "⚑"]
 ];
@@ -309,7 +309,7 @@ function home() {
     </section>
     <section class="family-announcements">
       <div class="family-announcements-head"><div><span>ЖИЗНЬ СЕМЬИ</span><h2>Доска объявлений</h2><p>Главное из жизни семьи — в одном месте.</p></div><div class="announcement-head-icon">✉</div></div>
-      <div class="announcement-toolbar"><label class="announcement-filter"><span>Раздел</span><select data-announcement-category">${["Все","Новости","Акции","Объявления","Важное","Конкурсы","Поздравления"].map(cat=>'<option value="'+cat+'" '+(announcementCategory===cat?"selected":"")+'>'+cat+'</option>').join("")}</select></label><span class="announcement-count">${familyAnnouncements.length} публикаций</span></div>
+      <div class="announcement-toolbar"><label class="announcement-filter"><span>Раздел</span><select data-announcement-category>${["Все","Новости","Акции","Объявления","Важное","Конкурсы","Поздравления"].map(cat=>'<option value="'+cat+'" '+(announcementCategory===cat?"selected":"")+'>'+cat+'</option>').join("")}</select></label><span class="announcement-count">${familyAnnouncements.length} публикаций</span></div>
       ${announcementNotice?'<p class="form-notice">'+esc(announcementNotice)+'</p>':""}
       <div class="announcement-feed">${familyAnnouncements.filter(a=>announcementCategory==="Все"||a.category===announcementCategory).slice(0,3).map(a=>'<article class="announcement-card '+(a.is_pinned?"announcement-pinned":"")+'">'+(a.image_url?'<img class="announcement-photo" src="'+esc(a.image_url)+'" alt="Фото к публикации" loading="lazy">':"")+'<div class="announcement-card-content"><div class="announcement-card-top"><span class="announcement-category">'+(a.is_pinned?"📌 ":"")+esc(a.category)+'</span><time>'+esc(documentDate(a.created_at))+'</time></div><h3>'+esc(a.title)+'</h3><p class="announcement-body" data-announcement-body="'+a.id+'">'+esc(a.body)+'</p>'+(String(a.body||"").length>150?'<button type="button" class="announcement-read-more" data-announcement-expand="'+a.id+'">Читать полностью</button>':"")+'<div class="announcement-card-bottom"><span>'+esc(a.created_by_nickname||"Руководство")+'</span>'+(canManageAnnouncements()?'<div><button type="button" data-announcement-pin="'+a.id+'">'+(a.is_pinned?"Открепить":"Закрепить")+'</button><button type="button" class="announcement-remove" data-announcement-delete="'+a.id+'">Удалить</button></div>':"")+'</div></div></article>').join("")||'<div class="announcement-empty"><b>Пока нет публикаций</b><small>Здесь появятся новости и события семьи.</small></div>'}</div>
       ${familyAnnouncements.filter(a=>announcementCategory==="Все"||a.category===announcementCategory).length>3?'<p class="announcement-more">Показаны 3 последние публикации</p>':""}
