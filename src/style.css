@@ -4646,3 +4646,124 @@ html[data-theme="special"] .app .profile-card .back-button{
   .document-rule-icon { margin-bottom: 10px; }
   .family-document-meta { display: grid; }
 }
+
+
+/* Stage 6 — final consistency pass and theme selector correction */
+.empty,
+.form-notice,
+.notice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.empty {
+  border-radius: 17px;
+  box-shadow: 0 6px 20px rgba(30,65,90,.045);
+}
+.form-notice {
+  padding: 11px 14px;
+  border-radius: 12px;
+  line-height: 1.55;
+}
+.family-form,
+.family-form label,
+.profile-section,
+.profile-row,
+.rank-request-card,
+.discipline-record {
+  min-width: 0;
+}
+.family-form label {
+  line-height: 1.45;
+}
+.family-form input,
+.family-form textarea,
+.family-form select {
+  max-width: 100%;
+}
+.profile-section,
+.rank-request-card,
+.discipline-record {
+  border-radius: 16px;
+}
+.profile-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 12px;
+}
+.profile-row > * { min-width: 0; overflow-wrap: anywhere; }
+button, input, select, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(58,165,201,.55);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Stage 5 official-section themes: theme is stored on html[data-theme]. */
+html[data-theme="classic"] .app .family-document-card,
+html[data-theme="classic"] .app .document-rule-card,
+html[data-theme="classic"] .app .council-record,
+html[data-theme="classic"] .app .support-request-card,
+html[data-theme="classic"] .app .senior-meeting-create {
+  background: linear-gradient(145deg, #fff, #edf8fc);
+  border-color: #dcecf1;
+  color: #173d50;
+}
+html[data-theme="winter"] .app .family-document-card,
+html[data-theme="winter"] .app .document-rule-card,
+html[data-theme="winter"] .app .council-record,
+html[data-theme="winter"] .app .support-request-card,
+html[data-theme="winter"] .app .senior-meeting-create {
+  background: linear-gradient(145deg, #f8fbff, #e5eef7);
+  border-color: #c5d5e5;
+  color: #263d54;
+}
+html[data-theme="special"] .app .family-document-card,
+html[data-theme="special"] .app .document-rule-card,
+html[data-theme="special"] .app .council-record,
+html[data-theme="special"] .app .support-request-card,
+html[data-theme="special"] .app .senior-meeting-create {
+  background: linear-gradient(145deg, #30283b, #251f30);
+  border-color: rgba(205,174,119,.32);
+  color: #f3eaf5;
+  box-shadow: 0 10px 28px rgba(12,7,18,.2);
+}
+html[data-theme="special"] .app .family-document-date,
+html[data-theme="special"] .app .family-document-meta,
+html[data-theme="special"] .app .document-rule-card small {
+  color: #c9bbd0;
+}
+html[data-theme="special"] .app .family-document-basis,
+html[data-theme="special"] .app .document-rule-basis,
+html[data-theme="special"] .app .document-permission-note,
+html[data-theme="special"] .app .council-protocol-paper,
+html[data-theme="special"] .app .support-admin-reply {
+  color: #f2e7d4;
+  background: rgba(193,157,103,.11);
+  border-color: rgba(205,174,119,.45);
+}
+html[data-theme="special"] .app .document-rule-icon {
+  color: #e6c58e;
+  background: rgba(205,174,119,.14);
+}
+html[data-theme="special"] .app .form-notice,
+html[data-theme="special"] .app .empty {
+  background: #30283b;
+  color: #d7c9d9;
+  border-color: rgba(205,174,119,.24);
+}
+html[data-theme="special"] .app .profile-row {
+  border-color: rgba(205,174,119,.2);
+}
