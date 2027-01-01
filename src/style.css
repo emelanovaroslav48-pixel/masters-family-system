@@ -2767,3 +2767,148 @@ html[data-theme="special"] .app :where(.timeline article:hover,.rule-item:hover,
     transition:none!important;
   }
 }
+
+
+/* Special theme: unify remaining light and blue surfaces across the application */
+html[data-theme="special"] .app :is(
+  .vacant,.rule-panel,.rule-chapter,.regulation-card,.social-links,.social-link,
+  .council-intro,.council-record,.estate-shortcut,.vehicle-card,.estate-property,
+  .honor-board,.honor-entry,.honor-awards,.application-panel,.admin-panel,
+  .admin-application,.account-card,.rank-info,.rank-form,.rank-request-card,
+  .rank-checklist,.rank-alternative,.rank-admin-note,.rank-criteria-summary,
+  .notification-card,.audit-card,.promotion-document-stage,.document-rule-card,
+  .document-current-info,.document-create-card,.family-document-card,
+  .family-document-basis,.family-announcements,.announcement-card,
+  .lottery-teaser,.lottery-panel,.lottery-create-form,.my-lottery-ticket,
+  .senior-staff-hero,.senior-meeting-create,.senior-report-details>section,
+  .senior-points-shop .senior-shop-items>div,.discipline-person,
+  .application-card,.meeting-card,.vote-card,.personnel-event-card,.document-card,
+  .roster-search-empty,.discipline-issue-panel,.senior-registry-group
+){
+  background:linear-gradient(145deg,#302535,#241d29)!important;
+  border-color:#624957!important;
+  color:#eee0d0!important;
+  box-shadow:0 7px 22px #09070c35;
+}
+html[data-theme="special"] .app :is(
+  .rule-panel h2,.rule-chapter h2,.regulation-card h2,.council-heading,
+  .council-record b,.account-card h2,.rank-info h2,.document-rule-card b,
+  .document-create-card h2,.family-document-card h3,.announcement-card h3,
+  .lottery-panel h2,.senior-staff-hero h1,.senior-meeting-create h2,
+  .discipline-person h2,.application-card h3,.meeting-card h3,.vote-card h3
+){
+  color:#e2b96f!important;
+}
+html[data-theme="special"] .app :is(
+  .rule-panel p,.rule-chapter p,.rule-item p,.penalty-item p,
+  .regulation-card p,.social-link p,.council-record p,.estate-shortcut p,
+  .vehicle-card p,.honor-entry-content>p,.honor-awards span,
+  .application-panel p,.admin-panel p,.admin-application p,
+  .account-card p,.rank-info p,.rank-request-card p,.rank-checklist p,
+  .rank-alternative p,.rank-admin-note,.notification-card p,.audit-card p,
+  .document-rule-card p,.document-current-info p,.document-create-card p,
+  .family-document-card p,.family-document-basis,.announcement-card p,
+  .lottery-panel p,.lottery-create-form p,.my-lottery-ticket p,
+  .senior-meeting-create p,.senior-report-details p,.discipline-person .muted
+){
+  color:#c8b7aa!important;
+}
+html[data-theme="special"] .app :is(
+  .avatar,.reg-icon,.shortcut-icon,.vehicle-icon,.social-icon,
+  .document-rule-icon,.document-create-icon,.announcement-head-icon,
+  .lottery-teaser-art,.honor-board-icon,.honor-board-mark,.honor-avatar,
+  .profile-avatar,.property-art,.estate-symbol
+){
+  background:linear-gradient(145deg,#513746,#342735)!important;
+  border-color:#76545b!important;
+  color:#e2b96f!important;
+}
+html[data-theme="special"] .app :is(
+  .leadership-filters button,.council-tabs button,.senior-section-tabs button,
+  .document-type-tabs button,.announcement-categories button,
+  .filter-button,.tab-button,.secondary-button,.admin-panel-toggle,
+  .notification-card-actions button,.announcement-card-bottom button,
+  .document-accordion-toggle,.document-accordion-title:after,
+  .back-button,.panel-close,.menu-button,.notification-bell
+){
+  background:#342735!important;
+  border:1px solid #76545b!important;
+  color:#ead8c3!important;
+}
+html[data-theme="special"] .app :is(
+  .leadership-filters button.selected,.council-tabs button.selected,
+  .senior-section-tabs button.selected,.document-type-tabs button.selected,
+  .announcement-categories button.selected,.filter-button.active,
+  .tab-button.active
+){
+  background:linear-gradient(135deg,#79505a,#493342)!important;
+  border-color:#d4a866!important;
+  color:#fff0d6!important;
+}
+html[data-theme="special"] .app :is(
+  .apply-button,.admin-actions button,.rank-transition,.rank-stage-label,
+  .document-type-tabs button small,.family-document-archive-head span,
+  .council-record-top span,.property-status,.application-status,
+  .council-status,.discipline-status,.lottery-status,.doc-status,
+  .vacancy,.document-warning,.lottery-result-banner,.lottery-closed-note
+){
+  background:#493342!important;
+  border-color:#76545b!important;
+  color:#e9c17b!important;
+}
+html[data-theme="special"] .app :is(
+  .family-form input,.family-form select,.family-form textarea,
+  .rank-form input,.rank-form select,.rank-form textarea,
+  .document-create-form input,.document-create-form select,.document-create-form textarea,
+  .announcement-form input,.announcement-form select,.announcement-form textarea,
+  .lottery-admin-tools input,.lottery-create-form input,.lottery-create-form textarea,
+  .personnel-form input,.personnel-form select,.personnel-form textarea,
+  .admin-application textarea
+){
+  background:#211b27!important;
+  border-color:#76545b!important;
+  color:#f0e5d7!important;
+  color-scheme:dark;
+}
+html[data-theme="special"] .app :is(input,select,textarea)::placeholder{
+  color:#a997a0!important;
+}
+html[data-theme="special"] .app :is(
+  .family-form label,.personnel-form label,.admin-application label,
+  .personnel-form .inline-check,.document-create-form label,
+  .announcement-form label,.lottery-create-form label
+){
+  color:#e0cdb8!important;
+}
+html[data-theme="special"] .app :is(
+  .rule-item,.penalty-item,.regulation-details,.regulation-content,
+  .council-record-agenda,.council-record-decision,.profile-section,
+  .family-document-basis,.announcement-card-bottom,.honor-entry-date
+){
+  border-color:#594354!important;
+}
+html[data-theme="special"] .app :is(
+  .member-group h2,.org-branch h3,.org-special h3,
+  .estate-shortcut small,.property-copy small,.document-rule-icon,
+  .document-create-icon,.announcement-head-icon,.council-record p strong,
+  .document-current-info b,.family-document-card b
+){
+  color:#d9ad62!important;
+}
+html[data-theme="special"] .app :is(
+  .social-link:active,.announcement-card-bottom button:hover,
+  .document-type-tabs button:hover,.leadership-filters button:hover,
+  .council-tabs button:hover,.secondary-button:hover
+){
+  background:#493342!important;
+  border-color:#c49a68!important;
+  color:#fff0d6!important;
+}
+html[data-theme="special"] .app :is(
+  .org-connector,.org-branches:before,.timeline
+){
+  border-color:#76545b!important;
+}
+html[data-theme="special"] .app .timeline article:before{
+  background:#d9ad62!important;
+}
