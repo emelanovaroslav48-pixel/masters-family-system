@@ -4928,3 +4928,141 @@ html[data-theme="winter"] .app .snowfall:after { opacity:.35; }
     border-radius: 11px;
   }
 }
+
+
+/* Winter palette refinement — stronger blue contrast, restrained silver */
+html[data-theme="winter"] body {
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.98),transparent 30%),
+    radial-gradient(ellipse at 100% 30%,rgba(174,207,229,.48),transparent 35%),
+    linear-gradient(180deg,#d7e7f2 0%,#eaf2f8 46%,#dce9f2 100%);
+}
+html[data-theme="winter"] .app {
+  color: #233f56;
+}
+html[data-theme="winter"] .app > header {
+  background: linear-gradient(112deg,#eaf4fb 0%,#c9deed 52%,#a9c8dc 100%);
+  border-color: #b6ccdc;
+  box-shadow: 0 9px 26px rgba(37,72,99,.15),inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-theme="winter"] .app > header .logo {
+  background: linear-gradient(145deg,#6e9bb9,#315f7e);
+  border-color: #dcebf5;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.72),0 7px 17px rgba(36,74,103,.24);
+}
+html[data-theme="winter"] .app > header small { color:#547b98; }
+html[data-theme="winter"] .app > header b { color:#1e4059; }
+html[data-theme="winter"] .app main > h1,
+html[data-theme="winter"] .app main h1 {
+  color: #244c69;
+}
+html[data-theme="winter"] .app main > h1:after {
+  background: linear-gradient(90deg,#39799f 0%,#8fb6d0 62%,rgba(143,182,208,0) 100%);
+}
+html[data-theme="winter"] .app :where(.welcome,.item,.member-card,.profile-card,.family-announcements,.announcement-card,.announcement-create,.honor-board,.estate-property,.estate-shortcut,.vehicle-card,.rule-panel,.rule-chapter,.regulation-card,.council-intro,.org-chart,.family-document-card,.document-rule-card,.council-record,.support-request-card,.senior-meeting-create,.account-card,.lottery-teaser) {
+  background: linear-gradient(145deg,#ffffff 0%,#f4f9fd 58%,#e5f0f7 100%) !important;
+  color: #29465d;
+  border-color: #b8cfdf;
+  box-shadow: 0 9px 25px rgba(39,76,105,.11),inset 0 1px 0 rgba(255,255,255,.98);
+}
+html[data-theme="winter"] .app :where(.welcome,.item,.member-card,.profile-card,.family-announcements,.announcement-card,.announcement-create,.honor-board,.estate-property,.estate-shortcut,.vehicle-card,.rule-panel,.rule-chapter,.regulation-card,.council-intro,.org-chart,.family-document-card,.document-rule-card,.council-record,.support-request-card,.senior-meeting-create,.account-card,.lottery-teaser) :where(h2,h3,b,strong) {
+  color: #285875;
+}
+html[data-theme="winter"] .app :where(.muted,.member-info p,.profile-position,.family-document-date,.family-document-meta,.announcement-card time,.announcement-card-bottom,.document-rule-card small) {
+  color: #637f95;
+}
+html[data-theme="winter"] .app .profile-avatar {
+  background: linear-gradient(145deg,#c6deed,#79a8c5);
+  color: #214a66;
+  border: 1px solid #a8c6da;
+  box-shadow: 0 8px 18px rgba(40,82,112,.18),inset 0 1px 0 rgba(255,255,255,.7);
+}
+html[data-theme="winter"] .app .profile-row {
+  border-color: #c4d7e5;
+}
+html[data-theme="winter"] .app .stats > div,
+html[data-theme="winter"] .app .senior-report-grid > label,
+html[data-theme="winter"] .app .document-rule-icon {
+  background: linear-gradient(145deg,#eaf4fb,#d5e7f2);
+  border-color: #b5cddd;
+  color: #315f7e;
+}
+html[data-theme="winter"] .app .stats strong { color:#326f94; }
+html[data-theme="winter"] .app .hero,
+html[data-theme="winter"] .app .new-year-banner {
+  background: linear-gradient(120deg,#dcecf6 0%,#a9c9de 48%,#739db9 100%);
+  color: #1d4059;
+  border-color: #8fb1c8;
+  box-shadow: 0 12px 28px rgba(38,77,107,.17),inset 0 1px 0 rgba(255,255,255,.65);
+}
+html[data-theme="winter"] .app .hero small,
+html[data-theme="winter"] .app .hero p,
+html[data-theme="winter"] .app .ny-copy > span,
+html[data-theme="winter"] .app .ny-copy > b,
+html[data-theme="winter"] .app .ny-copy > small {
+  color: #244b67;
+}
+html[data-theme="winter"] .app .hero h1 span { color:#f8fcff; text-shadow:0 1px 3px rgba(31,67,92,.25); }
+html[data-theme="winter"] .app .notification-bell,
+html[data-theme="winter"] .app .menu-button {
+  background: linear-gradient(145deg,#fafdff,#dceaf4);
+  color: #315f7e;
+  border-color: #a9c5d8;
+  box-shadow: 0 4px 12px rgba(38,76,104,.14);
+}
+html[data-theme="winter"] .app .theme-picker,
+html[data-theme="winter"] .app .theme-picker select {
+  color: #294f69;
+  background: linear-gradient(145deg,#fff,#e4eff7);
+  border-color: #a9c5d8;
+}
+html[data-theme="winter"] .app :where(input:not([type=checkbox]),select,textarea) {
+  background: #fbfdff !important;
+  border-color: #afc8da !important;
+  color: #29465d !important;
+  box-shadow: inset 0 1px 2px rgba(37,75,103,.04);
+}
+html[data-theme="winter"] .app :where(input,textarea)::placeholder { color:#819bad; }
+html[data-theme="winter"] .app .apply-button {
+  background: linear-gradient(135deg,#477f9f,#2e6385);
+  border-color: #2d6385;
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(39,91,125,.22);
+}
+html[data-theme="winter"] .app .secondary-button {
+  background: linear-gradient(145deg,#fdfefe,#e3eef6);
+  color: #315f7e;
+  border-color: #b1c9da;
+}
+html[data-theme="winter"] .app nav {
+  background: rgba(239,247,252,.97);
+  border-top: 1px solid #b5cbdc;
+  box-shadow: 0 -8px 24px rgba(36,72,99,.13);
+}
+html[data-theme="winter"] .app nav button { color:#6d879b; }
+html[data-theme="winter"] .app nav button.selected {
+  color: #fff;
+  background: linear-gradient(145deg,#477f9f,#2e6385);
+  border: 1px solid #2e6385;
+  box-shadow: 0 4px 12px rgba(39,91,125,.2);
+}
+html[data-theme="winter"] .app .empty,
+html[data-theme="winter"] .app .form-notice,
+html[data-theme="winter"] .app .notice {
+  background: linear-gradient(145deg,#f9fcff,#e7f1f8);
+  color: #55748b;
+  border-color: #bfd2e0;
+}
+html[data-theme="winter"] .app .document-rule-basis,
+html[data-theme="winter"] .app .family-document-basis,
+html[data-theme="winter"] .app .support-admin-reply,
+html[data-theme="winter"] .app .council-protocol-paper {
+  background: #e2eef6;
+  color: #365d78;
+  border-color: #a9c5d8;
+}
+html[data-theme="winter"] .app .member-group > h2,
+html[data-theme="winter"] .app .rule-panel h2,
+html[data-theme="winter"] .app .rule-chapter h2 {
+  color: #326d91;
+}
