@@ -1301,3 +1301,127 @@ html[data-theme="winter"] .senior-staff-page .rank-request-card{background:#f6fa
  .senior-meeting-create{border-radius:16px}
  .senior-staff-page .senior-report-detail{align-items:flex-start}
 }
+
+
+/* Global visual refresh: two light, distinct themes */
+html[data-theme="classic"]{
+ color-scheme:light;
+ --ui-ink:#243d4b;--ui-muted:#718792;--ui-accent:#287f91;--ui-accent-soft:#e4f1f2;
+ --ui-line:#dce7e9;--ui-card:#ffffff;--ui-page:#edf2f3;
+}
+html[data-theme="winter"]{
+ color-scheme:light;
+ --ui-ink:#243d55;--ui-muted:#71859b;--ui-accent:#527fa8;--ui-accent-soft:#e6eff8;
+ --ui-line:#d8e4ef;--ui-card:#ffffff;--ui-page:#eaf1f8;
+}
+html[data-theme="classic"] body{
+ background:radial-gradient(ellipse at 8% 0%,#e0eff0 0,transparent 36%),radial-gradient(ellipse at 96% 28%,#e6edef 0,transparent 34%),linear-gradient(180deg,#edf2f3 0%,#f5f7f7 58%,#eaf0f1 100%);
+ color:var(--ui-ink)
+}
+html[data-theme="winter"] body{
+ background:radial-gradient(ellipse at 12% 2%,#fff 0,transparent 34%),radial-gradient(ellipse at 95% 16%,#dceafa 0,transparent 38%),radial-gradient(ellipse at 55% 100%,#e2edf7 0,transparent 42%),linear-gradient(180deg,#eaf2fa 0%,#f4f8fc 48%,#e8f0f7 100%);
+ color:var(--ui-ink)
+}
+html[data-theme="classic"] .app,html[data-theme="winter"] .app{max-width:790px}
+html[data-theme="classic"] header,html[data-theme="winter"] header{
+ position:relative;border-bottom:1px solid var(--ui-line);background:transparent
+}
+html[data-theme="classic"] header:after,html[data-theme="winter"] header:after{
+ content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--ui-accent) 48%,transparent);opacity:.2
+}
+html[data-theme="classic"] .logo{
+ border-radius:15px;background:linear-gradient(145deg,#4d9eaa,#286c7c);box-shadow:0 6px 15px #286c7c26
+}
+html[data-theme="winter"] .logo{
+ border-radius:15px;background:linear-gradient(145deg,#8fb8d8,#527da7);box-shadow:0 6px 15px #527da726;color:#fff
+}
+html[data-theme="classic"] header small{color:#438a96}
+html[data-theme="winter"] header small{color:#638db4}
+html[data-theme="classic"] .hero{
+ background:linear-gradient(125deg,#dcebed 0%,#c9e0e1 52%,#b5d5d8 100%);border:1px solid #c5dcde;box-shadow:0 13px 28px #315d6810
+}
+html[data-theme="classic"] .hero small{color:#477f88}
+html[data-theme="classic"] .hero h1 span{color:#287f91}
+html[data-theme="classic"] .hero p{color:#4d727b}
+html[data-theme="classic"] .seal{color:#ffffff72}
+html[data-theme="winter"] .hero{
+ background:linear-gradient(125deg,#dce9f5 0%,#c9dced 52%,#b8d0e7 100%);border:1px solid #c6d8e9;box-shadow:0 13px 28px #42658712;color:#263f59
+}
+html[data-theme="winter"] .hero small{color:#587fa4}
+html[data-theme="winter"] .hero h1 span{color:#527fa8}
+html[data-theme="winter"] .hero p{color:#5d7894}
+html[data-theme="winter"] .seal{color:#ffffff75}
+html[data-theme="classic"] .welcome,html[data-theme="classic"] .social-links,html[data-theme="classic"] .item,html[data-theme="classic"] .honor-board,html[data-theme="classic"] .estate-property,html[data-theme="classic"] .rule-panel,html[data-theme="classic"] .rule-chapter,html[data-theme="classic"] .regulation-card,html[data-theme="classic"] .profile-card{
+ background:rgba(255,255,255,.92);border-color:#dce7e9;box-shadow:0 8px 24px rgba(37,69,77,.045)
+}
+html[data-theme="winter"] .welcome,html[data-theme="winter"] .social-links,html[data-theme="winter"] .item,html[data-theme="winter"] .honor-board,html[data-theme="winter"] .estate-property,html[data-theme="winter"] .rule-panel,html[data-theme="winter"] .rule-chapter,html[data-theme="winter"] .regulation-card,html[data-theme="winter"] .profile-card{
+ background:rgba(255,255,255,.91);border-color:#d8e4ef;box-shadow:0 8px 24px rgba(48,77,111,.055)
+}
+html[data-theme="classic"] .stats div{background:#edf5f5}
+html[data-theme="winter"] .stats div{background:#edf3fa}
+html[data-theme="classic"] .stats strong,html[data-theme="classic"] .member-group h2,html[data-theme="classic"] .rule-panel h2,html[data-theme="classic"] .rule-chapter h2{color:#287f91}
+html[data-theme="winter"] .stats strong,html[data-theme="winter"] .member-group h2,html[data-theme="winter"] .rule-panel h2,html[data-theme="winter"] .rule-chapter h2{color:#527fa8}
+html[data-theme="classic"] .avatar,html[data-theme="classic"] .reg-icon{background:#e5f1f1;color:#287f91}
+html[data-theme="winter"] .avatar,html[data-theme="winter"] .reg-icon{background:#e7eff8;color:#527fa8}
+html[data-theme="classic"] .leadership-filters button.selected,html[data-theme="classic"] .council-tabs button.selected{background:#dceced;border-color:#a9cacc;color:#286e7b}
+html[data-theme="winter"] .leadership-filters button.selected,html[data-theme="winter"] .council-tabs button.selected{background:#e3edf8;border-color:#b9cde2;color:#426e98}
+html[data-theme="classic"] nav{
+ background:rgba(250,253,253,.9);border-top-color:#dce7e9;box-shadow:0 -8px 25px #294b5510
+}
+html[data-theme="winter"] nav{
+ background:rgba(249,252,255,.91);border-top-color:#d7e3ef;box-shadow:0 -8px 25px #36577a12
+}
+html[data-theme="classic"] nav button.selected{color:#287f91;background:#e8f2f2;border-radius:12px}
+html[data-theme="winter"] nav button.selected{color:#527fa8;background:#e9f1f9;border-radius:12px}
+html[data-theme="classic"] .empty{background:rgba(255,255,255,.8);border-color:#dce7e9}
+html[data-theme="winter"] .empty{background:rgba(255,255,255,.82);border-color:#d8e4ef}
+html[data-theme="classic"] .social-link{background:#f8fbfb;border-color:#e0e9ea}
+html[data-theme="winter"] .social-link{background:#f8fbff;border-color:#e0e9f2}
+html[data-theme="classic"] .org-branch{background:#f5f9f9;border-color:#dce7e9}
+html[data-theme="winter"] .org-branch{background:#f5f8fc;border-color:#d8e4ef}
+html[data-theme="classic"] .org-special{background:#edf5f4;border-color:#d8e7e5}
+html[data-theme="winter"] .org-special{background:#edf3fa;border-color:#d8e4ef}
+html[data-theme="classic"] .org-person{border-color:#d5e5e5;box-shadow:0 4px 12px #345d6510}
+html[data-theme="winter"] .org-person{border-color:#d6e2ee;box-shadow:0 4px 12px #3a5b7a10}
+html[data-theme="classic"] .org-person>b,html[data-theme="classic"] .org-person>b span{color:#286e7b}
+html[data-theme="winter"] .org-person>b,html[data-theme="winter"] .org-person>b span{color:#426e98}
+html[data-theme="classic"] .back-button,html[data-theme="classic"] .leadership-filters button,html[data-theme="classic"] .council-tabs button{border-color:#d5e3e5}
+html[data-theme="winter"] .back-button,html[data-theme="winter"] .leadership-filters button,html[data-theme="winter"] .council-tabs button{border-color:#d6e2ee}
+html[data-theme="classic"] .family-form input,html[data-theme="classic"] .family-form select,html[data-theme="classic"] .family-form textarea{background:#fbfdfd;border-color:#d7e4e5;color:#294a55}
+html[data-theme="winter"] .family-form input,html[data-theme="winter"] .family-form select,html[data-theme="winter"] .family-form textarea{background:#fbfcff;border-color:#d7e2ee;color:#2d4964}
+html[data-theme="classic"] .apply-button,html[data-theme="classic"] .senior-staff-page .apply-button{background:linear-gradient(135deg,#367f89,#286b79);box-shadow:0 6px 15px #286b7924}
+html[data-theme="winter"] .apply-button,html[data-theme="winter"] .senior-staff-page .apply-button{background:linear-gradient(135deg,#648fb7,#456f99);box-shadow:0 6px 15px #456f9924}
+html[data-theme="classic"] .new-year-banner{background:linear-gradient(115deg,#315f68,#427e78);border-color:#a9c9bd}
+html[data-theme="winter"] .new-year-banner{background:linear-gradient(115deg,#42698b,#648caf 60%,#789db8);border-color:#b9cee1}
+html[data-theme="classic"] .ny-garland{background:linear-gradient(90deg,#397d74,#b59a60,#397d74)}
+html[data-theme="winter"] .ny-garland{background:linear-gradient(90deg,#557da4,#c4d9eb,#557da4)}
+html[data-theme="classic"] .ny-copy>span{color:#d8e9d8}
+html[data-theme="winter"] .ny-copy>span{color:#e5f1fc}
+html[data-theme="classic"] .ny-copy>b,html[data-theme="winter"] .ny-copy>b{color:#fff}
+html[data-theme="classic"] .ny-copy>small,html[data-theme="winter"] .ny-copy>small{color:#e0eeee}
+html[data-theme="classic"] .estate-shortcut{background:linear-gradient(120deg,#fff,#edf4f3);border-color:#d8e5e3}
+html[data-theme="winter"] .estate-shortcut{background:linear-gradient(120deg,#fff,#edf3f9);border-color:#d8e3ee}
+html[data-theme="classic"] .theme-switch{background:#e5f0f0;border-color:#cddfdf;color:#326e78}
+html[data-theme="winter"] .theme-switch{background:#e7eff8;border-color:#cfdeed;color:#52799f}
+html[data-theme="classic"] .senior-staff-hero{background:linear-gradient(120deg,#f8fbfb,#e3efef 58%,#d6e8e7);border-color:#d2e3e2}
+html[data-theme="winter"] .senior-staff-hero{background:linear-gradient(120deg,#fbfdff,#e6eff8 58%,#d8e6f3);border-color:#d0dfed}
+html[data-theme="classic"] .senior-section-tabs{background:rgba(245,249,249,.94)}
+html[data-theme="winter"] .senior-section-tabs{background:rgba(244,248,253,.94)}
+html[data-theme="classic"] .senior-section-tabs button.selected{background:#286b79;border-color:#286b79}
+html[data-theme="winter"] .senior-section-tabs button.selected{background:#527fa8;border-color:#527fa8}
+html[data-theme="classic"] .senior-staff-page .rank-request-card{background:#fbfdfd;border-color:#dce7e7}
+html[data-theme="winter"] .senior-staff-page .rank-request-card{background:#fbfcff;border-color:#dce6f0}
+html[data-theme="classic"] .senior-meeting-create{border-color:#dce7e7}
+html[data-theme="winter"] .senior-meeting-create{border-color:#dce6f0}
+html[data-theme="classic"] footer{color:#879a9d}
+html[data-theme="winter"] footer{color:#8999aa}
+html[data-theme="classic"] .snowfall{display:none}
+html[data-theme="winter"] .snowfall{opacity:.55}
+@media(max-width:520px){
+ html[data-theme="classic"] .hero,html[data-theme="winter"] .hero{border-radius:23px;padding:24px;min-height:235px}
+ html[data-theme="classic"] .welcome,html[data-theme="winter"] .welcome{padding:17px}
+ html[data-theme="classic"] nav,html[data-theme="winter"] nav{padding-top:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme="classic"] *,html[data-theme="winter"] *{scroll-behavior:auto!important;transition:none!important}
+}
