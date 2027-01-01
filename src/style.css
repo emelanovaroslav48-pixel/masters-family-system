@@ -2360,3 +2360,24 @@ html[data-theme="special"] .honor-awards{
 }
 html[data-theme="special"] .honor-awards>b{color:#edc77f}
 html[data-theme="special"] .honor-awards span{color:#e5d8cc}
+
+
+/* Keyboard accessibility across every section */
+.app :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:2px solid #2f91aa;
+  outline-offset:3px;
+}
+html[data-theme="special"] .app :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline-color:#e4bd76;
+}
+html[data-theme="winter"] .app :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline-color:#287e83;
+}
+@media(prefers-reduced-motion:reduce){
+  .app *, .app *::before, .app *::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
