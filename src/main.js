@@ -656,6 +656,7 @@ async function loadMemberAccount() {
   accountProfile = profileResult.data || { user_id: adminUser.id, nickname: "", telegram: "", game_rank: "" };
   myApplications = applicationResult.data || [];
   isFamilyAdmin = !!adminResult.data;
+  if (!hasSiteAccess()) return;
   await refreshRankRequests();
   await refreshPersonnelData();
   await refreshApprovedMembers();
@@ -1042,7 +1043,7 @@ function rankSystem() {
 }
 
 function accountAuth() {
-  return '<section class="account-card"><div class="account-kicker">ЛИЧНЫЙ КАБИНЕТ</div><h2>Вход в систему</h2><p>Войди, чтобы открыть профиль и подать заявку в семью.</p>' +
+  return '<section class="account-card"><div class="account-kicker">ЛИЧНЫЙ КАБИНЕТ</div><h2>Вход в систему</h2><p>Войди или создай аккаунт, чтобы подать заявку. Доступ к порталу откроется после её одобрения.</p>' +
     '<form id="member-login-form" class="family-form"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="8"></label><button class="apply-button" type="submit">Войти</button></form>' +
     '<div class="account-or">Ещё нет аккаунта?</div><form id="member-signup-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="secondary-button" type="submit">Создать аккаунт</button></form><p class="form-notice">' + esc(memberAuthNotice) + '</p></section>';
 }
@@ -1112,15 +1113,20 @@ function siteHelperPage(){
  return '<section class="senior-staff-page"><div class="senior-staff-hero"><span>ЦЕНТР ПОДСКАЗОК</span><h1>Помощник по сайту</h1><p>Инструкции для разных категорий участников семьи «Мастера».</p></div>'+tabs+content+'</section>';
 }
 
+function hasSiteAccess() {
+  return !!adminUser && (isFamilyAdmin || myApplications.some(application => application.status === "Одобрена"));
+}
+
 function render() {
   const pages = { home, members, events: familyEventsPage, council, decrees, documents: documentsPage, discipline: disciplineRegistryPage, registration, profile: profilePage, admin: adminPage, ranks: rankSystem, notifications: notificationsPage, "senior-staff": seniorMeetingsPage, "site-helper": siteHelperPage, "support": supportPage };
+  const siteAccess = hasSiteAccess();
   root.innerHTML = `
     <div class="app">
       <div class="snowfall" aria-hidden="true"></div>
-      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions">${adminUser ? '<button class="notification-bell" type="button" data-notifications-open aria-label="Центр уведомлений">🔔' + (notifications.some(n => !n.is_read) ? '<i>' + notifications.filter(n => !n.is_read).length + '</i>' : '') + '</button>' : ""}<label class="theme-picker" aria-label="Выбор оформления"><span>Тема</span><select data-theme-select aria-label="Выбрать тему"><option value="classic" ${siteTheme === "classic" ? "selected" : ""}>☀ Обычная</option><option value="winter" ${siteTheme === "winter" ? "selected" : ""}>❄ Новогодняя</option><option value="special" ${siteTheme === "special" ? "selected" : ""}>✦ Особенная</option></select></label><button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="${menuOpen}"><span></span><span></span><span></span></button></div></header>
-      ${menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button><button data-menu-page="events"><span>✦</span><span><b>Мероприятия</b><small>События семьи и запись на участие</small></span></button>${adminUser ? '<button data-menu-page="notifications"><span>🔔</span><span><b>Уведомления' + (notifications.some(n => !n.is_read) ? ' · ' + notifications.filter(n => !n.is_read).length : '') + '</b><small>Решения и события аккаунта</small></span></button>' : ""}<button data-menu-page="support"><span>✉</span><span><b>Техническая поддержка</b><small>Сообщить об ошибке или задать вопрос</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button><div class="site-menu-helper"><button type="button" data-helper-menu-toggle aria-expanded="${helperMenuOpen}"><span>❔</span><span><b>Помощник по сайту</b><small>Инструкции для всех категорий</small></span><span class="helper-chevron">${helperMenuOpen?"−":"＋"}</span></button>${helperMenuOpen ? `<div class="site-menu-helper-items"><button type="button" data-helper-menu-section="senior">Старший состав</button><button type="button" data-helper-menu-section="members">Члены семьи</button><button type="button" data-helper-menu-section="special">Специализированные должности</button></div>` : ""}</div><button data-menu-page="senior-staff"><span>♜</span><span><b>Старший состав</b><small>Рабочий кабинет · доступ с 7 ранга</small></span></button></section></div>` : ""}
-      <main>${pages[active]()}${loadError ? '<p class="notice">Не удалось загрузить файл данных. Проверьте public/data.json.</p>' : ""}</main>
-      <nav>${tabs.map(([id,label,icon]) => `<button data-tab="${id}" class="${active===id?"selected":""}"><span>${icon}</span>${label}</button>`).join("")}</nav>
+      <header><div class="logo">М</div><div class="brand-title"><small>ОФИЦИАЛЬНАЯ СИСТЕМА</small><b>Семья Мастера</b></div><div class="header-actions">${adminUser ? '<button class="notification-bell" type="button" data-notifications-open aria-label="Центр уведомлений">🔔' + (notifications.some(n => !n.is_read) ? '<i>' + notifications.filter(n => !n.is_read).length + '</i>' : '') + '</button>' : ""}<label class="theme-picker" aria-label="Выбор оформления"><span>Тема</span><select data-theme-select aria-label="Выбрать тему"><option value="classic" ${siteTheme === "classic" ? "selected" : ""}>☀ Обычная</option><option value="winter" ${siteTheme === "winter" ? "selected" : ""}>❄ Новогодняя</option><option value="special" ${siteTheme === "special" ? "selected" : ""}>✦ Особенная</option></select></label>${siteAccess ? '<button class="menu-button" data-menu-toggle aria-label="Открыть меню" aria-expanded="' + menuOpen + '"><span></span><span></span><span></span></button>' : ""}</div></header>
+      ${siteAccess && menuOpen ? `<div class="site-menu-backdrop" data-menu-backdrop><section class="site-menu" role="dialog" aria-label="Меню сайта"><div class="site-menu-head"><b>Меню</b><button type="button" data-menu-close>×</button></div><button data-menu-page="registration"><span>＋</span><span><b>Регистрация</b><small>Создать аккаунт и подать заявку</small></span></button><button data-menu-page="profile"><span>♙</span><span><b>Мой профиль</b><small>Личная карточка участника</small></span></button><button data-menu-page="events"><span>✦</span><span><b>Мероприятия</b><small>События семьи и запись на участие</small></span></button>${adminUser ? '<button data-menu-page="notifications"><span>🔔</span><span><b>Уведомления' + (notifications.some(n => !n.is_read) ? ' · ' + notifications.filter(n => !n.is_read).length : '') + '</b><small>Решения и события аккаунта</small></span></button>' : ""}<button data-menu-page="support"><span>✉</span><span><b>Техническая поддержка</b><small>Сообщить об ошибке или задать вопрос</small></span></button><button data-menu-page="ranks"><span>↗</span><span><b>Кадровая система</b><small>Повышение рангов и история</small></span></button><div class="site-menu-helper"><button type="button" data-helper-menu-toggle aria-expanded="${helperMenuOpen}"><span>❔</span><span><b>Помощник по сайту</b><small>Инструкции для всех категорий</small></span><span class="helper-chevron">${helperMenuOpen?"−":"＋"}</span></button>${helperMenuOpen ? `<div class="site-menu-helper-items"><button type="button" data-helper-menu-section="senior">Старший состав</button><button type="button" data-helper-menu-section="members">Члены семьи</button><button type="button" data-helper-menu-section="special">Специализированные должности</button></div>` : ""}</div><button data-menu-page="senior-staff"><span>♜</span><span><b>Старший состав</b><small>Рабочий кабинет · доступ с 7 ранга</small></span></button></section></div>` : ""}
+      <main>${siteAccess ? pages[active]() : '<section class="access-gate"><span>ЗАКРЫТЫЙ ПОРТАЛ</span><h1>Доступ только участникам семьи</h1><p>Разделы сайта открываются после одобрения заявки руководством. Создай аккаунт, отправь заявку и дождись решения.</p></section>' + registration()}${!siteAccess && adminUser ? '<button class="secondary-button access-signout" type="button" data-account-signout>Выйти из аккаунта</button>' : ""}${loadError ? '<p class="notice">Не удалось загрузить защищённые данные сайта. Обнови страницу или обратись в поддержку.</p>' : ""}</main>
+      ${siteAccess ? '<nav>' + tabs.map(([id,label,icon]) => '<button data-tab="' + id + '" class="' + (active===id?"selected":"") + '"><span>' + icon + '</span>' + label + '</button>').join("") + '</nav>' : ""}
       <footer>Проект семьи «Мастера» · GitHub Pages</footer>
     </div>`;
 
@@ -1552,7 +1558,7 @@ function render() {
     render();
   });
   root.querySelector("#member-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email.trim(), password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); memberAuthNotice = result.error ? "Не удалось создать аккаунт. Проверь email и пароль." : "Аккаунт создан. Подтверди почту по ссылке из письма, затем войди."; render(); });
-  root.querySelector("#member-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email.trim(), password: values.password }); if (result.error) { memberAuthNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await loadMemberAccount(); render(); });
+  root.querySelector("#member-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email.trim(), password: values.password }); if (result.error) { memberAuthNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await loadMemberAccount(); active = hasSiteAccess() ? "home" : "registration"; render(); });
   root.querySelector("#member-application-form")?.addEventListener("submit", async event => {
     event.preventDefault();
     if (!adminUser) { applicationNotice = "Сначала войди в аккаунт."; render(); return; }
@@ -1603,7 +1609,7 @@ function render() {
   root.querySelector("[data-edit-profile]")?.addEventListener("click", () => { active = "registration"; render(); });
   root.querySelector("[data-profile-edit-toggle]")?.addEventListener("click",()=>{profileEditOpen=!profileEditOpen;render();});
   root.querySelector("#member-profile-edit")?.addEventListener("submit",async event=>{event.preventDefault();if(!adminUser)return;const v=Object.fromEntries(new FormData(event.currentTarget).entries()),nickname=String(v.nickname||"").trim(),telegram=String(v.telegram||"").trim()||"Не указан";if(nickname.length<2){applicationNotice="Никнейм должен содержать минимум 2 символа.";render();return;}const update=await supabase.from("member_profiles").update({nickname,telegram,updated_at:new Date().toISOString()}).eq("user_id",adminUser.id);if(update.error){applicationNotice="Не удалось сохранить данные: "+update.error.message;render();return;}const appUpdate=await supabase.from("applications").update({nickname,telegram}).eq("user_id",adminUser.id).in("status",["На рассмотрении","Одобрена"]);if(appUpdate.error){applicationNotice="Профиль обновлён, но карточка заявки не обновилась: "+appUpdate.error.message;}else{applicationNotice="Личные данные успешно обновлены.";profileEditOpen=false;}await loadMemberAccount();render();});
-  root.querySelector("[data-account-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; isFamilyAdmin = false; accountProfile = null; myApplications = []; notifications = []; active = "profile"; render(); });
+  root.querySelector("[data-account-signout]")?.addEventListener("click", async () => { await supabase.auth.signOut(); adminUser = null; isFamilyAdmin = false; accountProfile = null; myApplications = []; notifications = []; active = "registration"; render(); });
   root.querySelector("[data-admin-toggle]")?.addEventListener("click", () => { adminPanelOpen = !adminPanelOpen; render(); });
   root.querySelector("#admin-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email, password: values.password }); if (result.error) { adminNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await refreshAdminApplications(); });
   root.querySelector("#admin-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email, password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); adminNotice = result.error ? "Не удалось создать аккаунт: " + result.error.message : "Аккаунт создан. Подтверди почту, затем сообщи мне email для выдачи доступа."; render(); });
@@ -1851,7 +1857,20 @@ async function refreshNotificationsOnReturn(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshNotificationsOnReturn();});
 window.addEventListener("focus",refreshNotificationsOnReturn);
-fetch(base + "data.json?v=20261213-2", { cache: "no-store" })
-  .then(response => { if (!response.ok) throw new Error("data.json not found"); return response.json(); })
-  .then(async json => { data = { ...data, ...json }; personnelBaseRoster=(json.members||[]).map(m=>({...m,profile:m.profile?{...m.profile}:m.profile})); await refreshApprovedMembers(); await refreshFamilyDocuments(); await refreshFamilyAnnouncements(); const session = await supabase.auth.getSession(); adminUser = session.data.session?.user || null; if (adminUser) await loadMemberAccount(); await refreshFamilyLotteries(); render(); })
-  .catch(() => { loadError = true; render(); });
+(async () => {
+  const session = await supabase.auth.getSession();
+  adminUser = session.data.session?.user || null;
+  if (adminUser) await loadMemberAccount();
+  if (hasSiteAccess()) {
+    const contentResult = await supabase.from("site_content").select("content").eq("id", true).single();
+    if (contentResult.error || !contentResult.data?.content) throw new Error("Не удалось получить защищённые данные портала");
+    const json = contentResult.data.content;
+    data = { ...data, ...json };
+    personnelBaseRoster = (json.members || []).map(m => ({ ...m, profile: m.profile ? { ...m.profile } : m.profile }));
+    await refreshApprovedMembers();
+    await refreshFamilyDocuments();
+    await refreshFamilyAnnouncements();
+    await refreshFamilyLotteries();
+  }
+  render();
+})().catch(() => { loadError = true; render(); });
