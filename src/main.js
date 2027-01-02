@@ -1043,9 +1043,9 @@ function rankSystem() {
 }
 
 function accountAuth() {
-  return '<section class="account-card"><div class="account-kicker">ЛИЧНЫЙ КАБИНЕТ</div><h2>Вход в систему</h2><p>Войди или создай аккаунт, чтобы подать заявку. Доступ к порталу откроется после её одобрения.</p>' +
-    '<form id="member-login-form" class="family-form"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="8"></label><button class="apply-button" type="submit">Войти</button></form>' +
-    '<div class="account-or">Ещё нет аккаунта?</div><form id="member-signup-form" class="family-form"><label>Email<input name="email" type="email" required></label><label>Пароль<input name="password" type="password" required minlength="8"></label><button class="secondary-button" type="submit">Создать аккаунт</button></form><p class="form-notice">' + esc(memberAuthNotice) + '</p></section>';
+  return '<section class="account-card"><div class="account-kicker">ЛИЧНЫЙ КАБИНЕТ</div><h2>Вход в систему</h2><p>Войди или создай аккаунт по игровому никнейму. Доступ к порталу откроется после одобрения заявки.</p>' +
+    '<form id="member-login-form" class="family-form"><label>Игровой никнейм<input name="nickname" type="text" autocomplete="username" required minlength="2" maxlength="40"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label><button class="apply-button" type="submit">Войти</button></form>' +
+    '<div class="account-or">Ещё нет аккаунта?</div><form id="member-signup-form" class="family-form"><label>Игровой никнейм<input name="nickname" type="text" autocomplete="username" required minlength="2" maxlength="40"></label><label>Пароль<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label><small class="muted">Пароль должен содержать не менее 8 символов. Электронная почта не требуется.</small><button class="secondary-button" type="submit">Создать аккаунт</button></form><p class="form-notice">' + esc(memberAuthNotice) + '</p></section>';
 }
 function registration() {
   if (!adminUser) return '<h1>Регистрация</h1><p class="muted">Создай личный аккаунт или войди, если уже зарегистрирован.</p>' + accountAuth();
@@ -1557,8 +1557,42 @@ function render() {
     homeSection = "overview";
     render();
   });
-  root.querySelector("#member-signup-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signUp({ email: values.email.trim(), password: values.password, options: { emailRedirectTo: "https://emelanovaroslav48-pixel.github.io/masters-family-system/" } }); memberAuthNotice = result.error ? "Не удалось создать аккаунт. Проверь email и пароль." : "Аккаунт создан. Подтверди почту по ссылке из письма, затем войди."; render(); });
-  root.querySelector("#member-login-form")?.addEventListener("submit", async event => { event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget).entries()); const result = await supabase.auth.signInWithPassword({ email: values.email.trim(), password: values.password }); if (result.error) { memberAuthNotice = "Не удалось войти. Проверь email и пароль."; render(); return; } adminUser = result.data.user; await loadMemberAccount(); active = hasSiteAccess() ? "home" : "registration"; render(); });
+  root.querySelector("#member-signup-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.textContent = "Создаём аккаунт…"; }
+    const response = await supabase.functions.invoke("nickname-auth", { body: { action: "register", nickname: String(values.nickname || "").trim(), password: values.password } });
+    if (response.error || !response.data?.access_token || !response.data?.refresh_token) {
+      const code = response.data?.error;
+      memberAuthNotice = code === "nickname_taken" ? "Этот игровой никнейм уже занят." : code === "invalid_password" ? "Пароль должен содержать не менее 8 символов." : "Не удалось создать аккаунт. Попробуй ещё раз.";
+      render(); return;
+    }
+    const session = await supabase.auth.setSession({ access_token: response.data.access_token, refresh_token: response.data.refresh_token });
+    if (session.error || !session.data.user) { memberAuthNotice = "Аккаунт создан, но не удалось выполнить вход. Попробуй войти вручную."; render(); return; }
+    adminUser = session.data.user;
+    await loadMemberAccount();
+    memberAuthNotice = "Аккаунт создан. Теперь заполни и отправь заявку на вступление.";
+    active = "registration";
+    render();
+  });
+  root.querySelector("#member-login-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.textContent = "Входим…"; }
+    const response = await supabase.functions.invoke("nickname-auth", { body: { action: "login", nickname: String(values.nickname || "").trim(), password: values.password } });
+    if (response.error || !response.data?.access_token || !response.data?.refresh_token) {
+      memberAuthNotice = response.data?.error === "nickname_ambiguous_contact_support" ? "Для этого никнейма найдено несколько старых аккаунтов. Обратись к руководству." : "Неверный игровой никнейм или пароль.";
+      render(); return;
+    }
+    const session = await supabase.auth.setSession({ access_token: response.data.access_token, refresh_token: response.data.refresh_token });
+    if (session.error || !session.data.user) { memberAuthNotice = "Не удалось выполнить вход. Попробуй ещё раз."; render(); return; }
+    adminUser = session.data.user;
+    await loadMemberAccount();
+    active = hasSiteAccess() ? "home" : "registration";
+    render();
+  });
   root.querySelector("#member-application-form")?.addEventListener("submit", async event => {
     event.preventDefault();
     if (!adminUser) { applicationNotice = "Сначала войди в аккаунт."; render(); return; }
