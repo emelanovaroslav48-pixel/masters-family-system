@@ -1491,10 +1491,10 @@ function render() {
     if(file){
       if(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){announcementNotice="Выбери изображение JPG, PNG, WEBP или GIF до 5 МБ.";render();return;}
       const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[file.type];
-      imagePath=adminUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+      imagePath="announcements/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
       const uploaded=await supabase.storage.from("family-announcements").upload(imagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
       if(uploaded.error){announcementNotice="Не удалось загрузить фото: "+uploaded.error.message;await refreshFamilyAnnouncements();render();return;}
-      imageUrl=supabase.storage.from("family-announcements")."";
+      imageUrl="";
     }
     const result=await supabase.from("family_announcements").insert({title:String(values.title||"").trim(),category:values.category,body:String(values.body||"").trim(),is_pinned:values.is_pinned==="on",expires_at:values.expires_at||null,image_url:imageUrl,image_path:imagePath,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||"Руководство"});
     if(result.error){if(imagePath)await supabase.storage.from("family-announcements").remove([imagePath]);announcementNotice="Не удалось опубликовать: "+result.error.message;}else announcementNotice="Публикация добавлена.";
