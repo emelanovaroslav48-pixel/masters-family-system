@@ -1057,7 +1057,7 @@ function registration() {
   const p = accountProfile || {};
   const latest = myApplications[0];
   const locked = latest && (latest.status === "На рассмотрении" || latest.status === "Одобрена");
-  return '<h1>Регистрация в семье</h1><p class="muted">Заполни данные и отправь одну заявку. Telegram не требуется.</p>' +
+  return '<h1>Регистрация в семье</h1><p class="muted">Заполни данные и отправь одну заявку. Telegram не требуется. Не указывай ФИО, контакты, адреса и другие личные сведения — для заявки достаточно игровых данных.</p>' +
     '<section class="account-card"><div class="account-kicker">ТВОЙ АККАУНТ</div><p>' + esc(p.nickname || adminUser.user_metadata?.nickname || "Аккаунт по игровому никнейму") + '</p>' +
     (locked ? '<div class="profile-row"><span>Статус заявки</span><b>' + esc(latest.status) + '</b></div><p class="muted">' + (latest.status === "Одобрена" ? 'Твоя заявка уже одобрена руководством.' : 'Заявка уже отправлена и ожидает решения руководства.') + '</p><button class="secondary-button" type="button" data-profile-edit-toggle>' + (profileEditOpen ? "Скрыть редактирование" : "Изменить личные данные") + '</button>' + (profileEditOpen ? '<form id="member-profile-edit" class="family-form"><label>Игровой никнейм<input name="nickname" required minlength="2" maxlength="40" value="' + esc(p.nickname || latest.nickname || "") + '" /></label><p class="muted">Игровой ранг изменяется только руководством.</p><button class="apply-button" type="submit">Сохранить изменения</button></form>' : "") :
     '<form id="member-application-form" class="family-form">' +
