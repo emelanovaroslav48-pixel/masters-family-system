@@ -767,7 +767,13 @@ async function refreshFamilyAnnouncements(){
  const r=await supabase.from("family_announcements").select("*").order("is_pinned",{ascending:false}).order("created_at",{ascending:false}).limit(100);
  if(r.error){announcementNotice="Не удалось загрузить объявления: "+r.error.message;return;}
  const today=new Date().toISOString().slice(0,10);
- familyAnnouncements=(r.data||[]).filter(a=>!a.expires_at||a.expires_at>=today);announcementNotice="";
+ const visible=(r.data||[]).filter(a=>!a.expires_at||a.expires_at>=today);
+ familyAnnouncements=await Promise.all(visible.map(async a=>{
+  if(!a.image_path)return a;
+  const signed=await supabase.storage.from("family-announcements").createSignedUrl(a.image_path,3600);
+  return {...a,image_url:signed.error?"":signed.data?.signedUrl||""};
+ }));
+ announcementNotice="";
 }
 function canManageAnnouncements(){return !!adminUser&&(isFamilyAdmin||seniorStaffRank()>=9.5);}
 async function refreshFamilyDocuments(){
@@ -1488,7 +1494,7 @@ function render() {
       imagePath=adminUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
       const uploaded=await supabase.storage.from("family-announcements").upload(imagePath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
       if(uploaded.error){announcementNotice="Не удалось загрузить фото: "+uploaded.error.message;await refreshFamilyAnnouncements();render();return;}
-      imageUrl=supabase.storage.from("family-announcements").getPublicUrl(imagePath).data.publicUrl;
+      imageUrl=supabase.storage.from("family-announcements")."";
     }
     const result=await supabase.from("family_announcements").insert({title:String(values.title||"").trim(),category:values.category,body:String(values.body||"").trim(),is_pinned:values.is_pinned==="on",expires_at:values.expires_at||null,image_url:imageUrl,image_path:imagePath,created_by:adminUser.id,created_by_nickname:accountProfile?.nickname||"Руководство"});
     if(result.error){if(imagePath)await supabase.storage.from("family-announcements").remove([imagePath]);announcementNotice="Не удалось опубликовать: "+result.error.message;}else announcementNotice="Публикация добавлена.";
