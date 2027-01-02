@@ -652,7 +652,7 @@ async function loadMemberAccount() {
   ]);
   // The member profile is the source of truth: manual leadership rank changes update it directly.
   // Old approved rank requests must not overwrite a newer rank assigned by leadership.
-  accountProfile = profileResult.data || { user_id: adminUser.id, nickname: "", telegram: "", game_rank: "" };
+  accountProfile = profileResult.data || { user_id: adminUser.id, nickname: "", game_rank: "" };
   myApplications = applicationResult.data || [];
   isFamilyAdmin = !!adminResult.data;
   if (!hasSiteAccess()) return;
