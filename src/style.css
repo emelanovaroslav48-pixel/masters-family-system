@@ -6066,3 +6066,24 @@ html[data-theme="special"] .app .access-gate p{color:#c5b2c1}
  .app .access-gate{margin:4px 0 14px;padding:19px 16px;border-radius:16px}
  .app .access-signout{max-width:none}
 }
+
+
+/* Compact, discreet account identifier */
+.app .profile-account .profile-account-id{
+  margin-top:10px;
+  padding:10px 12px;
+  border:1px dashed var(--line,#d9c8d8);
+  border-radius:11px;
+  background:rgba(255,255,255,.035);
+  align-items:center;
+}
+.app .profile-account .profile-account-id span{
+  font-size:12px;
+  opacity:.78;
+}
+.app .profile-account .profile-account-id b{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:12px;
+  letter-spacing:.45px;
+  overflow-wrap:anywhere;
+}
