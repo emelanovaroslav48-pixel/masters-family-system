@@ -6042,3 +6042,27 @@ html[data-theme="special"] .app .event-danger-button{border-color:#75514d;backgr
 }
 html[data-theme="winter"] .app>header>.header-actions{border-top-color:#416b77}
 html[data-theme="special"] .app>header>.header-actions{border-top-color:#665269}
+
+/* Closed portal: the application screen is the only public-facing view */
+.app .access-gate{
+  max-width:680px;margin:8px auto 18px;padding:24px 24px 22px;
+  border:1px solid #cfe5eb;border-radius:20px;
+  background:linear-gradient(135deg,#f6fcfd,#e8f5f8);
+  color:#315d6c;
+}
+.app .access-gate>span{font-size:9px;font-weight:900;letter-spacing:1.6px;color:#438ca2}
+.app .access-gate h1{margin:9px 0 7px;font-size:clamp(23px,5vw,31px);line-height:1.15;color:#28566a}
+.app .access-gate p{max-width:560px;margin:0;color:#66818b;font-size:12px;line-height:1.65}
+.app .access-signout{display:block;width:100%;max-width:680px;margin:0 auto 18px}
+html[data-theme="winter"] .app .access-gate{border-color:#c5d8e4;background:linear-gradient(135deg,#f8fcff,#eaf2f8);color:#365f79}
+html[data-theme="winter"] .app .access-gate>span{color:#527f9a}
+html[data-theme="winter"] .app .access-gate h1{color:#294f6b}
+html[data-theme="winter"] .app .access-gate p{color:#60798c}
+html[data-theme="special"] .app .access-gate{border-color:#665269;background:linear-gradient(135deg,#3b2e42,#2c2333);color:#e0d1dc}
+html[data-theme="special"] .app .access-gate>span{color:#d1a878}
+html[data-theme="special"] .app .access-gate h1{color:#e8c58b}
+html[data-theme="special"] .app .access-gate p{color:#c5b2c1}
+@media(max-width:520px){
+ .app .access-gate{margin:4px 0 14px;padding:19px 16px;border-radius:16px}
+ .app .access-signout{max-width:none}
+}
