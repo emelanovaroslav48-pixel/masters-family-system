@@ -5949,3 +5949,96 @@ html[data-theme="special"] .app .event-danger-button{border-color:#75514d;backgr
     max-width:142px!important;
   }
 }
+
+
+/* Mobile header — balanced two-row layout */
+@media(max-width:520px){
+  .app>header{
+    display:grid;
+    grid-template-columns:46px minmax(0,1fr);
+    grid-template-areas:"logo brand" "actions actions";
+    align-items:center;
+    column-gap:13px;
+    row-gap:13px;
+    height:auto;
+    min-height:0;
+    padding:15px 0 14px;
+    border-bottom:1px solid var(--line,#dcecf1);
+    box-shadow:none;
+  }
+  .app>header>.logo{grid-area:logo;width:46px;height:46px;flex:none;margin:0}
+  .app>header>.brand-title{
+    grid-area:brand;
+    min-width:0;
+    max-width:none;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:4px;
+  }
+  .app>header>.brand-title small{
+    font-size:8px;
+    line-height:1.2;
+    letter-spacing:1.45px;
+    white-space:nowrap;
+  }
+  .app>header>.brand-title b{
+    display:block;
+    margin:0;
+    font-size:19px;
+    line-height:1.12;
+    letter-spacing:-.45px;
+    white-space:nowrap;
+  }
+  .app>header>.header-actions{
+    grid-area:actions;
+    width:100%;
+    min-width:0;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    margin:0;
+    padding:10px 0 0;
+    border:0;
+    border-top:1px solid var(--line,#dcecf1);
+  }
+  .app>header .theme-picker{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin:0 auto 0 0;
+    min-width:0;
+  }
+  .app>header .theme-picker>span{
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+    opacity:.72;
+  }
+  .app>header .theme-picker select{
+    width:auto!important;
+    min-width:0!important;
+    max-width:190px!important;
+    min-height:40px;
+    padding:0 28px 0 11px;
+    font-size:11px;
+    border-radius:12px;
+  }
+  .app>header .notification-bell,
+  .app>header .menu-button{
+    width:40px;
+    height:40px;
+    flex:0 0 40px;
+    border-radius:12px;
+  }
+}
+@media(max-width:360px){
+  .app>header{column-gap:10px;row-gap:11px}
+  .app>header>.brand-title b{font-size:17px}
+  .app>header .theme-picker>span{display:none}
+  .app>header .theme-picker select{max-width:164px!important}
+}
+html[data-theme="winter"] .app>header>.header-actions{border-top-color:#416b77}
+html[data-theme="special"] .app>header>.header-actions{border-top-color:#665269}
